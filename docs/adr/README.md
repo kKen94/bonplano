@@ -1,0 +1,51 @@
+# Architecture decisions (ADR)
+
+An ADR (Architecture Decision Record) is one page per decision: the context, the options, the choice and what follows
+from it. It avoids reopening, or silently undoing, a choice whose reason has been lost.
+
+- **The number never changes.** A decision that changes is not rewritten: a new one is written, and the old one becomes
+  "superseded by NNNN".
+- **Statuses:** _proposed_ (waiting for a yes), _accepted_, _superseded by NNNN_, _rejected_.
+- **The code cites the decision where it matters,** for example `(ADR 0004)`.
+- **The criteria** cited in the ADRs (P1, T1, M1…) are the ones in
+  [idea, criteria and constraints](../idea-criteria-constraints.md).
+
+| No.                                           | Decision                                                       | Status               |
+| --------------------------------------------- | -------------------------------------------------------------- | -------------------- |
+| [0001](0001-development-method.md)            | The checks come before the features                            | proposed, 2026-12-24 |
+| [0002](0002-no-costs-no-earnings.md)          | No costs, no earnings, no advertising, open source             | accepted, 2026-12-24 |
+| [0003](0003-react-native-with-expo.md)        | One code base for web, iOS and Android: React Native with Expo | accepted, 2026-12-24 |
+| [0004](0004-cloudflare.md)                    | The site and the reports on Cloudflare                         | accepted, 2026-12-24 |
+| [0005](0005-open-data-only.md)                | Open data only                                                 | accepted, 2026-12-24 |
+| [0006](0006-a-core-without-a-platform.md)     | The rules in a package with no platform in it                  | proposed, 2026-12-24 |
+| [0007](0007-scoring-without-stars.md)         | Scoring a place without star ratings                           | proposed, 2026-12-24 |
+| [0008](0008-one-set-of-pages-per-language.md) | English first, and one set of pages per language               | proposed, 2026-12-24 |
+
+## Template for a new ADR
+
+Copy it into the file `NNNN-short-title.md`, with the next number, and add a row to the table.
+
+```markdown
+# NNNN. Short title, as a sentence
+
+- **Status:** proposed, YYYY-MM-DD
+- **Criteria:** the ones the decision touches, for example P1, M2
+
+## Context
+
+The problem and the constraints that matter, with numbers where there are any.
+
+## Options
+
+1. **The simplest one that meets the constraints.** Pros and cons.
+2. **Another one.** Pros and cons.
+
+## Decision
+
+Which option, and why in one line.
+
+## Consequences
+
+- What becomes easier and what becomes harder.
+- What to look at to know whether the decision still holds.
+```
