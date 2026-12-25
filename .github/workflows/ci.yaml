@@ -1,0 +1,36 @@
+# The CI. On every push to main and every pull request it runs `npm run verify`, the checks a developer runs before a
+# commit. Every action is pinned by commit, with its version in a comment: a tag can be moved to other code.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # `npm ci` runs `prepare`, which would install the git hooks: the CI commits nothing.
+  HUSKY: '0'
+  # Expo's command line says nothing about its use to anybody.
+  EXPO_NO_TELEMETRY: '1'
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run verify
