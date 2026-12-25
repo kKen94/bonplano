@@ -5,7 +5,6 @@ import prettier from 'eslint-config-prettier';
 import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
 import expo from 'eslint-plugin-expo';
 import { importX } from 'eslint-plugin-import-x';
-import jsonc from 'eslint-plugin-jsonc';
 import reactHooks from 'eslint-plugin-react-hooks';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
@@ -35,7 +34,8 @@ export default defineConfig([
     'client/android/',
   ]),
   { linterOptions: { reportUnusedDisableDirectives: 'error' } },
-  { files: ['**/*.{js,ts,tsx}'], extends: [eslint.configs.recommended, comments.recommended] },
+  eslint.configs.recommended,
+  comments.recommended,
   {
     // The configuration files, which Node runs.
     files: ['**/*.js'],
@@ -100,13 +100,6 @@ export default defineConfig([
       'max-lines-per-function': 'off',
       'no-restricted-syntax': ['error', NO_DOUBLE_CAST, ...NO_SWITCHED_OFF_TESTS],
     },
-  },
-  {
-    // The texts: a key is found by its name, and a new one has one place only. `npm run lint:fix` puts it there.
-    files: ['client/src/i18n/*.json'],
-    plugins: { jsonc },
-    language: 'jsonc/json',
-    rules: { 'jsonc/sort-keys': ['error', 'asc', { caseSensitive: false }] },
   },
   prettier,
 ]);

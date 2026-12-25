@@ -13,6 +13,14 @@
         "proseWrap": "always",
         "embeddedLanguageFormatting": "off"
       }
+    },
+    {
+      "files": "client/src/i18n/*.json",
+      "options": {
+        "plugins": ["prettier-plugin-sort-json"],
+        "jsonRecursiveSort": true,
+        "jsonSortOrder": "{\"/.*/\":\"caseInsensitiveLexical\"}"
+      }
     }
   ]
 }
