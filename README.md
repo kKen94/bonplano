@@ -27,8 +27,8 @@ says where it is going, and [where it stands](#where-it-stands) says how far it 
   [first decisions](docs/adr/0002-no-costs-no-earnings.md) of the project.
 - **A total without surprises.** Beds, tourist tax, cover charge and transport are in it, and what has no known price is
   listed as not included.
-- **Reasons, not stars.** Who recommends a place, what they say about it, what the same dish costs around it: the
-  [proposal](docs/adr/0007-scoring-without-stars.md) is to add up evidence and to show it.
+- **Reasons, not stars.** Who recommends a place, what they praise, what the same dish costs elsewhere: the
+  [score](docs/adr/0007-scoring-without-stars.md) adds up evidence, and the app shows the evidence.
 - **It says what it does not know.** A place is never proposed at a time when it is known to be closed, and a doubt is
   written as a doubt.
 
@@ -38,6 +38,7 @@ says where it is going, and [where it stands](#where-it-stands) says how far it 
 | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | The first page, in English and Italian, light and dark      | works in the browser                                                                                 |
 | The same page as an app, on iPhone and Android              | same code, not tried on a real phone yet                                                             |
+| Which places come first, without star ratings               | written and tried on Bologna; people who live there still have to judge it, in a blind trial         |
 | How an evening, or a trip of several days, is put together  | tried in a prototype on Bologna, to be moved here                                                    |
 | The places of the first city, with prices and opening hours | the sources are chosen: see [the decision](docs/adr/0005-open-data-only.md)                          |
 | Any other city                                              | the [rule](docs/idea-criteria-constraints.md#everywhere-in-the-world) is that the code knows no city |
