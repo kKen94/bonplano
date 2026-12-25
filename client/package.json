@@ -1,0 +1,50 @@
+{
+  "name": "client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The app, for the web, iOS and Android from one code base.",
+  "license": "MIT",
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start",
+    "typecheck": "tsc -p .",
+    "test": "jest",
+    "build": "node scripts/build-site.ts",
+    "test:e2e": "playwright test",
+    "pictures": "node scripts/draw-pictures.ts"
+  },
+  "dependencies": {
+    "@expo-google-fonts/gabarito": "0.4.2",
+    "@expo-google-fonts/instrument-sans": "0.4.2",
+    "core": "file:../core",
+    "expo": "58.1.5",
+    "expo-constants": "58.0.16",
+    "expo-font": "58.0.12",
+    "expo-linking": "58.0.18",
+    "expo-localization": "58.0.5",
+    "expo-router": "58.1.2",
+    "expo-splash-screen": "58.0.16",
+    "expo-status-bar": "58.0.6",
+    "expo-system-ui": "58.0.7",
+    "i18next": "27.2.16",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-i18next": "18.0.4",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "5.11.1",
+    "react-native-screens": "4.31.0",
+    "react-native-web": "0.21.4"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@testing-library/react-native": "14.1.1",
+    "@types/jest": "30.0.0",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "jest": "30.5.2",
+    "jest-expo": "58.0.18"
+  }
+}

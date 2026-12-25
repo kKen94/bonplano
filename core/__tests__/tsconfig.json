@@ -1,0 +1,8 @@
+{
+  // The specs, which Node runs: the options are core's, the names are Node's too.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["."]
+}

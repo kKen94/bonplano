@@ -1,0 +1,20 @@
+{
+  "budget": {
+    "label": "Total budget in euros",
+    "less": "Spend less",
+    "more": "Spend more"
+  },
+  "home": {
+    "description": "Say how much you want to spend: food, a bed and things to do, with the hidden gems that cost little and few people talk about.",
+    "everything": "All included: food, a bed and things to do.",
+    "soon": "For now only the budget works. The rest comes one piece at a time.",
+    "title": "How much do you want to spend?"
+  },
+  "language": {
+    "others": "Other languages"
+  },
+  "notFound": {
+    "back": "Go to the first page",
+    "title": "There is no page here"
+  }
+}

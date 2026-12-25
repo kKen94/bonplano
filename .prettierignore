@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+package-lock.json
+# Written by Expo.
+.expo/
+expo-env.d.ts
+client/ios/
+client/android/

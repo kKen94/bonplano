@@ -1,0 +1,61 @@
+{
+  "name": "bonplano",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Plans an evening or a trip within a budget, with good places that cost little and few people talk about.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "workspaces": [
+    "core",
+    "client"
+  ],
+  "scripts": {
+    "start": "npm start -w client",
+    "typecheck": "npm run typecheck --workspaces",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "secrets": "secretlint --maskSecrets \"**/*\"",
+    "check:modules": "depcruise core client --config dependency-cruiser.config.js",
+    "knip": "knip",
+    "check:links": "remark . --quiet --frail --ignore-path .gitignore",
+    "check:licences": "licensee --production --errors-only",
+    "audit:deps": "npm audit --omit=dev --audit-level=high",
+    "test": "npm test --workspaces",
+    "build": "npm run build -w client",
+    "test:e2e": "npm run test:e2e -w client",
+    "verify": "npm run typecheck && npm run lint && npm run format:check && npm run secrets && npm run check:modules && npm run knip && npm run check:links && npm run check:licences && npm run audit:deps && npm test && npm run build && npm run test:e2e",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
+    "@eslint-react/eslint-plugin": "5.30.10",
+    "@eslint/js": "10.0.1",
+    "dependency-cruiser": "18.9.1",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-import-resolver-typescript": "4.4.6",
+    "eslint-plugin-expo": "1.2.1",
+    "eslint-plugin-import-x": "4.20.4",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "husky": "9.1.7",
+    "knip": "6.58.0",
+    "licensee": "13.0.0",
+    "lint-staged": "17.7.1",
+    "prettier": "3.10.3",
+    "remark-cli": "12.0.1",
+    "remark-validate-links": "13.1.0",
+    "secretlint": "15.1.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0"
+  },
+  "allowScripts": {
+    "@parcel/watcher": false,
+    "fsevents": false
+  }
+}

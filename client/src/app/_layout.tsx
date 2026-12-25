@@ -1,0 +1,38 @@
+import { useFonts } from 'expo-font';
+import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { hideAsync, preventAutoHideAsync } from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { type ReactElement, useEffect } from 'react';
+import '@/i18n';
+import { PRODUCT_NAME } from '@/constants/product';
+import { useAppLanguage } from '@/hooks/use-app-language';
+import { usePalette } from '@/hooks/use-palette';
+import { FONT_FILES } from '@/theme/fonts';
+
+void preventAutoHideAsync();
+
+/** What every page has around it: the fonts, the colour behind it and the phone's status bar. */
+export default function RootLayout(): ReactElement | null {
+  const [loaded, error] = useFonts(FONT_FILES);
+  const palette = usePalette();
+  useAppLanguage();
+  // Without its fonts the app is less pretty, and works all the same.
+  const ready = loaded || error !== null;
+
+  useEffect(() => {
+    if (ready) {
+      void hideAsync();
+    }
+  }, [ready]);
+
+  if (!ready) {
+    return null;
+  }
+
+  return (
+    <ThemeProvider value={{ ...DefaultTheme, colors: { ...DefaultTheme.colors, background: palette.ground } }}>
+      <StatusBar style="auto" />
+      <Stack screenOptions={{ headerShown: false, title: PRODUCT_NAME }} />
+    </ThemeProvider>
+  );
+}

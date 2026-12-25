@@ -1,0 +1,32 @@
+# client
+
+The app, for the web, iOS and Android from one code base, on Expo and Expo Router. Where each file goes is in
+[docs/architecture.md](../docs/architecture.md).
+
+| Command                      | What it does                                                                                       |
+| ---------------------------- | -------------------------------------------------------------------------------------------------- |
+| `npm start -w client`        | the app while you work on it: `w` opens the web                                                    |
+| `npm test -w client`         | the tests, on an imitation of a phone                                                              |
+| `npm run build -w client`    | the site, in `client/dist`: English at the root, the others in a folder each                       |
+| `npm run pictures -w client` | the icons, from the logo, and the picture of the README, from the built site                       |
+| `npm run test:e2e -w client` | the built site in Chrome, in every language: errors, width, words, accessibility; it needs a build |
+
+## The look
+
+Salmon with night-blue text by day, night blue with salmon buttons by night, as the phone is. The colours are in
+[src/theme/palettes.ts](src/theme/palettes.ts), named by what they are for, and a test measures the contrast of each
+text on what is behind it. On the web they become CSS variables
+([css-palette.helper.ts](src/helpers/css-palette.helper.ts)), so a page opens in the right scheme from the first moment.
+
+## The texts
+
+They are in [src/i18n](src/i18n), one file per language. [en.json](src/i18n/en.json) is the first one: a key that is not
+there is a type error, and a test stops a language that has not got all of its texts. The site has one set of pages per
+language, and on a phone the app follows the phone: [ADR 0008](../docs/adr/0008-one-set-of-pages-per-language.md) says
+why, and [CONTRIBUTING.md](../CONTRIBUTING.md#a-new-language) how to add one.
+
+## The name
+
+The app reads it only from [src/constants/product.ts](src/constants/product.ts). After changing it, or the colours,
+build the site and run `npm run pictures -w client`; the colours of [public/favicon.svg](public/favicon.svg) are changed
+by hand.

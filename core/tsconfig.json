@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    // Only the language: no browser, no Node, no React Native. A `fetch` or a `process` here is a type error.
+    "lib": ["ES2023"],
+    "types": [],
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    // Node, Metro and the test runners remove the types without compiling: only what can be removed is allowed.
+    "erasableSyntaxOnly": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "strict": true,
+    "exactOptionalPropertyTypes": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true
+  },
+  "include": ["src"]
+}

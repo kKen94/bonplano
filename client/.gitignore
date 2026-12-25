@@ -1,0 +1,2 @@
+# Expo looks for this line here, and writes the file by itself when it is missing.
+expo-env.d.ts

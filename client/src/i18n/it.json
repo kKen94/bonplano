@@ -1,0 +1,20 @@
+{
+  "budget": {
+    "label": "Budget totale in euro",
+    "less": "Spendi meno",
+    "more": "Spendi di più"
+  },
+  "home": {
+    "description": "Scrivi quanto vuoi spendere: mangiare, dormire e svago, con le chicche che costano poco e di cui si parla poco.",
+    "everything": "Tutto compreso: mangiare, dormire e svago.",
+    "soon": "Per ora qui si prova solo il budget. Il resto arriva un pezzo alla volta.",
+    "title": "Quanto vuoi spendere?"
+  },
+  "language": {
+    "others": "Altre lingue"
+  },
+  "notFound": {
+    "back": "Vai alla prima pagina",
+    "title": "Qui non c’è nessuna pagina"
+  }
+}
