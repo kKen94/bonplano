@@ -20,10 +20,11 @@ text on what is behind it. On the web they become CSS variables
 
 ## The texts
 
-They are in [src/i18n](src/i18n), one file per language. [en.json](src/i18n/en.json) is the first one: a key that is not
-there is a type error, and a test stops a language that has not got all of its texts. The site has one set of pages per
-language, and on a phone the app follows the phone: [ADR 0008](../docs/adr/0008-one-set-of-pages-per-language.md) says
-why, and [CONTRIBUTING.md](../CONTRIBUTING.md#a-new-language) how to add one.
+They are in [src/i18n](src/i18n), one file per language, with the keys in alphabetical order: `npm run lint:fix` puts a
+new one in its place. [en.json](src/i18n/en.json) is the first one: a key that is not there is a type error, and a test
+stops a language that has not got all of its texts. The site has one set of pages per language, and on a phone the app
+follows the phone: [ADR 0008](../docs/adr/0008-one-set-of-pages-per-language.md) says why, and
+[CONTRIBUTING.md](../CONTRIBUTING.md#a-new-language) how to add one.
 
 ## The name
 

@@ -22,7 +22,7 @@ Option 2. `npm run verify` runs, in this order and also in the CI:
 | Check              | Tool                                     | What it stops                                                                              |
 | ------------------ | ---------------------------------------- | ------------------------------------------------------------------------------------------ |
 | types              | TypeScript, strict                       | a text that does not exist, a value that can be missing                                    |
-| style and mistakes | ESLint, with the rules of React and Expo | a hook in the wrong place, a cast that hides an error                                      |
+| style and mistakes | ESLint, with the rules of React and Expo | a hook in the wrong place, a cast that hides an error, texts not in alphabetical order     |
 | format             | Prettier                                 | discussions about spaces                                                                   |
 | secrets            | secretlint                               | a key in a public repository                                                               |
 | who uses whom      | dependency-cruiser                       | a rule of `core` that depends on the phone                                                 |

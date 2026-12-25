@@ -24,7 +24,7 @@ link that changes language works only on the site as it is built, because there 
 | Command                  | What it does                                                           |
 | ------------------------ | ---------------------------------------------------------------------- |
 | `npm run typecheck`      | TypeScript                                                             |
-| `npm run lint`           | ESLint                                                                 |
+| `npm run lint`           | ESLint; `npm run lint:fix` corrects what it can, then formats          |
 | `npm run format:check`   | Prettier; `npm run format` rewrites the files                          |
 | `npm run secrets`        | secretlint: no keys in the files                                       |
 | `npm run check:modules`  | dependency-cruiser: who may use whom                                   |

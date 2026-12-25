@@ -5,6 +5,18 @@ import { allLanguages } from '@/helpers/language.helper';
 
 const FOLDER = join(__dirname, '../../src/i18n');
 
+/** What the file of a language holds, in the order it is written. */
+const read = (language: string): unknown => JSON.parse(readFileSync(join(FOLDER, `${language}.json`), 'utf8'));
+
+/** The keys of a file, group by group: the outer ones, then those inside each. */
+function groupsOf(value: unknown): string[][] {
+  if (typeof value !== 'object' || value === null) {
+    return [];
+  }
+
+  return [Object.keys(value), ...Object.values(value).flatMap(inside => groupsOf(inside))];
+}
+
 /** The texts of a language, one line per key: "home.title" and its words. */
 function textsOf(language: string): Map<string, string> {
   const lines = new Map<string, string>();
@@ -18,7 +30,7 @@ function textsOf(language: string): Map<string, string> {
 
     lines.set(path, String(value));
   };
-  collect(JSON.parse(readFileSync(join(FOLDER, `${language}.json`), 'utf8')), '');
+  collect(read(language), '');
 
   return lines;
 }
@@ -49,6 +61,15 @@ describe('the texts', () => {
       expect([...texts.keys()].sort()).toEqual([...base.keys()].sort());
       expect([...texts].filter(([, text]) => text.trim() === '')).toEqual([]);
       expect([...texts].filter(([key, text]) => blanks(text).join() !== blanks(base.get(key)).join())).toEqual([]);
+    },
+  );
+
+  it.each(allLanguages())(
+    'Given the texts in "%s", When their keys are read, Then each group is in alphabetical order',
+    language => {
+      const groups = groupsOf(read(language)).map(keys => keys.map(key => key.toLowerCase()));
+
+      expect(groups).toEqual(groups.map(keys => [...keys].sort()));
     },
   );
 
