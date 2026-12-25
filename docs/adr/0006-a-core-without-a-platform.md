@@ -1,6 +1,6 @@
 # 0006. The rules in a package with no platform in it
 
-- **Status:** proposed, 2026-12-24
+- **Status:** accepted, 2026-12-25
 - **Criteria:** U5, W1, M1
 
 ## Context

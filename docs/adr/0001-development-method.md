@@ -1,6 +1,6 @@
 # 0001. The checks come before the features
 
-- **Status:** proposed, 2026-12-24
+- **Status:** accepted, 2026-12-25
 - **Criteria:** M1, U3, U4
 
 ## Context

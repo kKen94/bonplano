@@ -1,6 +1,6 @@
 # 0008. English first, and one set of pages per language
 
-- **Status:** proposed, 2026-12-24
+- **Status:** accepted, 2026-12-25
 - **Criteria:** W1, W2, U2, U4, M1
 
 ## Context

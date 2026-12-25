@@ -12,14 +12,14 @@ from it. It avoids reopening, or silently undoing, a choice whose reason has bee
 
 | No.                                           | Decision                                                       | Status               |
 | --------------------------------------------- | -------------------------------------------------------------- | -------------------- |
-| [0001](0001-development-method.md)            | The checks come before the features                            | proposed, 2026-12-24 |
+| [0001](0001-development-method.md)            | The checks come before the features                            | accepted, 2026-12-25 |
 | [0002](0002-no-costs-no-earnings.md)          | No costs, no earnings, no advertising, open source             | accepted, 2026-12-24 |
 | [0003](0003-react-native-with-expo.md)        | One code base for web, iOS and Android: React Native with Expo | accepted, 2026-12-24 |
 | [0004](0004-cloudflare.md)                    | The site and the reports on Cloudflare                         | accepted, 2026-12-24 |
 | [0005](0005-open-data-only.md)                | Open data only                                                 | accepted, 2026-12-24 |
-| [0006](0006-a-core-without-a-platform.md)     | The rules in a package with no platform in it                  | proposed, 2026-12-24 |
+| [0006](0006-a-core-without-a-platform.md)     | The rules in a package with no platform in it                  | accepted, 2026-12-25 |
 | [0007](0007-scoring-without-stars.md)         | Scoring a place without star ratings                           | proposed, 2026-12-24 |
-| [0008](0008-one-set-of-pages-per-language.md) | English first, and one set of pages per language               | proposed, 2026-12-24 |
+| [0008](0008-one-set-of-pages-per-language.md) | English first, and one set of pages per language               | accepted, 2026-12-25 |
 
 ## Template for a new ADR
 
