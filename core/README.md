@@ -8,8 +8,9 @@ is put together.
 - It knows no browser, no Node and no phone: `fetch` or `process` here is a type error. It has no clock either: whoever
   asks says what day it is.
 - `rankPlaces`, in [src/helpers/rank.helper.ts](src/helpers/rank.helper.ts), puts places in order without star ratings
-  ([ADR 0007](../docs/adr/0007-scoring-without-stars.md)). `src/index.ts` does not offer it yet: nothing uses it until
-  the data of the first city arrive.
+  ([ADR 0007](../docs/adr/0007-scoring-without-stars.md)), and counts the gems that people report
+  ([ADR 0009](../docs/adr/0009-reported-gems-count.md)). `src/index.ts` does not offer it yet: nothing uses it until the
+  data of the first city arrive.
 
 ```bash
 npm test -w core

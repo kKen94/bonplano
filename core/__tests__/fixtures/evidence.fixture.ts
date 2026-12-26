@@ -1,3 +1,4 @@
+import type { GemReport } from '../../src/models/gem-report.model.ts';
 import type { PlaceEvidence } from '../../src/models/place-evidence.model.ts';
 import type { Price } from '../../src/models/price.model.ts';
 import type { Voice } from '../../src/models/voice.model.ts';
@@ -20,12 +21,22 @@ export function voice(publisher: string, changes: Partial<Voice> = {}): Voice {
   };
 }
 
+/** A report that counts as a whole person: sent today, and it says what to go there for. */
+export function gemReport(changes: Partial<GemReport> = {}): GemReport {
+  return { date: TODAY, praises: ['passatelli'], ...changes };
+}
+
+/** What so many people sent today, each of them once. */
+export function gemReportsBy(people: number): GemReport[] {
+  return Array.from({ length: people }, () => gemReport());
+}
+
 export function price(amount: number, changes: Partial<Price> = {}): Price {
   return { item: 'tagliatelle', amount, url: 'https://a-menu.example', date: TODAY, ...changes };
 }
 
 export function place(id: string, evidence: Partial<PlaceEvidence> = {}): PlaceEvidence {
-  return { id, voices: [], prices: [], ...evidence };
+  return { id, voices: [], gemReports: [], prices: [], ...evidence };
 }
 
 /** Places that nobody recommends, one for each amount: they only tell what the tagliatelle usually cost. */

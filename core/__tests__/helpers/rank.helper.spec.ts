@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { rankPlaces } from '../../src/helpers/rank.helper.ts';
 import type { RankedPlace } from '../../src/models/ranked-place.model.ts';
 import type { Voice } from '../../src/models/voice.model.ts';
-import { TODAY, place, placesSelling, price, voice } from '../fixtures/evidence.fixture.ts';
+import { TODAY, gemReportsBy, place, placesSelling, price, voice } from '../fixtures/evidence.fixture.ts';
 
 const CONTEXT = { today: TODAY, visitorGuides: ['visit-one', 'visit-two'] };
 
@@ -22,6 +22,28 @@ describe('rankPlaces', () => {
     ['the same site twice', [voice('a'), voice('a', { url: 'https://a.example/again' })], 0.25],
   ])('Given %s, When the place is ranked, Then its score is what the odds say', (_, voices, expected) => {
     expect(rankOne(...voices)?.score).toBeCloseTo(expected, 10);
+  });
+
+  it.each([
+    ['one person', [], 1, 0.161, 'low'],
+    ['three people', [], 3, 0.25, 'low'],
+    ['fifteen people', [], 15, 0.5, 'medium'],
+    ['a hundred phones of one owner', [], 100, 0.5, 'medium'],
+    ['three people and a site', [voice('a')], 3, 0.5, 'medium'],
+    ['fifteen people and a site', [voice('a')], 15, 0.75, 'high'],
+    ['fifteen people, and criticised by a site', [against('a')], 15, 0.25, 'high'],
+  ])('Given a place reported by %s, When it is ranked, Then they count as two sites at most', (...given) => {
+    const [, voices, people, score, certainty] = given;
+    const [ranked] = rankPlaces([place('here', { voices, gemReports: gemReportsBy(people) })], CONTEXT);
+
+    expect(ranked?.score).toBeCloseTo(score, 3);
+    expect(ranked?.certainty).toBe(certainty);
+  });
+
+  it('Given a place that a site criticises and three people report, When it is ranked, Then it is left out', () => {
+    const here = place('here', { voices: [against('a')], gemReports: gemReportsBy(3) });
+
+    expect(rankPlaces([here], CONTEXT)).toEqual([]);
   });
 
   it.each([
@@ -61,17 +83,23 @@ describe('rankPlaces', () => {
   it('Given a ranked place, When its reasons are shown, Then they are all there', () => {
     const [praise, generic, guide] = [voice('a'), voice('b', { praises: [] }), voice('visit-two')];
     const complaint = voice('c', { opinion: 'against', date: '2022-06-25' });
-    const here = place('here', { voices: [guide, complaint, generic, praise], prices: [price(6)] });
+    const gemReports = gemReportsBy(1);
+    const here = place('here', {
+      voices: [guide, complaint, generic, praise],
+      gemReports,
+      prices: [price(6)],
+    });
 
     const [ranked] = rankPlaces([here, ...placesSelling(10, 11, 12, 13, 14)], CONTEXT);
 
-    // 1.5 for it and half against: the odds are 3 to 9. Half the usual price makes up for the guide that names it.
-    expect(ranked?.score).toBeCloseTo(0.25, 3);
+    // Two for it and half against: the odds are 3 ** 1.5 to 9. Half the usual price makes up for the guide that names it.
+    expect(ranked?.score).toBeCloseTo(0.366, 3);
     expect(ranked).toMatchObject({
       id: 'here',
-      certainty: 'medium',
+      certainty: 'high',
       recommendedBy: [praise, generic],
       criticisedBy: [complaint],
+      gemReports,
       prices: [{ ...price(6), usual: 12 }],
       knownToVisitorsFrom: ['visit-two'],
     });

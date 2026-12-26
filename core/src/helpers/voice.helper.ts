@@ -1,6 +1,5 @@
-import { GENERIC_PRAISE } from '../constants.ts';
 import type { Voice } from '../models/voice.model.ts';
-import { freshness } from './evidence.helper.ts';
+import { freshness, praiseWeight } from './evidence.helper.ts';
 
 /**
  * Tells how much a voice counts: more when it is recent, and when it says what is good.
@@ -10,9 +9,7 @@ import { freshness } from './evidence.helper.ts';
  * @returns a number from 0 to 1.
  */
 export function voiceWeight(voice: Voice, today: string): number {
-  const isGenericPraise = voice.opinion === 'for' && voice.praises.length === 0;
-
-  return freshness(voice.date, today) * (isGenericPraise ? GENERIC_PRAISE : 1);
+  return voice.opinion === 'for' ? praiseWeight(voice, today) : freshness(voice.date, today);
 }
 
 /**

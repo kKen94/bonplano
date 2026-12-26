@@ -1,4 +1,4 @@
-import { EVIDENCE_HALF_LIFE } from '../constants.ts';
+import { EVIDENCE_HALF_LIFE, GENERIC_PRAISE } from '../constants.ts';
 
 const MS_PER_YEAR = 365.25 * 24 * 60 * 60 * 1000;
 
@@ -26,4 +26,18 @@ export function freshness(date: string | null, today: string): number {
   const age = date === null ? Number.NaN : yearsBetween(date, today);
 
   return 0.5 ** (Number.isNaN(age) ? 1 : Math.max(0, age) / EVIDENCE_HALF_LIFE);
+}
+
+/**
+ * Tells how much praise counts: more when it is recent, and when it says what is good.
+ *
+ * @param praise when it was given, and what exactly it praises.
+ * @param today the day of the question, as "2026-12-25".
+ * @returns a number from 0 to 1.
+ */
+export function praiseWeight(
+  { date, praises }: { readonly date: string | null; readonly praises: readonly string[] },
+  today: string,
+): number {
+  return freshness(date, today) * (praises.length === 0 ? GENERIC_PRAISE : 1);
 }

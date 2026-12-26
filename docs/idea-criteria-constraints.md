@@ -29,6 +29,7 @@ The decisions already made, written so that they can be checked. The other docum
 | P11  | The events of the day are in the plan, in the categories the person likes. If dinner up to an hour earlier catches one, the app says it.              |
 | P12  | A plan can be half a day, a day or several days, with breakfasts, lunches, markets, museums and exhibitions.                                          |
 | P13  | A stop can be swapped, or reported as closed. "Free today" and "Report a hidden gem" have their own pages.                                            |
+| P14  | From the first release, the gems that people report count in the order of the places ([0009](adr/0009-reported-gems-count.md)).                       |
 
 ### Trust
 
@@ -83,8 +84,8 @@ Checked on 24 December 2026.
 - The identifier the stores want, which can never change afterwards.
 - The licences of the data, one source at a time: a file that comes from OpenStreetMap stays under the
   [ODbL](https://www.openstreetmap.org/copyright). The code is under [MIT](../LICENSE).
-- How to score a place without star ratings: [0007](adr/0007-scoring-without-stars.md) is built, and waits for a blind
-  trial.
+- How good the score is, place by place: [0007](adr/0007-scoring-without-stars.md) was accepted on the impression of one
+  person. The app will ask the people who live there whether they would go back.
 - The live price of a room, which needs the written permission of whoever publishes it
   ([0005](adr/0005-open-data-only.md)).
 - Whether to show a report before somebody has checked it.

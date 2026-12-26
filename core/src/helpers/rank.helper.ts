@@ -4,6 +4,7 @@ import type { ComparedPrice } from '../models/price.model.ts';
 import type { Certainty, RankedPlace } from '../models/ranked-place.model.ts';
 import type { RankingContext } from '../models/ranking-context.model.ts';
 import type { Voice } from '../models/voice.model.ts';
+import { gemReportsWeight } from './gem-report.helper.ts';
 import { comparePrices, valueForMoney } from './price.helper.ts';
 import { independentVoices, voiceWeight } from './voice.helper.ts';
 
@@ -14,7 +15,8 @@ import { independentVoices, voiceWeight } from './voice.helper.ts';
  * @param places places that can stand in for one another: trattorias with trattorias, in one city. The ones that nobody
  *   recommends are useful too, because their prices tell what is usual.
  * @param context the day of the question, and which publishers write for visitors.
- * @returns the places that somebody recommends, and that are not criticised more than praised, each with its reasons.
+ * @returns the places that a site recommends or somebody reports, unless they are criticised as much as praised, each
+ *   with its reasons.
  */
 export function rankPlaces(places: readonly PlaceEvidence[], context: RankingContext): RankedPlace[] {
   const prices = comparePrices(places);
@@ -26,7 +28,7 @@ export function rankPlaces(places: readonly PlaceEvidence[], context: RankingCon
 }
 
 function rankPlace(
-  { id, voices }: PlaceEvidence,
+  { id, voices, gemReports }: PlaceEvidence,
   prices: readonly ComparedPrice[],
   { today, visitorGuides }: RankingContext,
 ): RankedPlace {
@@ -38,7 +40,7 @@ function rankPlace(
   const criticisedBy = localVoices.filter(({ opinion }) => opinion === 'against');
   const knownToVisitorsFrom = visitorGuides.filter(guide => voices.some(({ publisher }) => publisher === guide));
 
-  const praise = totalWeight(recommendedBy, today);
+  const praise = totalWeight(recommendedBy, today) + gemReportsWeight(gemReports, today);
   const criticism = totalWeight(criticisedBy, today);
   const odds = praise > criticism ? ODDS_BEFORE_ANY_VOICE * ODDS_PER_VOICE ** (praise - criticism) : 0;
   const fame = knownToVisitorsFrom.length / Math.max(1, visitorGuides.length);
@@ -49,6 +51,7 @@ function rankPlace(
     certainty: certaintyOf(praise + criticism),
     recommendedBy,
     criticisedBy,
+    gemReports,
     prices,
     knownToVisitorsFrom,
   };

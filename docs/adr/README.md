@@ -18,8 +18,9 @@ from it. It avoids reopening, or silently undoing, a choice whose reason has bee
 | [0004](0004-cloudflare.md)                    | The site and the reports on Cloudflare                         | accepted, 2026-12-24 |
 | [0005](0005-open-data-only.md)                | Open data only                                                 | accepted, 2026-12-24 |
 | [0006](0006-a-core-without-a-platform.md)     | The rules in a package with no platform in it                  | accepted, 2026-12-25 |
-| [0007](0007-scoring-without-stars.md)         | Scoring a place without star ratings                           | proposed, 2026-12-24 |
+| [0007](0007-scoring-without-stars.md)         | Scoring a place without star ratings                           | accepted, 2026-12-26 |
 | [0008](0008-one-set-of-pages-per-language.md) | English first, and one set of pages per language               | accepted, 2026-12-25 |
+| [0009](0009-reported-gems-count.md)           | The gems that people report count in the score                 | accepted, 2026-12-26 |
 
 ## Template for a new ADR
 

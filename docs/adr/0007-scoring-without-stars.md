@@ -1,6 +1,6 @@
 # 0007. Scoring a place without star ratings
 
-- **Status:** proposed, 2026-12-24; measured and built on 2026-12-25, it waits for the blind trial
+- **Status:** accepted, 2026-12-26
 - **Criteria:** T1, T2, T3, T5, W1
 
 ## Context
@@ -33,6 +33,15 @@ one sits down to eat, without chains, and more than 900 pages, from eleven sites
 | the distance from the sights    | The recommended places are neither closer nor further                                                                                                                     | no                      |
 | years in business               | The open map knows them for 3 places out of 1,894                                                                                                                         | no: there is no data    |
 
+The same score, with no change, was then run on two smaller areas. About half of the places that the sites recommend
+there are not on the open map, or not as restaurants:
+
+| Area                            | Restaurants | Recommended | Of these, not on the map as restaurants |
+| ------------------------------- | ----------- | ----------- | --------------------------------------- |
+| Bologna                         | 514         | 91          | not looked for                          |
+| Ravenna                         | 188         | 46          | 22                                      |
+| the countryside west of Bologna | 184         | 43          | 20                                      |
+
 ## Decision
 
 Option 3. The score multiplies three things.
@@ -44,8 +53,9 @@ Option 3. The score multiplies three things.
    | ----------------- | ------- | ------ | ------ | ------ | ------- |
    | Likely to be good | 1 in 10 | 1 in 4 | 1 in 2 | 3 in 4 | 9 in 10 |
 
-   A voice against makes them three times worse. The same site, or the same person, is heard once. A voice counts less
-   when it does not say what is good, and when it is old: half after four years and a half, the
+   A voice against makes them three times worse. The people who live there and report a gem count too, with a limit of
+   their own ([0009](0009-reported-gems-count.md)). The same site, or the same person, is heard once. A voice counts
+   less when it does not say what is good, and when it is old: half after four years and a half, the
    [median life of a restaurant](https://arxiv.org/abs/1410.8603) in the western United States.
 
    The two numbers are the measured ones, rounded towards caution. The restaurants that the sites agree on are about 9%
@@ -57,8 +67,8 @@ Option 3. The score multiplies three things.
    multiplies the score by 1.4, and a whole menu by almost 2. Without a price nothing changes, and the app says so.
 3. **How little visitors know it.** When every guide for visitors names a place, its score is halved.
 
-A place that nobody recommends is left out, and so is one with as much criticism as praise. People see the reasons and
-how sure the app is, never the number.
+A place that nobody recommends or reports is left out, and so is one with as much criticism as praise. People see the
+reasons and how sure the app is, never the number.
 
 The code is [`rank.helper.ts`](../../core/src/helpers/rank.helper.ts), and every number has its reason beside it in
 [`constants.ts`](../../core/src/constants.ts).
@@ -69,10 +79,14 @@ The code is [`rank.helper.ts`](../../core/src/helpers/rank.helper.ts), and every
   the first twenty places; only a half-life of two years moves more of them, and keeps 13. Leaving one source out keeps
   at least 14.
 - **To agree is not only to be right.** Guides also name who is already famous, and nothing measured here can tell fame
-  from quality. Accepting this decision takes a blind trial: people who live in a city judge the first twenty places,
-  mixed with twenty chosen by their ratings, without knowing which is which.
-- "Would you go back?", yes or no, from the people who live there, would be the best sign of all. It waits for the api
-  that will collect the answers.
+  from quality. Somebody who knows one of the areas read its first sixteen places mixed with sixteen drawn by lot,
+  without knowing which was which, and found the list good, with many valid places. They judged it as a whole, so it is
+  an impression and not a measure.
+- "Would you go back?", yes or no, from the people who live there, would be the measure, and the best sign of all. It
+  waits for the api that will collect the answers.
+- **The places that are missing count too.** A blind list says whether the chosen places are good, not which good ones
+  were left out. For that, whoever knows an area names the gems they would expect, and the second measure is how many of
+  them the score finds.
 - A source could weigh as much as the others confirm it: the ones that sell their entries would count less, with no list
   written by hand. It would also punish whoever finds a hidden gem first, so it is left for later.
 - Photos are left out at first: the ones customers take belong to them and to the site they are on, and the ones a place
@@ -83,6 +97,10 @@ What the program that reads the pages has to get right, learnt by reading them:
 - **To be named is not to be recommended.** The menus of the holidays, the festivals and the openings are neutral.
 - **"The editors" is nobody.** The same byline is on three sites: as a person, it would make one voice of three.
 - **A page that reports another guide's choices** is a voice of that guide.
+- **A page that is paid for, a summary of customers' reviews and what a place says of itself** are not voices.
+- **The pages add places too,** with the address written in them, because the map does not have them all.
+- **Of a site with a page for each place, all the ones of the area are read.** Looking only for the names that are
+  already known misses the others.
 - **Some names are common words, or streets:** the address has to match too.
 - **A dish can be compared** when several menus have it at prices of the same order: tagliatelle can, a "tagliere" goes
   from 2.50 to 40 euros.

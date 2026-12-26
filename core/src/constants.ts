@@ -34,6 +34,20 @@ export const ODDS_PER_VOICE = 3;
 /** What praise is worth when it does not say what is good: "a nice place" is half of "the tagliatelle, worth the trip". */
 export const GENERIC_PRAISE = 0.5;
 
+/**
+ * What the first person who reports a place counts, beside a site that recommends it. As much again is added every time
+ * the people are about twice as many: three count as one site, seven as one and a half, fifteen as two. If each of them
+ * counted as a site, two friends of an owner would be enough to take a restaurant that nobody writes about among the
+ * first three of a city (ADR 0009).
+ */
+export const FIRST_GEM_REPORT = 0.5;
+
+/**
+ * The most that all the reports of a place count together: as much as two sites. The app cannot tell who sends them, so
+ * with reports alone a place can go up, but it never looks certain.
+ */
+export const MAX_WEIGHT_OF_GEM_REPORTS = 2;
+
 /** The most that a price can multiply or divide a score by: beyond that, a mistake in reading is likelier than a bargain. */
 export const MAX_PRICE_RATIO = 2;
 
