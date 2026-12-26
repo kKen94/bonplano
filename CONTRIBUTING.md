@@ -61,5 +61,5 @@ The checks say whether a text is missing or still in English, and the browser te
 ## Commits
 
 Messages follow [Conventional Commits](https://www.conventionalcommits.org/), such as `feat: Let the budget be typed`.
-The git hooks check the message and the files of the commit. A pull request says what changes, why, and how you saw it
-work.
+The git hooks format the files of the commit with Prettier, then check them and the message. A pull request says what
+changes, why, and how you saw it work.
