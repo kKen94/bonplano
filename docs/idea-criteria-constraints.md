@@ -19,7 +19,7 @@ The decisions already made, written so that they can be checked. The other docum
 | P1   | The budget is typed freely, from 10 to 999,999. There are no price bands to choose from.                                                              |
 | P2   | The total has everything in it: beds, tourist tax, cover charge, transport. What has no known price is listed as not included.                        |
 | P3   | A plan stays on one level: nobody sleeps in a four-star hotel and then eats a slice of pizza to make ends meet.                                       |
-| P4   | A plan uses at least 90% of the budget, when the area offers enough.                                                                                  |
+| P4   | A plan uses the budget as far as good places allow: from 90% on it is as good as used. Whoever asks to spend more gets plans that use more of it.     |
 | P5   | When the budget is too small, the app says the smallest one that works. When a little more would change the evening, it says so: at most 30% more.    |
 | P6   | When money is left over, the app says so and offers the "luxury" button: a step outside the idea, and called that.                                    |
 | P7   | The first proposal comes at once. Four more follow, of different kinds.                                                                               |
@@ -89,3 +89,5 @@ Checked on 24 December 2026.
 - The live price of a room, which needs the written permission of whoever publishes it
   ([0005](adr/0005-open-data-only.md)).
 - Whether to show a report before somebody has checked it.
+- How to plan where the places are kilometres apart: today an evening goes on foot or by public transport
+  ([0010](adr/0010-how-an-evening-is-put-together.md)), and the countryside takes a car.

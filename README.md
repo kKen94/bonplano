@@ -40,7 +40,8 @@ says where it is going, and [where it stands](#where-it-stands) says how far it 
 | The first page, in English and Italian, light and dark      | works in the browser                                                                                 |
 | The same page as an app, on iPhone and Android              | same code, not tried on a real phone yet                                                             |
 | Which places come first, without star ratings               | written, and tried on two cities and on the countryside; the reports of who lives there count too    |
-| How an evening, or a trip of several days, is put together  | tried in a prototype on Bologna, to be moved here                                                    |
+| How an evening is put together, inside the budget           | written and [checked](docs/adr/0010-how-an-evening-is-put-together.md); no page uses it yet          |
+| Half a day, a day, or a trip of several days                | tried in a prototype on Bologna, to be moved here                                                    |
 | The places of the first city, with prices and opening hours | the sources are chosen: see [the decision](docs/adr/0005-open-data-only.md)                          |
 | Any other city                                              | the [rule](docs/idea-criteria-constraints.md#everywhere-in-the-world) is that the code knows no city |
 
