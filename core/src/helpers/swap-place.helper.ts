@@ -39,6 +39,7 @@ function variants(placeId: string, plan: EveningPlan, pools: EveningPools): Even
     stays: pools.stays.filter(({ choice }) => choice?.id === plan.stay?.id),
     dinners: pools.dinners.filter(({ choice }) => choice?.id === now.dinner?.id),
     nightsOut: pools.nightsOut.filter(({ choice }) => isSame(choice.event, now.event) && isSame(choice.bar, now.bar)),
+    usual: pools.usual,
   };
 
   if (placeId === plan.stay?.id) {

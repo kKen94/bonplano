@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { buildPools } from '../../src/helpers/evening-pools.helper.ts';
-import { bestEvening, type EveningTerms, leastCents } from '../../src/helpers/evening-search.helper.ts';
+import { bestEvening, leastCents } from '../../src/helpers/evening-search.helper.ts';
 import type { EveningOffer } from '../../src/models/evening-offer.model.ts';
 import type { EveningPlan } from '../../src/models/evening-plan.model.ts';
+import type { EveningTerms } from '../../src/models/evening-problem.model.ts';
 import type { EveningRequest } from '../../src/models/evening-request.model.ts';
 import { at, away, bar, concert, dinner, offer, request, span, stay } from '../fixtures/evening.fixture.ts';
 import { madeUpCity } from '../fixtures/made-up-city.fixture.ts';
@@ -12,6 +13,7 @@ const TERMS: EveningTerms = {
   start: at('20:00'),
   budget: 20000,
   rideFare: { amount: 2.3, estimated: true },
+  worthSpending: 1.5,
   unspentWeight: 1,
 };
 
@@ -59,12 +61,21 @@ describe('bestEvening', () => {
   describe('Given an evening worth 220 points', () => {
     it.each<[string, Partial<EveningOffer>, Partial<EveningTerms>, number]>([
       ['leaves a tenth of the budget', {}, { budget: 22222 }, 220],
-      ['leaves a fifth of the budget', {}, { budget: 25000 }, 210],
+      // A tenth of 250 can be left: the other 25 euros are 12.5 hundredths of the 200 that it usually costs there.
+      ['leaves a fifth of the budget', {}, { budget: 25000 }, 220 - 12.5],
       [
         'leaves a fifth of the budget, to somebody who would rather spend it',
         {},
-        { budget: 25000, unspentWeight: 6 },
-        160,
+        { budget: 25000, unspentWeight: 3 },
+        220 - 37.5,
+      ],
+      // Nobody expects it to cost more than 300, one and a half times as usual: 70 are missing to nine tenths of it.
+      ['leaves a fortune', {}, { budget: 400_000 }, 220 - 35],
+      [
+        'leaves a fortune, where three times as usual is worth it',
+        {},
+        { budget: 400_000, worthSpending: 3 },
+        220 - 170,
       ],
       // The first 1.5 km are free, and here they are 1.5 to the bar and 1.5 back.
       ['has a bar twenty minutes away', { bars: [bar('bar', { position: away(20) })] }, {}, 205],
@@ -147,7 +158,7 @@ describe('bestEvening', () => {
         dinners,
         bars: [bar('bar', { price: 15 })],
       };
-      const plan = best(city, { rideFare: { amount: 10, estimated: false }, unspentWeight: 6 });
+      const plan = best(city, { rideFare: { amount: 10, estimated: false }, unspentWeight: 3 });
 
       // With the 40 of the rides the dear one makes exactly 200. The cheap one, a little better, would leave 40.
       expect(plan?.stops[0]?.place.id).toBe('dear');
@@ -195,12 +206,12 @@ describe('bestEvening', () => {
       [12000, 20000, 60000].map(budget => [seed, budget] as const),
     ),
   )('Given made-up city %i and a budget of %i cents, When the best is found, Then none is better', (seed, budget) => {
-    const terms = { ...TERMS, budget, unspentWeight: seed % 2 === 0 ? 1 : 6 };
+    const terms = { ...TERMS, budget, ...(seed % 2 === 0 ? {} : { worthSpending: 3, unspentWeight: 3 }) };
     const pools = buildPools(madeUpCity(seed), request());
     const scores = pools.stays.flatMap(one =>
       pools.dinners.flatMap(two =>
         pools.nightsOut.flatMap(
-          three => bestEvening({ stays: [one], dinners: [two], nightsOut: [three] }, terms)?.score ?? [],
+          three => bestEvening({ ...pools, stays: [one], dinners: [two], nightsOut: [three] }, terms)?.score ?? [],
         ),
       ),
     );

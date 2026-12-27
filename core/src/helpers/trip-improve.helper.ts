@@ -1,8 +1,8 @@
-import { UNSPENT_TOLERANCE } from '../constants.ts';
 import type { DayPart } from '../models/day-part.model.ts';
 import type { DayChoices } from '../models/trip-choices.model.ts';
 import type { DayDraft, TripDraft } from '../models/trip-draft.model.ts';
 import type { TripProblem } from '../models/trip-problem.model.ts';
+import { enoughOf } from './purse.helper.ts';
 import { choicesIn, isDone, seenIn, stillFree, type Seen } from './repeats.helper.ts';
 import { drawDay, layTrip } from './trip-draw.helper.ts';
 import { tripOf } from './trip-score.helper.ts';
@@ -117,8 +117,8 @@ function redrawn(
 }
 
 /** While there is money to spend, a dearer choice is better than money left. */
-function priceOfLeft({ centWorth, purse }: TripProblem, { cents }: TripDraft): number {
-  return cents < purse * (1 - UNSPENT_TOLERANCE) ? -centWorth : 0;
+function priceOfLeft(problem: TripProblem, { cents }: TripDraft): number {
+  return cents < enoughOf(problem) ? -problem.centWorth : 0;
 }
 
 /** The same days with the best of the other stays, among the ones that the budget can pay for. */

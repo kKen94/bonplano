@@ -1,6 +1,7 @@
-import { IMBALANCE_WEIGHT, MAX_MINUTES_ON_FOOT, UNSPENT_TOLERANCE, WAITING, WALKING } from '../constants.ts';
+import { IMBALANCE_WEIGHT, MAX_MINUTES_ON_FOOT, WAITING, WALKING } from '../constants.ts';
 import type { EveningPlan, EveningStop } from '../models/evening-plan.model.ts';
 import type { Candidate, EveningPools, NightOut } from '../models/evening-pools.model.ts';
+import type { EveningProblem, EveningTerms } from '../models/evening-problem.model.ts';
 import type { Dinner, Stay } from '../models/place.model.ts';
 import type { PlanCost } from '../models/plan-cost.model.ts';
 import type { Way } from '../models/way.model.ts';
@@ -9,23 +10,11 @@ import { kilometresOnFoot, minutesOnFoot } from './distance.helper.ts';
 import { byRank } from './evening-pools.helper.ts';
 import { fromCents, toCents } from './money.helper.ts';
 import { placeCosts } from './place-cost.helper.ts';
+import { lossForUnspent, purseOf } from './purse.helper.ts';
 import { minutesOfWaiting, schedule, type TimedStop } from './schedule.helper.ts';
 
 /** One to the first stop, and one back. */
 const MOST_RIDES = 2;
-
-/** What a search has to respect, besides the choices it is given. */
-export interface EveningTerms {
-  readonly people: number;
-  /** When dinner starts, or the evening if there is no dinner, in minutes after midnight. */
-  readonly start: number;
-  /** In cents, for everybody together. */
-  readonly budget: number;
-  /** What one person pays for one ride; null when nobody knows. */
-  readonly rideFare: { readonly amount: number; readonly estimated: boolean } | null;
-  /** How many points an evening loses for every hundredth of the budget left beyond UNSPENT_TOLERANCE. */
-  readonly unspentWeight: number;
-}
 
 /** A dinner and a night out that fit in time, before anybody chooses where to sleep. */
 interface Outing {
@@ -59,24 +48,33 @@ interface Bill {
  * @param terms the budget, the time and the rest.
  * @param toBeat an evening worth this much, or less, is not wanted.
  * @returns the evening whose places are worth the most together, after what it loses by leaving money, by not being
- *   balanced, by long walks and by long waits; null when nothing fits.
+ *   balanced, by long walks and by long waits; null when nothing fits. A larger budget never makes it cheaper.
  */
 export function bestEvening(
   pools: EveningPools,
   terms: EveningTerms,
   toBeat = Number.NEGATIVE_INFINITY,
 ): EveningPlan | null {
+  const problem = problemOf(pools, terms);
   const best = search(pools, terms, {
     toBeat,
     worth: evening => {
       const bill = billOf(evening, terms);
 
-      return bill.cents > terms.budget ? null : rankOf(evening) - pointsLost(evening, bill, terms);
+      return bill.cents > terms.budget ? null : rankOf(evening) - pointsLost(evening, bill, problem);
     },
-    leastLoss: cents => pointsForUnspent(cents + costOfRides(MOST_RIDES, terms), terms),
+    leastLoss: cents => lossForUnspent(problem, cents + costOfRides(MOST_RIDES, terms)),
   });
 
-  return best && toPlan(best, terms);
+  return best && toPlan(best, problem);
+}
+
+function problemOf({ usual }: EveningPools, terms: EveningTerms): EveningProblem {
+  return {
+    ...terms,
+    ...purseOf(terms.budget, usual.evening, terms.worthSpending, terms.unspentWeight),
+    usualNightOut: usual.nightOut,
+  };
 }
 
 /** The least that an evening costs, in cents, or null when no evening fits in time at any price. */
@@ -86,6 +84,7 @@ export function leastCents(pools: EveningPools, terms: EveningTerms): number | n
     candidates.map(item => ({ ...item, rank: -item.cents })).sort(byRank);
   const cheapest = search(
     {
+      ...pools,
       stays: cheapestFirst(pools.stays),
       dinners: cheapestFirst(pools.dinners),
       nightsOut: cheapestFirst(pools.nightsOut),
@@ -231,22 +230,22 @@ function costOfRides(rides: number, { people, rideFare }: EveningTerms): number 
   return rides * people * toCents(rideFare?.amount ?? 0);
 }
 
-function pointsLost(evening: Evening, bill: Bill, terms: EveningTerms): number {
+function pointsLost(evening: Evening, bill: Bill, problem: EveningProblem): number {
   const walking = Math.max(0, evening.kilometres + bill.kilometres - WALKING.free);
 
   return (
-    IMBALANCE_WEIGHT * imbalanceOf(evening, bill) +
-    pointsForUnspent(bill.cents, terms) +
+    IMBALANCE_WEIGHT * imbalanceOf(evening, bill, problem) +
+    lossForUnspent(problem, bill.cents) +
     WALKING.weight * walking +
     WAITING.weight * evening.waiting
   );
 }
 
-function pointsForUnspent(cents: number, { budget, unspentWeight }: EveningTerms): number {
-  return unspentWeight * 100 * Math.max(0, (budget - cents) / budget - UNSPENT_TOLERANCE);
-}
-
-function imbalanceOf({ stay, dinner, nightOut }: Evening, { rideCents }: Bill): number {
+function imbalanceOf(
+  { stay, dinner, nightOut }: Evening,
+  { rideCents }: Bill,
+  { usualNightOut }: EveningProblem,
+): number {
   const spent = {
     // Whoever sleeps far away pays for the rides too.
     stay: stay.choice && stay.cents + rideCents,
@@ -254,7 +253,7 @@ function imbalanceOf({ stay, dinner, nightOut }: Evening, { rideCents }: Bill): 
     nightOut: (nightOut.choice.event ?? nightOut.choice.bar) && nightOut.cents,
   };
 
-  return imbalance(spent, dinner.choice?.kind ?? null);
+  return imbalance(spent, dinner.choice?.kind ?? null, usualNightOut);
 }
 
 function kilometresBetween({ place: from }: TimedStop, { place: to }: TimedStop): number {
@@ -275,15 +274,16 @@ function wayOf(kilometres: number | null): Way | null {
   return { minutesOnFoot: minutes, ride: minutes > MAX_MINUTES_ON_FOOT };
 }
 
-function toPlan(evening: Evening, terms: EveningTerms): EveningPlan {
+function toPlan(evening: Evening, problem: EveningProblem): EveningPlan {
   const { stay, dinner, nightOut, stops } = evening;
-  const bill = billOf(evening, terms);
+  const { people, rideFare } = problem;
+  const bill = billOf(evening, problem);
   const { there, back, rides, rideCents, cents } = bill;
   const places: (Stay | EveningStop)[] = [...(stay.choice ? [stay.choice] : []), ...stops.map(({ place }) => place)];
-  const costs: PlanCost[] = places.flatMap(place => placeCosts(place, terms.people));
+  const costs: PlanCost[] = places.flatMap(place => placeCosts(place, people));
 
-  if (rides > 0 && terms.rideFare !== null) {
-    costs.push({ name: 'rides', placeId: null, amount: fromCents(rideCents), estimated: terms.rideFare.estimated });
+  if (rides > 0 && rideFare !== null) {
+    costs.push({ name: 'rides', placeId: null, amount: fromCents(rideCents), estimated: rideFare.estimated });
   }
 
   return {
@@ -296,8 +296,8 @@ function toPlan(evening: Evening, terms: EveningTerms): EveningPlan {
     wayBack: back,
     costs,
     total: fromCents(cents),
-    ridesNotIncluded: rides > 0 && terms.rideFare === null,
-    balanced: imbalanceOf(evening, bill) === 0,
-    score: stay.quality + dinner.quality + nightOut.quality - pointsLost(evening, bill, terms),
+    ridesNotIncluded: rides > 0 && rideFare === null,
+    balanced: imbalanceOf(evening, bill, problem) === 0,
+    score: stay.quality + dinner.quality + nightOut.quality - pointsLost(evening, bill, problem),
   };
 }

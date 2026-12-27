@@ -1,11 +1,12 @@
 import { BAR_MINUTES, DINNER_MINUTES, PASSING_BONUS, SECOND_STOP_BONUS } from '../constants.ts';
 import type { EveningOffer } from '../models/evening-offer.model.ts';
 import type { EveningStop } from '../models/evening-plan.model.ts';
-import type { Candidate, EveningPools, NightOut } from '../models/evening-pools.model.ts';
+import type { Candidate, EveningPools, NightOut, UsualCosts } from '../models/evening-pools.model.ts';
 import type { EveningRequest } from '../models/evening-request.model.ts';
 import type { Bar, Dinner, CityEvent, Stay } from '../models/place.model.ts';
 import { chanceOfBeingOpen, expectedQuality, isOpenFor } from './opening.helper.ts';
 import { placeCosts, totalCents } from './place-cost.helper.ts';
+import { usualCents } from './purse.helper.ts';
 import { isLiked } from './taste.helper.ts';
 
 const NOTHING = { cents: 0, quality: 0, rank: 0 } as const;
@@ -19,14 +20,22 @@ const NOTHING = { cents: 0, quality: 0, rank: 0 } as const;
  */
 export function buildPools(offer: EveningOffer, request: EveningRequest): EveningPools {
   const { parts } = request;
-
-  return {
+  const choices = {
     stays: parts.includes('stay') ? stays(offer, request) : [{ choice: null, ...NOTHING }],
     dinners: parts.includes('dinner') ? dinners(offer, request) : [{ choice: null, ...NOTHING }],
     nightsOut: parts.includes('night-out')
       ? nightsOut(offer, request)
       : [{ choice: { event: null, bar: null }, ...NOTHING }],
   };
+
+  return { ...choices, usual: usualCosts(choices) };
+}
+
+function usualCosts({ dinners, nightsOut, stays }: Omit<EveningPools, 'usual'>): UsualCosts {
+  // An event and a drink together are two nights out in one.
+  const nightOut = usualCents(nightsOut.filter(({ choice: { event, bar } }) => event === null || bar === null));
+
+  return { evening: usualCents(stays) + usualCents(dinners) + nightOut, nightOut };
 }
 
 /** Puts the candidates in the order the search needs: the highest rank first. */

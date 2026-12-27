@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { proposeEvenings } from '../../src/helpers/propose-evenings.helper.ts';
 import { swapPlace } from '../../src/helpers/swap-place.helper.ts';
 import type { EveningRequest } from '../../src/models/evening-request.model.ts';
-import { bar, concert, dinner, offer, request, span, stay } from '../fixtures/evening.fixture.ts';
+import { away, bar, concert, dinner, offer, request, span, stay } from '../fixtures/evening.fixture.ts';
 
 const CITY = offer({
   // The cosy one leaves enough for a concert, but whoever changes the bed did not ask for one.
@@ -78,11 +78,25 @@ describe('swapPlace', () => {
     expect(evenings.map(({ stops }) => stops[0]?.place.id)).toEqual(['d80', 'd70', 'd60', 'd40', 'd30', 'd20']);
   });
 
+  it('Given a better place that is far, When it could stand in, Then the one that makes a better evening is first', () => {
+    const dinners = [
+      dinner('dinner'),
+      dinner('far', { quality: 75, position: away(20) }),
+      dinner('near', { quality: 65 }),
+    ];
+    const city = offer({ dinners });
+    const [first] = proposeEvenings(city, request());
+    const evenings = first ? swapPlace(city, request(), first, 'dinner') : [];
+
+    // It is 1.5 km to go there and 1.5 from there to the bar, and only the first 1.5 are free: 15 points.
+    expect(evenings.map(({ stops }) => stops[0]?.place.id)).toEqual(['near', 'far']);
+  });
+
   it('Given an evening at home, When its drink is changed, Then nobody goes to sleep elsewhere', () => {
-    // The concerts cost less than the beer: they leave money, and too much of the rest goes to the dinner.
+    // The concert is ten points better than the beer, and loses five for the money it leaves.
     expect(swapIn('bar', { parts: ['dinner', 'night-out'], budget: 110 })).toEqual([
-      'home > dinner > beer',
       'home > dinner > concert',
+      'home > dinner > beer',
       'home > dinner > jazz',
     ]);
   });

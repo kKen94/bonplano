@@ -1,8 +1,8 @@
-import { UNSPENT_TOLERANCE } from '../constants.ts';
 import type { StayChoice } from '../models/trip-choices.model.ts';
 import type { DayDraft, TripDraft } from '../models/trip-draft.model.ts';
 import type { TripProblem } from '../models/trip-problem.model.ts';
 import { legFromStay } from './leg.helper.ts';
+import { enoughOf } from './purse.helper.ts';
 import { choicesIn, seenIn, stillFree } from './repeats.helper.ts';
 import { drawDay, layTrip } from './trip-draw.helper.ts';
 import { improve, withOtherStays } from './trip-improve.helper.ts';
@@ -27,8 +27,8 @@ const SAVING_ONLY = 1e6;
  */
 export function bestTrip(problem: TripProblem): TripDraft | null {
   const { budget } = problem.terms;
-  const { centWorth, purse } = problem;
-  const target = purse * (1 - UNSPENT_TOLERANCE);
+  const { centWorth } = problem;
+  const target = enoughOf(problem);
   const cheapest = cheapestTrip(problem);
 
   if (cheapest === null || cheapest.cents > budget) {

@@ -22,12 +22,11 @@ describe('suggestBiggerBudget', () => {
     return suggestBiggerBudget(there, asked, firstOf(there, asked));
   }
 
-  // The only stay costs 130: with the cheap dinner and the cheap drink it takes 72 in a hundred of the money. With the
-  // dear ones the evening costs 240, and it takes 54.
+  // The only stay costs 130: with the cheap dinner it takes 72 in a hundred of the money. With the dear one the evening
+  // costs 240, and it takes 54.
   const DEAR_STAY = {
     stays: [stay('stay', { price: 130 })],
-    dinners: [dinner('cheap', { price: 15 }), dinner('dear', { price: 35 })],
-    bars: [bar('cheap', { price: 10 }), bar('dear', { price: 20 })],
+    dinners: [dinner('cheap', { price: 5 }), dinner('dear', { price: 35 })],
   };
 
   it('Given an evening out of balance, When a fifth more balances it, Then that budget is suggested', () => {
@@ -35,7 +34,7 @@ describe('suggestBiggerBudget', () => {
 
     expect(suggestion?.budget).toBe(240);
     expect(suggestion?.plan.balanced).toBe(true);
-    expect(suggestion?.plan.stops.map(({ place }) => place.id)).toEqual(['dear', 'dear']);
+    expect(suggestion?.plan.stops.map(({ place }) => place.id)).toEqual(['dear', 'bar']);
   });
 
   it.each([
@@ -103,6 +102,21 @@ describe('suggestEarlierDinner', () => {
     const events = [concert('concert', { time: span(from, '22:00') })];
 
     expect(suggest({ events })?.start ?? null).toBe(start && at(start));
+  });
+
+  it('Given cheap places that close early, When dinner is moved, Then the money left counts as it did before', () => {
+    // At eight the only dinner costs 70, and an evening 200. A budget of 300 leaves 70 too much, a third of a point each. Before, with
+    // the cheap ones too, it could seem that an evening usually costs less, and that nothing is left.
+    const early = ['a', 'b', 'c'].map(id => dinner(id, { price: 5, quality: 0, open: [span('18:00', '21:15')] }));
+    const city = { dinners: [dinner('dinner'), ...early], bars: [bar('bar', { open: [span('17:00', '23:00')] })] };
+
+    expect(suggest({ ...city, events: [{ ...AT_NINE, quality: 50 }] }, { budget: 300 })?.plan.score).toBeCloseTo(
+      230 - 70 / 3,
+      10,
+    );
+    expect(
+      suggest({ ...city, events: [{ ...AT_NINE, quality: 0 }] }, { budget: 300, eventCategories: ['concert'] }),
+    ).toBeNull();
   });
 
   it('Given a city that has dinner late, When dinner would be before that, Then there is no suggestion', () => {

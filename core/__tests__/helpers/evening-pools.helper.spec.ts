@@ -20,6 +20,7 @@ describe('buildPools', () => {
       stays: [{ choice: null, ...nothing }],
       dinners: [{ choice: null, ...nothing }],
       nightsOut: [{ choice: { event: null, bar: null }, ...nothing }],
+      usual: { evening: 0, nightOut: 0 },
     });
   });
 
@@ -36,6 +37,22 @@ describe('buildPools', () => {
     expect(stays.map(({ choice }) => choice?.id)).toEqual(['best', 'good']);
     expect(dinners.map(({ choice }) => choice?.id)).toEqual(['best', 'good']);
     expect(nightsOut.map(({ choice }) => choice.bar?.id)).toEqual(['best', 'good']);
+  });
+
+  it('Given places of any price, When the choices are collected, Then it is known what they usually cost', () => {
+    const { usual } = buildPools(
+      offer({
+        stays: [60, 300, 80].map(price => stay(`s${String(price)}`, { price })),
+        dinners: [20, 90, 25].map(price => dinner(`d${String(price)}`, { price })),
+        bars: [5, 9].map(price => bar(`b${String(price)}`, { price })),
+        events: [0, 0, 0, 30].map((price, index) => concert(`e${String(index)}`, { price })),
+      }),
+      request(),
+    );
+
+    // For two, 80 to sleep and 50 for dinner. To do there are things for 10, 18 and 60: the free ones do not count, and
+    // neither do an event and a drink together.
+    expect(usual).toEqual({ evening: 8000 + 5000 + 1800, nightOut: 1800 });
   });
 
   it('Given three people, When a stay is for two, Then it is left out', () => {

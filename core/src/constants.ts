@@ -88,11 +88,12 @@ export const IMBALANCE_WEIGHT = 6;
 /** How much of the budget can be left before a plan loses points: whoever types an amount wants it to be used. */
 export const UNSPENT_TOLERANCE = 0.1;
 
-/** How many points of quality a plan loses for every hundredth of the budget left beyond that. */
-export const UNSPENT_WEIGHT = 1;
-
-/** The same, for somebody who asks to spend more: the money now counts more than most differences between two places. */
-export const UNSPENT_WEIGHT_TO_SPEND_MORE = 6;
+/**
+ * How many points of quality a plan loses for the money left beyond that, for every hundredth of what such a plan
+ * usually costs there. In an evening only the beds go on getting dearer: if the money counted as in a trip, the bed
+ * would take too much of it (ADR 0012). For whoever asks to spend more, a dearer place wins even if it is a little worse.
+ */
+export const UNSPENT_WEIGHTS = { trip: 1, evening: 2 / 3, eveningToSpendMore: 3 } as const;
 
 /** From which part of the budget left the app calls it some, and then a lot. Below UNSPENT_TOLERANCE it says nothing. */
 export const LEFTOVER_FROM = { some: 0.2, much: 0.45 } as const;
@@ -217,8 +218,8 @@ export const NEW_ENOUGH = 0.25;
 export const BALANCED_WITHIN = 0.05;
 
 /**
- * How far it is worth spending on a trip, in times what such a trip usually costs there. In Bologna the places are
- * dearer up to here and nearly as good; beyond, they are dearer and worse (ADR 0011). So the rest is left, and the app
- * says so; `more` is for whoever would rather spend it.
+ * How far it is worth spending on a plan, in times what such a plan usually costs there. In Bologna the places are
+ * dearer up to here and nearly as good; beyond, they are dearer and worse (ADR 0011 for a trip, 0012 for an evening).
+ * So the rest is left, and the app says so; `more` is for whoever would rather spend it.
  */
 export const WORTH_SPENDING = { usually: 1.5, more: 3 } as const;

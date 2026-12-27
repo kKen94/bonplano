@@ -1,4 +1,4 @@
-import { SHARE_TOLERANCE, UNSPENT_WEIGHT, USUAL_SHARES, USUAL_SHARES_OF_A_DAY, WORTH_SPENDING } from '../constants.ts';
+import { SHARE_TOLERANCE, UNSPENT_WEIGHTS, USUAL_SHARES, USUAL_SHARES_OF_A_DAY, WORTH_SPENDING } from '../constants.ts';
 import type { DayPart } from '../models/day-part.model.ts';
 import type { Position } from '../models/position.model.ts';
 import type { TripChoices } from '../models/trip-choices.model.ts';
@@ -6,6 +6,7 @@ import type { TripOffer } from '../models/trip-offer.model.ts';
 import type { TripLimits, TripProblem, TripTerms } from '../models/trip-problem.model.ts';
 import type { TripRequest } from '../models/trip-request.model.ts';
 import { toCents } from './money.helper.ts';
+import { purseOf, usualCents } from './purse.helper.ts';
 import { choicesFor } from './trip-choices.helper.ts';
 
 /** The parts of an evening, which the points for the money were chosen for: a stay, a dinner and a night out. */
@@ -33,34 +34,23 @@ export function problemOf(choices: TripChoices, terms: TripTerms): TripProblem {
   const parts = choices.days.flatMap(day => day.parts);
   const weight = (choices.nights + parts.length) / PARTS_OF_AN_EVENING;
   const usual = parts.reduce((sum, part) => sum + usualCents(part.choices), usualCents(choices.stays));
-  const purse = Math.min(terms.budget, usual * terms.worthSpending);
+  const money = purseOf(terms.budget, usual, terms.worthSpending, UNSPENT_WEIGHTS.trip * weight);
   const rideCents = terms.people * toCents(terms.rideFare?.amount ?? 0);
 
   return {
+    ...money,
     choices,
     terms,
     rideCents,
     weight,
-    purse,
-    centWorth: (UNSPENT_WEIGHT * 100 * weight) / Math.max(1, usual),
     dearest: parts.flatMap(part => part.choices).reduce((most, { cents }) => Math.max(most, cents), 0) + 2 * rideCents,
     limits: limitsOf(
-      purse,
+      money.purse,
       choices.nights,
       parts.map(({ part }) => part),
     ),
     middle: centreOf(choices),
   };
-}
-
-/** What a choice usually costs, when it is not free: half of them cost less. */
-function usualCents(choices: readonly { readonly cents: number }[]): number {
-  const paid = choices
-    .map(({ cents }) => cents)
-    .filter(cents => cents > 0)
-    .sort((a, b) => a - b);
-
-  return paid[Math.floor(paid.length / 2)] ?? 0;
 }
 
 /** Shares the purse out among the nights and the parts of the days, as people usually do. */

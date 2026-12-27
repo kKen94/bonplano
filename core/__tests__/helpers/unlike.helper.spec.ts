@@ -66,6 +66,13 @@ describe('unlike', () => {
     ]);
   });
 
+  it('Given a concert already proposed, When there is a play too, Then it loses only for being an event again', () => {
+    const events = [concert('concert'), concert('play', { quality: 50, categories: ['theatre'] })];
+
+    // An event is worth 20 points more than its quality.
+    expect(leftAfter(1, offer({ ...CITY, bars: [], events }))['nightsOut']).toEqual(['play 45']);
+  });
+
   it('Given an evening that is only a bed, When the choices are prepared, Then that bed does not come back', () => {
     expect(leftAfter(1, CITY, { parts: ['stay'] })['stays']).toEqual(['other-bed 70']);
   });

@@ -1,5 +1,6 @@
 import type { DayPart } from './day-part.model.ts';
 import type { Position } from './position.model.ts';
+import type { Purse } from './purse.model.ts';
 import type { RideFare } from './ride-fare.model.ts';
 import type { TripChoices } from './trip-choices.model.ts';
 
@@ -23,17 +24,13 @@ export interface TripLimits {
 }
 
 /** A trip to put together, with the numbers that stay the same while it is looked for. */
-export interface TripProblem {
+export interface TripProblem extends Purse {
   readonly choices: TripChoices;
   readonly terms: TripTerms;
   /** What a ride costs to everybody together, in cents. */
   readonly rideCents: number;
   /** How many evenings the trip is worth, by the number of its parts: the points for the money were chosen for one. */
   readonly weight: number;
-  /** What there is to spend, in cents: the budget, or less when it is far more than such a trip is worth there. */
-  readonly purse: number;
-  /** What a cent of the purse is worth, in points, when too much of it is left. */
-  readonly centWorth: number;
   /** The most that a single choice costs, in cents, with a ride there and one back. */
   readonly dearest: number;
   readonly limits: TripLimits;

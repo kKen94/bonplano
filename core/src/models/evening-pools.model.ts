@@ -17,9 +17,17 @@ export interface NightOut {
   readonly bar: Bar | null;
 }
 
+/** What things usually cost there to everybody together, in cents: half of those that are not free cost less. */
+export interface UsualCosts {
+  /** An evening with the parts they asked for, and one thing to do besides dinner. */
+  readonly evening: number;
+  readonly nightOut: number;
+}
+
 /** What there is for each part, from the highest rank to the lowest. A part left out has one choice: nothing. */
 export interface EveningPools {
   readonly stays: readonly Candidate<Stay | null>[];
   readonly dinners: readonly Candidate<Dinner | null>[];
   readonly nightsOut: readonly Candidate<NightOut>[];
+  readonly usual: UsualCosts;
 }

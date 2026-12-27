@@ -1,20 +1,21 @@
-import { BALANCED_WITHIN, IMBALANCE_WEIGHT, NEEDED_POINTS, UNSPENT_TOLERANCE } from '../constants.ts';
+import { BALANCED_WITHIN, IMBALANCE_WEIGHT, NEEDED_POINTS } from '../constants.ts';
 import type { DayPart } from '../models/day-part.model.ts';
 import type { StayChoice } from '../models/trip-choices.model.ts';
 import type { DayDraft, TripDraft } from '../models/trip-draft.model.ts';
 import type { TripProblem } from '../models/trip-problem.model.ts';
+import { lossForUnspent } from './purse.helper.ts';
 import { lossForRepeats } from './repeats.helper.ts';
 
 /** Puts a stay and some days together, and tells how good the whole of it is. */
 export function tripOf(problem: TripProblem, stay: StayChoice | null, days: readonly DayDraft[]): TripDraft {
-  const { centWorth, choices, purse, weight } = problem;
+  const { choices, weight } = problem;
   const cents = days.reduce((sum, day) => sum + day.cents, stay?.cents ?? 0);
   const good = choices.nights * (stay?.quality ?? 0) + days.reduce((sum, { points }) => sum + points, 0);
   const lost =
     NEEDED_POINTS * weight * neededButFree(problem, days) +
     lossForRepeats(days, choices.often) +
     lossBeyond(problem, centsBeyond(problem, stay, days)) +
-    centWorth * Math.max(0, purse * (1 - UNSPENT_TOLERANCE) - cents);
+    lossForUnspent(problem, cents);
 
   return { stay, days, cents, score: good - lost };
 }

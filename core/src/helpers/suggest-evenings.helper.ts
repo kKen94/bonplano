@@ -2,11 +2,12 @@ import { BIGGER_BUDGET, EARLIER_DINNER, EVENT_WORTH_MOVING_DINNER, POINTS_FOR_AN
 import type { EveningOffer } from '../models/evening-offer.model.ts';
 import type { EveningPlan } from '../models/evening-plan.model.ts';
 import type { EveningPools } from '../models/evening-pools.model.ts';
+import type { EveningTerms } from '../models/evening-problem.model.ts';
 import type { EveningRequest } from '../models/evening-request.model.ts';
 import type { CityEvent } from '../models/place.model.ts';
 import type { BiggerBudget, EarlierDinner } from '../models/suggestion.model.ts';
 import { buildPools } from './evening-pools.helper.ts';
-import { bestEvening, type EveningTerms, leastCents } from './evening-search.helper.ts';
+import { bestEvening, leastCents } from './evening-search.helper.ts';
 import { fromCents } from './money.helper.ts';
 import { termsOf } from './propose-evenings.helper.ts';
 
@@ -61,12 +62,15 @@ export function suggestEarlierDinner(
   }
 
   const toBeat = best.score - POINTS_FOR_AN_EVENT;
+  const pools = buildPools(offer, request);
+  // What things usually cost there is the same whenever they have dinner, or the scores could not be compared.
+  const { usual } = pools;
   const earlier = EARLIER_DINNER.map(minutes => ({ ...request, start: request.start - minutes }))
     .filter(({ start }) => start >= offer.earliestDinner)
-    .map(sooner => ({ pools: buildPools(offer, sooner), terms: termsOf(offer, sooner) }));
+    .map(sooner => ({ pools: { ...buildPools(offer, sooner), usual }, terms: termsOf(offer, sooner) }));
 
   return (
-    missedEvents(offer, request)
+    missedEvents(request, pools, termsOf(offer, request))
       .map(event => soonestDinnerFor(event, earlier, toBeat))
       .filter(found => found !== null)
       .sort((a, b) => b.plan.score - a.plan.score)
@@ -86,15 +90,13 @@ export function smallestBudget(offer: EveningOffer, request: EveningRequest): nu
 }
 
 /** The events somebody would like, that do not fit in the evening because of its times. */
-function missedEvents(offer: EveningOffer, request: EveningRequest): CityEvent[] {
-  const pools = buildPools(offer, request);
-  const terms = termsOf(offer, request);
+function missedEvents({ eventCategories }: EveningRequest, pools: EveningPools, terms: EveningTerms): CityEvent[] {
   const events = pools.nightsOut.flatMap(({ choice: { event, bar } }) =>
     event !== null && bar === null ? [event] : [],
   );
 
   return events
-    .filter(({ quality }) => request.eventCategories.length > 0 || quality >= EVENT_WORTH_MOVING_DINNER)
+    .filter(({ quality }) => eventCategories.length > 0 || quality >= EVENT_WORTH_MOVING_DINNER)
     .filter(event => (leastCents(withEvent(pools, event), terms) ?? Number.POSITIVE_INFINITY) > terms.budget);
 }
 

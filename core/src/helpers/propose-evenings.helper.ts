@@ -1,9 +1,10 @@
-import { PROPOSALS, UNSPENT_WEIGHT, UNSPENT_WEIGHT_TO_SPEND_MORE } from '../constants.ts';
+import { PROPOSALS, UNSPENT_WEIGHTS, WORTH_SPENDING } from '../constants.ts';
 import type { EveningOffer } from '../models/evening-offer.model.ts';
 import type { EveningPlan } from '../models/evening-plan.model.ts';
+import type { EveningTerms } from '../models/evening-problem.model.ts';
 import type { EveningRequest } from '../models/evening-request.model.ts';
 import { buildPools } from './evening-pools.helper.ts';
-import { bestEvening, type EveningTerms } from './evening-search.helper.ts';
+import { bestEvening } from './evening-search.helper.ts';
 import { toCents } from './money.helper.ts';
 import { unlike } from './unlike.helper.ts';
 
@@ -41,6 +42,7 @@ export function termsOf(
     start,
     budget: toCents(budget),
     rideFare,
-    unspentWeight: spendMore ? UNSPENT_WEIGHT_TO_SPEND_MORE : UNSPENT_WEIGHT,
+    worthSpending: spendMore ? WORTH_SPENDING.more : WORTH_SPENDING.usually,
+    unspentWeight: spendMore ? UNSPENT_WEIGHTS.eveningToSpendMore : UNSPENT_WEIGHTS.evening,
   };
 }

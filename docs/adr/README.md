@@ -10,19 +10,20 @@ from it. It avoids reopening, or silently undoing, a choice whose reason has bee
 - **The criteria** cited in the ADRs (P1, T1, M1…) are the ones in
   [idea, criteria and constraints](../idea-criteria-constraints.md).
 
-| No.                                            | Decision                                                                     | Status               |
-| ---------------------------------------------- | ---------------------------------------------------------------------------- | -------------------- |
-| [0001](0001-development-method.md)             | The checks come before the features                                          | accepted, 2026-12-25 |
-| [0002](0002-no-costs-no-earnings.md)           | No costs, no earnings, no advertising, open source                           | accepted, 2026-12-24 |
-| [0003](0003-react-native-with-expo.md)         | One code base for web, iOS and Android: React Native with Expo               | accepted, 2026-12-24 |
-| [0004](0004-cloudflare.md)                     | The site and the reports on Cloudflare                                       | accepted, 2026-12-24 |
-| [0005](0005-open-data-only.md)                 | Open data only                                                               | accepted, 2026-12-24 |
-| [0006](0006-a-core-without-a-platform.md)      | The rules in a package with no platform in it                                | accepted, 2026-12-25 |
-| [0007](0007-scoring-without-stars.md)          | Scoring a place without star ratings                                         | accepted, 2026-12-26 |
-| [0008](0008-one-set-of-pages-per-language.md)  | English first, and one set of pages per language                             | accepted, 2026-12-25 |
-| [0009](0009-reported-gems-count.md)            | The gems that people report count in the score                               | accepted, 2026-12-26 |
-| [0010](0010-how-an-evening-is-put-together.md) | The best evening is searched for, and the rules of a city are data           | accepted, 2026-12-27 |
-| [0011](0011-how-a-trip-is-put-together.md)     | A trip is put together as a whole, and a euro is worth the same on every day | accepted, 2026-12-27 |
+| No.                                            | Decision                                                                       | Status                             |
+| ---------------------------------------------- | ------------------------------------------------------------------------------ | ---------------------------------- |
+| [0001](0001-development-method.md)             | The checks come before the features                                            | accepted, 2026-12-25               |
+| [0002](0002-no-costs-no-earnings.md)           | No costs, no earnings, no advertising, open source                             | accepted, 2026-12-24               |
+| [0003](0003-react-native-with-expo.md)         | One code base for web, iOS and Android: React Native with Expo                 | accepted, 2026-12-24               |
+| [0004](0004-cloudflare.md)                     | The site and the reports on Cloudflare                                         | accepted, 2026-12-24               |
+| [0005](0005-open-data-only.md)                 | Open data only                                                                 | accepted, 2026-12-24               |
+| [0006](0006-a-core-without-a-platform.md)      | The rules in a package with no platform in it                                  | accepted, 2026-12-25               |
+| [0007](0007-scoring-without-stars.md)          | Scoring a place without star ratings                                           | accepted, 2026-12-26               |
+| [0008](0008-one-set-of-pages-per-language.md)  | English first, and one set of pages per language                               | accepted, 2026-12-25               |
+| [0009](0009-reported-gems-count.md)            | The gems that people report count in the score                                 | accepted, 2026-12-26               |
+| [0010](0010-how-an-evening-is-put-together.md) | The best evening is searched for, and the rules of a city are data             | accepted, 2026-12-27; in part 0012 |
+| [0011](0011-how-a-trip-is-put-together.md)     | A trip is put together as a whole, and a euro is worth the same on every day   | accepted, 2026-12-27               |
+| [0012](0012-the-money-of-an-evening.md)        | More money never buys a cheaper evening, and a free concert is not a cheap one | accepted, 2026-12-27               |
 
 ## Template for a new ADR
 

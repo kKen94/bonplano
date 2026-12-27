@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { proposeEvenings } from '../../src/helpers/propose-evenings.helper.ts';
 import type { EveningOffer } from '../../src/models/evening-offer.model.ts';
 import type { EveningRequest } from '../../src/models/evening-request.model.ts';
-import { bar, dinner, offer, request, stay } from '../fixtures/evening.fixture.ts';
+import { bar, concert, dinner, offer, request, span, stay } from '../fixtures/evening.fixture.ts';
+import { madeUpCity } from '../fixtures/made-up-city.fixture.ts';
 
 function many<Place>(length: number, make: (id: string) => Place): Place[] {
   return Array.from({ length }, (_, index) => make(String(index)));
@@ -78,20 +79,57 @@ describe('proposeEvenings', () => {
   });
 
   it.each([
-    ['somebody', false, 210],
-    ['somebody who would rather spend it', true, 160],
-  ])('Given %s, When an evening leaves a fifth of the budget, Then it loses points', (_, spendMore, score) => {
-    const [evening] = proposeEvenings(offer(), request({ budget: 250, spendMore }));
+    ['somebody', false, 220 - 70 / 3],
+    ['somebody who would rather spend it', true, 220 - 340 * 1.5],
+  ])('Given %s, When an evening leaves most of the budget, Then it loses points', (_, spendMore, score) => {
+    const [evening] = proposeEvenings(offer(), request({ budget: 1000, spendMore }));
 
-    // Half of that fifth is beyond the tenth that nobody minds: 10 points, or 60.
+    // It costs 200, as usual there, and it is worth spending up to 300, or 600. A tenth can be left: 70 are missing, or
+    // 340, and each is worth a third of a point, or one and a half.
     expect(evening?.score).toBeCloseTo(score, 10);
+  });
+
+  // With 200 the dear dinner uses the money, and wins by a third of a point. With more it has to go on winning.
+  it.each([200, 250, 1000, 4000])(
+    'Given a dinner that is worth its price with a small budget, When the budget is %i, Then it still is',
+    budget => {
+      const dinners = [dinner('good', { price: 20 }), dinner('dear', { price: 35, quality: 77 })];
+
+      expect(propose(offer({ dinners }), { budget })[0]).toContain('dear');
+    },
+  );
+
+  it.each(Array.from({ length: 40 }, (_, seed) => seed))(
+    'Given made-up city %i, When the budget grows, Then the first evening never gets cheaper',
+    seed => {
+      const city = madeUpCity(seed);
+      const totals = [120, 160, 200, 260, 340, 500, 1000, 4000].map(budget => {
+        const asked = request({ budget, spendMore: seed % 2 === 1 });
+
+        return proposeEvenings(city, asked).next().value?.total ?? 0;
+      });
+
+      expect(totals).toEqual([...totals].sort((a, b) => a - b));
+    },
+  );
+
+  it.each<[string, Partial<EveningRequest>]>([
+    ['somebody who sleeps there', { budget: 200 }],
+    ['somebody who goes home', { budget: 110, parts: ['dinner', 'night-out'] }],
+  ])('Given %s, When a good concert is free, Then it wins over a drink that is worth less', (_, asked) => {
+    const city = offer({
+      bars: [bar('bar', { open: [span('17:00', '23:00')] })],
+      events: [concert('concert', { price: 0, quality: 90 })],
+    });
+
+    expect(propose(city, asked)[0]?.at(-1)).toBe('concert');
   });
 
   it('Given somebody who would rather spend, When a dearer evening is a little worse, Then it is the first', () => {
     const dinners = [dinner('good', { price: 20 }), dinner('dear', { price: 35, quality: 70 })];
     const [usual, spending] = [false, true].map(spendMore => propose(offer({ dinners }), { spendMore })[0]);
 
-    // 170 of 200 leaves 15 in a hundred: 5 points, or 30 for somebody who wants to use the money.
+    // 170 is 10 less than nine tenths of 200: 3 points, or 15 for somebody who wants to use the money.
     expect(usual).toContain('good');
     expect(spending).toContain('dear');
   });

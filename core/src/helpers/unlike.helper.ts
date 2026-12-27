@@ -48,6 +48,7 @@ export function unlike(pools: EveningPools, proposed: readonly EveningPlan[]): E
       .filter(({ choice }) => isNew(choice.event) && isNew(choice.bar))
       .map(lower((nightOut, look) => alikeNights(nightOut, look.nightOut)))
       .sort(byRank),
+    usual: pools.usual,
   };
 }
 
