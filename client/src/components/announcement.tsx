@@ -1,10 +1,8 @@
 import type { ReactElement } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { Text } from 'react-native';
 
-interface AnnouncementProps {
-  /** What to say; nothing when it is empty. */
-  readonly text: string;
-}
+import type { AnnouncementProps } from '@/models/announcement-props.model';
+import { styles } from '@/styles/announcement.styles';
 
 /**
  * Says something to who hears the app instead of seeing it, every time its text changes. It is always on the page, even
@@ -18,7 +16,3 @@ export function Announcement({ text }: AnnouncementProps): ReactElement {
     </Text>
   );
 }
-
-const styles = StyleSheet.create({
-  unseen: { height: 1, overflow: 'hidden', position: 'absolute', width: 1 },
-});

@@ -1,14 +1,11 @@
-import { BASE_LANGUAGE } from '@/constants/languages';
+import { BASE_LANGUAGE, LANGUAGE_CHOICE } from '@/constants/languages';
 import { allLanguages } from '@/helpers/language.helper';
 import type { Language } from '@/models/language.model';
-
-/** Under what name the browser keeps the language a person picked. Nothing else is kept. */
-const CHOICE = 'language';
 
 /** Keeps the language a person picked, so that the site does not send them back to the browser's one. */
 export function rememberLanguage(language: Language): void {
   try {
-    window.localStorage.setItem(CHOICE, language);
+    window.localStorage.setItem(LANGUAGE_CHOICE, language);
   } catch {
     // A browser that keeps nothing: the link works all the same, and only the next visit has forgotten it.
   }
@@ -26,7 +23,7 @@ export function languageScript(): string {
   return `(function () {
     if (document.referrer.indexOf(location.origin + '/') === 0) { return; }
     var ours = ${JSON.stringify(allLanguages())}, wanted = navigator.languages || [navigator.language], picked = null;
-    try { picked = localStorage.getItem('${CHOICE}'); } catch (e) {}
+    try { picked = localStorage.getItem('${LANGUAGE_CHOICE}'); } catch (e) {}
     var found = (picked ? [picked] : wanted)
       .map(function (tag) { return tag.toLowerCase().replace(/-.*$/, ''); })
       .find(function (tag) { return ours.indexOf(tag) >= 0; });

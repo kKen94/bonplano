@@ -1,4 +1,12 @@
-import { SHARE_TOLERANCE, UNSPENT_WEIGHTS, USUAL_SHARES, USUAL_SHARES_OF_A_DAY, WORTH_SPENDING } from '../constants.ts';
+import {
+  PARTS_OF_AN_EVENING,
+  SHARE_TOLERANCE,
+  UNSPENT_WEIGHTS,
+  USUAL_SHARES,
+  USUAL_SHARES_OF_A_DAY,
+  WORTH_BEING_NEAR,
+  WORTH_SPENDING,
+} from '../constants.ts';
 import type { DayPart } from '../models/day-part.model.ts';
 import type { Position } from '../models/position.model.ts';
 import type { TripChoices } from '../models/trip-choices.model.ts';
@@ -8,12 +16,6 @@ import type { TripRequest } from '../models/trip-request.model.ts';
 import { toCents } from './money.helper.ts';
 import { purseOf, usualCents } from './purse.helper.ts';
 import { choicesFor } from './trip-choices.helper.ts';
-
-/** The parts of an evening, which the points for the money were chosen for: a stay, a dinner and a night out. */
-const PARTS_OF_AN_EVENING = 3;
-
-/** A place at least as good as half of its kind is worth being near. */
-const WORTH_BEING_NEAR = 50;
 
 /** Sees what somebody asks for as a trip to put together. */
 export function problemFor(offer: TripOffer, request: TripRequest): TripProblem {

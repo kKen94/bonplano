@@ -33,16 +33,31 @@ flowchart LR
 `dependency-cruiser.config.js` refuses an import that breaks the rules about `core`. The last one gets its check when
 `sources` and `api` arrive.
 
-## Where a file goes, in `client/src`
+## Where a file goes
+
+Each thing is in the file of its kind, and a file holds only that: ESLint refuses a type, a fixed value or a function in
+the wrong place.
+
+In `core/src`:
+
+| Folder         | What it holds                                                          |
+| -------------- | ---------------------------------------------------------------------- |
+| `helpers`      | the rules: one subject per file, with the functions that only it needs |
+| `models`       | types, grouped by subject                                              |
+| `constants.ts` | every fixed value, also one that a single file reads, with its reason  |
+| `index.ts`     | the door: what the other pieces may use                                |
+
+In `client/src`:
 
 | Folder       | What it holds                                                                    |
 | ------------ | -------------------------------------------------------------------------------- |
 | `app`        | the pages, one file per address, and the HTML around them (`+html.tsx`)          |
 | `components` | the pieces of a page, one per file: they draw, and keep only what is being typed |
+| `styles`     | how a page or a component looks, one file each                                   |
 | `hooks`      | what a component needs from React or from the phone                              |
 | `helpers`    | functions that draw nothing: formats, sizes, which language to use               |
 | `constants`  | fixed values, with the reason beside them; the product's name is in `product.ts` |
-| `models`     | types                                                                            |
+| `models`     | types, those of what a component takes included                                  |
 | `theme`      | colours and fonts                                                                |
 | `i18n`       | the texts, one JSON file per language, and which one the app speaks              |
 

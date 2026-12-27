@@ -1,6 +1,4 @@
-import { EVIDENCE_HALF_LIFE, GENERIC_PRAISE } from '../constants.ts';
-
-const MS_PER_YEAR = 365.25 * 24 * 60 * 60 * 1000;
+import { EVIDENCE_HALF_LIFE, GENERIC_PRAISE, MS_PER_YEAR } from '../constants.ts';
 
 /**
  * Counts the years between two days.

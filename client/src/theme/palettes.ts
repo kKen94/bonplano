@@ -1,4 +1,4 @@
-import type { Palette } from '../models/palette.model.ts';
+import type { Palette, PaletteToken } from '../models/palette.model.ts';
 import type { Scheme } from '../models/scheme.model.ts';
 
 /** What does not change between the two schemes: the main button and the three sections. */
@@ -40,3 +40,5 @@ export const PALETTES: Readonly<Record<Scheme, Palette>> = {
     offer: '#243f5b',
   },
 };
+
+export const PALETTE_TOKENS = Object.keys(PALETTES.light) as PaletteToken[];

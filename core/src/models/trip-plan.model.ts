@@ -7,6 +7,9 @@ import type { Way } from './way.model.ts';
 
 export type TripPlace = Breakfast | Visit | Lunch | EveningStop;
 
+/** A place that opens and closes: an event has its own time instead. */
+export type TripPlaceWithHours = Exclude<TripPlace, { readonly type: 'event' }>;
+
 export interface TripStop extends TimeSpan {
   /** The part of the day it fills. An evening can have two stops. */
   readonly part: DayPart;

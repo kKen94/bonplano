@@ -1,8 +1,5 @@
-import { BUDGET_STEPS, LARGEST_BUDGET_STEP, MAX_BUDGET, MIN_BUDGET } from '../constants.ts';
+import { BUDGET_STEPS, CENTS_AT_THE_END, LARGEST_BUDGET_STEP, MAX_BUDGET, MIN_BUDGET } from '../constants.ts';
 import type { StepDirection } from '../models/step-direction.model.ts';
-
-/** A comma or a dot followed by one or two digits at the end are cents: "1.200,50", but not "1.200". */
-const CENTS = /[.,]\d{1,2}$/;
 
 /**
  * Brings an amount inside the limits.
@@ -32,7 +29,7 @@ export function cleanBudget(text: string): string {
  *   through "1".
  */
 export function readBudget(text: string): number | null {
-  const digits = cleanBudget(text).replace(CENTS, '').replace(/\D/g, '');
+  const digits = cleanBudget(text).replace(CENTS_AT_THE_END, '').replace(/\D/g, '');
 
   return digits === '' ? null : Number(digits);
 }

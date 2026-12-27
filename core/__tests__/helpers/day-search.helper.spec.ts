@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { bestDay, type DayTask, dayWith, type PricedPart } from '../../src/helpers/day-search.helper.ts';
+import { bestDay, dayWith } from '../../src/helpers/day-search.helper.ts';
 import type { DayPart } from '../../src/models/day-part.model.ts';
+import type { DayTask, PricedPart } from '../../src/models/day-task.model.ts';
 import type { DayChoice } from '../../src/models/trip-choices.model.ts';
 import type { DayDraft } from '../../src/models/trip-draft.model.ts';
 import { at, away, bar, concert, dinner, span } from '../fixtures/evening.fixture.ts';

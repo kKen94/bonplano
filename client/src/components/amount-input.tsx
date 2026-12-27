@@ -1,27 +1,14 @@
 import { type ComponentRef, type ReactElement, useEffect, useEffectEvent, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 import { CURRENCY_SIGN } from '@/constants/budget';
-import { SIGN_SIZE } from '@/constants/budget-frame';
 import { layoutAmount } from '@/helpers/amount-layout.helper';
 import { currencyComesFirst } from '@/helpers/amount.helper';
 import { useHydrated } from '@/hooks/use-hydrated';
 import { usePalette } from '@/hooks/use-palette';
-import { FONTS } from '@/theme/fonts';
 
-interface AmountInputProps {
-  /** The budget, as the reader's language writes it. */
-  readonly budget: string;
-  /** What somebody is typing, or null when nobody is. */
-  readonly typed: string | null;
-  /** The room for the digits, in points. */
-  readonly room: number;
-  /** Whether it has a line of its own. */
-  readonly alone: boolean;
-  readonly onStart: () => void;
-  readonly onType: (text: string) => void;
-  readonly onStop: () => void;
-}
+import type { AmountInputProps } from '@/models/amount-input-props.model';
+import { styles } from '@/styles/amount-input.styles';
 
 /** The amount in the frame, with its currency beside it: touch it, and type another one. */
 export function AmountInput({ budget, typed, room, alone, onStart, onType, onStop }: AmountInputProps): ReactElement {
@@ -75,10 +62,3 @@ export function AmountInput({ budget, typed, room, alone, onStart, onType, onSto
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  alone: { flexBasis: '100%' },
-  amount: { alignItems: 'center', flex: 1, flexDirection: 'row', justifyContent: 'center' },
-  currency: { fontFamily: FONTS.number, fontSize: SIGN_SIZE },
-  digits: { fontFamily: FONTS.number, height: 72, padding: 0, textAlign: 'center' },
-});

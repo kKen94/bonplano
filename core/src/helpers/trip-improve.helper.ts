@@ -1,20 +1,13 @@
+import { LEAST_GAIN, OTHER_STAYS_TO_TRY, ROUNDS_OF_IMPROVEMENT } from '../constants.ts';
 import type { DayPart } from '../models/day-part.model.ts';
+import type { Seen } from '../models/seen.model.ts';
 import type { DayChoices } from '../models/trip-choices.model.ts';
 import type { DayDraft, TripDraft } from '../models/trip-draft.model.ts';
 import type { TripProblem } from '../models/trip-problem.model.ts';
 import { enoughOf } from './purse.helper.ts';
-import { choicesIn, isDone, seenIn, stillFree, type Seen } from './repeats.helper.ts';
+import { choicesIn, isDone, seenIn, stillFree } from './repeats.helper.ts';
 import { drawDay, layTrip } from './trip-draw.helper.ts';
 import { tripOf } from './trip-score.helper.ts';
-
-/** How many times a trip is gone through again, one part at a time: it is as good as it gets well before. */
-const ROUNDS = 8;
-
-/** How many other stays are tried for a trip whose days are settled. */
-const OTHER_STAYS = 10;
-
-/** Less than this is not better: sums of numbers with decimals are never exact. */
-const A_BIT = 1e-6;
 
 /**
  * Makes a trip better, as long as it can: with other places, with places of another day, with what the money left buys.
@@ -24,7 +17,7 @@ const A_BIT = 1e-6;
 export function improve(problem: TripProblem, start: TripDraft, price: number): TripDraft {
   let trip = withDaysAgain(problem, start, price);
 
-  for (let round = 0; round < ROUNDS; round++) {
+  for (let round = 0; round < ROUNDS_OF_IMPROVEMENT; round++) {
     const before = trip.score;
 
     for (const [index, { parts }] of problem.choices.days.entries()) {
@@ -35,7 +28,7 @@ export function improve(problem: TripProblem, start: TripDraft, price: number): 
 
     trip = withOtherStays(problem, trip).reduce((best, next) => betterOf(problem, best, next), trip);
 
-    if (trip.score <= before + A_BIT) {
+    if (trip.score <= before + LEAST_GAIN) {
       break;
     }
   }
@@ -44,7 +37,7 @@ export function improve(problem: TripProblem, start: TripDraft, price: number): 
 }
 
 function betterOf({ terms }: TripProblem, now: TripDraft, next: TripDraft | null): TripDraft {
-  return next !== null && next.cents <= terms.budget && next.score > now.score + A_BIT ? next : now;
+  return next !== null && next.cents <= terms.budget && next.score > now.score + LEAST_GAIN ? next : now;
 }
 
 /** Puts the days together again two at a time: what was best on one day can do even better on another. */
@@ -131,7 +124,7 @@ export function withOtherStays(problem: TripProblem, { cents: total, days, stay:
     : choices.stays
         .filter(({ cents, stay }) => stay.id !== now.stay.id && total - now.cents + cents <= terms.budget)
         .sort((a, b) => b.quality - a.quality)
-        .slice(0, OTHER_STAYS)
+        .slice(0, OTHER_STAYS_TO_TRY)
         // Where they sleep does not change the hours: there is always time for the same stops.
         .map(stay => layTrip(problem, stay, stops) as TripDraft);
 }

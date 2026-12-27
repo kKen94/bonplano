@@ -1,10 +1,5 @@
 import type { EveningPlan } from '../models/evening-plan.model.ts';
-import type { NightOut } from '../models/evening-pools.model.ts';
-import type { Dinner } from '../models/place.model.ts';
-
-interface PlanParts extends NightOut {
-  readonly dinner: Dinner | null;
-}
+import type { PlanParts } from '../models/plan-parts.model.ts';
 
 /** Finds the dinner, the event and the drink among the stops of a plan. */
 export function partsOf({ stops }: EveningPlan): PlanParts {

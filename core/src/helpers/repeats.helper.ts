@@ -1,20 +1,11 @@
 import { BACK_AGAIN, REPEATED_WEIGHT, SAME_SPOT } from '../constants.ts';
 import type { Position } from '../models/position.model.ts';
+import type { Seen } from '../models/seen.model.ts';
 import type { DayChoice, DayChoices } from '../models/trip-choices.model.ts';
 import type { DayDraft } from '../models/trip-draft.model.ts';
 import type { TripPlace } from '../models/trip-plan.model.ts';
 import { countOf } from './count.helper.ts';
 import { kilometresOnFoot } from './distance.helper.ts';
-
-/** What some days of a trip have already. */
-export interface Seen {
-  /** How many times they go to each place, by its id. */
-  readonly places: ReadonlyMap<string, number>;
-  /** Where the visits are. */
-  readonly spots: readonly Position[];
-  /** How many times each style is there. */
-  readonly styles: ReadonlyMap<string, number>;
-}
 
 export function choicesIn(days: readonly DayDraft[]): DayChoice[] {
   return days.flatMap(({ stops }) => stops.map(({ choice }) => choice));

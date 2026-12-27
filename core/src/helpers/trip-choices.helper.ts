@@ -1,8 +1,12 @@
 import {
   BAR_MINUTES,
   BREAKFAST_MINUTES,
+  DAY_PARTS,
   DINNER_MINUTES,
+  FAMILY_OF_PART,
   LUNCH_MINUTES,
+  MEALS,
+  NOTHING_ON_OFFER,
   PASSING_BONUS,
   SOMETHING_TO_DO,
   TABLE_POINTS,
@@ -12,31 +16,13 @@ import type { Dinner, Lunch } from '../models/place.model.ts';
 import type { TimeSpan } from '../models/time-span.model.ts';
 import type { DayChoice, DayChoices, PartChoices, StayChoice, TripChoices } from '../models/trip-choices.model.ts';
 import type { DayOffer, TripOffer } from '../models/trip-offer.model.ts';
-import type { TripPlace } from '../models/trip-plan.model.ts';
+import type { TripPlace, TripPlaceWithHours } from '../models/trip-plan.model.ts';
 import type { TripRequest } from '../models/trip-request.model.ts';
 import { countOf } from './count.helper.ts';
 import { chanceOfBeingOpen, expectedQuality } from './opening.helper.ts';
 import { placeCosts, totalCents } from './place-cost.helper.ts';
 import { exactly } from './stop-time.helper.ts';
 import { isLiked } from './taste.helper.ts';
-
-const DAY_PARTS: readonly DayPart[] = ['breakfast', 'morning', 'lunch', 'afternoon', 'dinner', 'evening'];
-
-const MEALS: readonly DayPart[] = ['breakfast', 'lunch', 'dinner'];
-
-/** The parts that are filled from the same places, so that what comes back in one is noticed in the other. */
-const FAMILIES = {
-  breakfast: 'breakfast',
-  morning: 'visit',
-  lunch: 'meal',
-  afternoon: 'visit',
-  dinner: 'meal',
-  evening: 'evening',
-} as const;
-
-const NOTHING = { breakfasts: [], visits: [], lunches: [], dinners: [], bars: [], events: [] } as const;
-
-type WithHours = Exclude<TripPlace, { readonly type: 'event' }>;
 
 /**
  * Collects what a trip can be made of.
@@ -47,7 +33,7 @@ type WithHours = Exclude<TripPlace, { readonly type: 'event' }>;
 export function choicesFor(offer: TripOffer, request: TripRequest): TripChoices {
   const nights = request.stay ? request.days.length - 1 : 0;
   const days = request.days.map(({ date, from, parts, to }): DayChoices => {
-    const day = offer.days.find(other => other.date === date) ?? { ...NOTHING, date };
+    const day = offer.days.find(other => other.date === date) ?? { ...NOTHING_ON_OFFER, date };
 
     return {
       date,
@@ -144,7 +130,7 @@ function toChoice(
   { people }: TripRequest,
 ): (found: { place: TripPlace; minutes: number }, index: number, all: readonly { place: TripPlace }[]) => DayChoice {
   const chances = new Map<string, number>();
-  const chanceOf = (place: WithHours, minutes: number, all: readonly { place: TripPlace }[]): number => {
+  const chanceOf = (place: TripPlaceWithHours, minutes: number, all: readonly { place: TripPlace }[]): number => {
     const kind = kindOf(place);
     const known = chances.get(kind);
 
@@ -174,12 +160,12 @@ function toChoice(
       cents: totalCents(placeCosts(place, people)),
       quality: quality + (isPassing ? PASSING_BONUS : 0),
       base: baseOf(place),
-      styles: stylesOf(place).map(style => `${FAMILIES[part]}/${style}`),
+      styles: stylesOf(place).map(style => `${FAMILY_OF_PART[part]}/${style}`),
     };
   };
 }
 
-function kindOf(place: WithHours): string {
+function kindOf(place: TripPlaceWithHours): string {
   return place.type === 'lunch' || place.type === 'dinner' ? place.kind : place.type;
 }
 
@@ -219,8 +205,8 @@ function oftenIn(days: readonly DayChoices[]): ReadonlyMap<string, number> {
   const parts = days.flatMap(day => day.parts);
 
   return new Map(
-    [...new Set(Object.values(FAMILIES))].flatMap(family => {
-      const asked = parts.filter(({ part }) => FAMILIES[part] === family);
+    [...new Set(Object.values(FAMILY_OF_PART))].flatMap(family => {
+      const asked = parts.filter(({ part }) => FAMILY_OF_PART[part] === family);
       const choices = asked.flatMap(part => part.choices);
 
       return [...countOf(choices.flatMap(({ styles }) => styles))].map(

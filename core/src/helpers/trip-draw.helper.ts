@@ -1,28 +1,13 @@
 import { NEEDED_POINTS } from '../constants.ts';
-import type { DayChoice, DayChoices, StayChoice } from '../models/trip-choices.model.ts';
+import type { DayInTrip, RestOfTrip } from '../models/day-in-trip.model.ts';
+import type { DayTask, PricedChoice } from '../models/day-task.model.ts';
+import type { Seen } from '../models/seen.model.ts';
+import type { DayChoice, StayChoice } from '../models/trip-choices.model.ts';
 import type { DayDraft, TripDraft } from '../models/trip-draft.model.ts';
 import type { TripProblem } from '../models/trip-problem.model.ts';
-import { bestDay, type DayTask, dayWith, type PricedChoice } from './day-search.helper.ts';
-import { lossForOneMore, type Seen } from './repeats.helper.ts';
+import { bestDay, dayWith } from './day-search.helper.ts';
+import { lossForOneMore } from './repeats.helper.ts';
 import { lossBeyond, tripOf } from './trip-score.helper.ts';
-
-/** A day of a trip. */
-interface DayInTrip {
-  /** With only what can be there. */
-  readonly day: DayChoices;
-  readonly stay: StayChoice | null;
-  readonly isLast: boolean;
-}
-
-/** What the rest of the trip means for one of its days. */
-interface RestOfTrip {
-  /** What a cent could do elsewhere, in points: below zero when it is better spent than left. */
-  readonly price: number;
-  /** What the other days have already. */
-  readonly seen: Seen;
-  /** The most that the day can cost, in cents. */
-  readonly most: number;
-}
 
 /** Puts a day of a trip together as well as it can be. */
 export function drawDay(problem: TripProblem, at: DayInTrip, { most, price, seen }: RestOfTrip): DayDraft {

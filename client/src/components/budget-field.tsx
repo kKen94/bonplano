@@ -1,22 +1,19 @@
 import { MAX_BUDGET, MIN_BUDGET } from 'core';
 import { type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { AmountInput } from '@/components/amount-input';
 import { Announcement } from '@/components/announcement';
 import { StepButton } from '@/components/step-button';
-import { FIRST_FRAME_WIDTH, FRAME_BORDER, FRAME_PADDING } from '@/constants/budget-frame';
+import { FIRST_FRAME_WIDTH } from '@/constants/budget-frame';
 import { layoutFrame } from '@/helpers/amount-layout.helper';
 import { formatAmount, formatMoney } from '@/helpers/amount.helper';
 import { useHydrated } from '@/hooks/use-hydrated';
 import { usePalette } from '@/hooks/use-palette';
 import { useTypedBudget } from '@/hooks/use-typed-budget';
 
-interface BudgetFieldProps {
-  /** The budget, always inside the limits. */
-  readonly value: number;
-  readonly onChange: (budget: number) => void;
-}
+import type { BudgetFieldProps } from '@/models/budget-field-props.model';
+import { styles } from '@/styles/budget-field.styles';
 
 /** Where the budget is typed: a number in a frame, between the two buttons that move it by one step. */
 export function BudgetField({ value, onChange }: BudgetFieldProps): ReactElement {
@@ -79,14 +76,3 @@ export function BudgetField({ value, onChange }: BudgetFieldProps): ReactElement
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  frame: {
-    alignItems: 'center',
-    borderRadius: 26,
-    borderWidth: FRAME_BORDER,
-    flexDirection: 'row',
-    padding: FRAME_PADDING,
-  },
-  stacked: { flexWrap: 'wrap', justifyContent: 'space-between' },
-});

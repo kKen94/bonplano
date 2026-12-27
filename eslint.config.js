@@ -21,6 +21,40 @@ const NO_SWITCHED_OFF_TESTS = [
   'Identifier[name=/^[fx](it|test|describe)$/]',
 ].map(selector => ({ selector, message: 'Every test runs: fix it, or delete it.' }));
 
+/** The top of a file, whether what it declares is exported or not. */
+const TOP = ':matches(Program, Program > ExportNamedDeclaration)';
+
+/** Each thing in the file of its kind, so that everybody knows where to look for it (docs/architecture.md). */
+const TYPES_IN_MODELS = {
+  selector: `${TOP} > :matches(TSInterfaceDeclaration, TSTypeAliasDeclaration, TSEnumDeclaration)`,
+  message: 'A type goes in models/.',
+};
+const VALUES_IN_CONSTANTS = {
+  selector: `${TOP} > VariableDeclaration > VariableDeclarator:not([init.type=/Function/])`,
+  message: 'A fixed value goes in constants, a style in styles/.',
+};
+/** The same for a script, which starts at its top and keeps there what it finds out while it runs. */
+const WRITTEN_VALUES_IN_CONSTANTS = {
+  selector: `${TOP} > VariableDeclaration > VariableDeclarator[init.type=/^(Literal|(Template|Object|Array|Unary|Binary|Member|TSAs|TSSatisfies)(Literal|Expression))$/]`,
+  message: VALUES_IN_CONSTANTS.message,
+};
+const FUNCTIONS_IN_HELPERS = {
+  selector: 'Program > FunctionDeclaration, Program > VariableDeclaration > VariableDeclarator[init.type=/Function/]',
+  message: 'A function that a file keeps for itself goes in helpers/.',
+};
+const NO_FUNCTIONS = {
+  selector: `${TOP} > :matches(FunctionDeclaration, VariableDeclaration:has(> VariableDeclarator[init.type=/Function/]))`,
+  message: 'This file holds values: a function goes in helpers/.',
+};
+const ONE_PER_FILE = {
+  selector: 'Program > ExportNamedDeclaration ~ ExportNamedDeclaration',
+  message: 'One component, or one hook, per file.',
+};
+const ONLY_TYPES = {
+  selector: `${TOP} > :matches(VariableDeclaration, FunctionDeclaration, ClassDeclaration)`,
+  message: 'A model holds types alone.',
+};
+
 /** What Hermes, the engine of the app on phones, does not have yet: the tests run in Node, which does. */
 const NOT_ON_PHONES = [{ property: 'toSorted', message: 'Hermes does not have it: sort a copy.' }];
 
@@ -96,6 +130,44 @@ export default defineConfig([
       'expo/no-dynamic-env-var': 'error',
       'expo/no-env-var-destructuring': 'error',
     },
+  },
+  // Each thing in the file of its kind (docs/architecture.md). For a file, the last entry that names it is the one.
+  {
+    files: ['{core,client}/src/**/*.{ts,tsx}', 'client/scripts/helpers/**'],
+    ignores: ['**/*.d.ts'],
+    rules: { 'no-restricted-syntax': ['error', NO_DOUBLE_CAST, TYPES_IN_MODELS, VALUES_IN_CONSTANTS] },
+  },
+  {
+    files: ['client/scripts/*.ts'],
+    rules: { 'no-restricted-syntax': ['error', NO_DOUBLE_CAST, TYPES_IN_MODELS, WRITTEN_VALUES_IN_CONSTANTS] },
+  },
+  {
+    files: ['client/src/{app,i18n}/**/*.{ts,tsx}'],
+    ignores: ['**/*.d.ts'],
+    rules: {
+      'no-restricted-syntax': ['error', NO_DOUBLE_CAST, TYPES_IN_MODELS, VALUES_IN_CONSTANTS, FUNCTIONS_IN_HELPERS],
+    },
+  },
+  {
+    files: ['client/src/{components,hooks}/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        NO_DOUBLE_CAST,
+        TYPES_IN_MODELS,
+        VALUES_IN_CONSTANTS,
+        FUNCTIONS_IN_HELPERS,
+        ONE_PER_FILE,
+      ],
+    },
+  },
+  {
+    files: ['core/src/constants.ts', 'client/{src,scripts}/{constants,styles,theme}/**', 'client/src/i18n/texts.ts'],
+    rules: { 'no-restricted-syntax': ['error', NO_DOUBLE_CAST, TYPES_IN_MODELS, NO_FUNCTIONS] },
+  },
+  {
+    files: ['{core,client}/{src,scripts}/models/**'],
+    rules: { 'no-restricted-syntax': ['error', NO_DOUBLE_CAST, ONLY_TYPES] },
   },
   {
     // A suite is one long function of short tests.

@@ -1,16 +1,10 @@
 import { LIKENESS_WEIGHT } from '../constants.ts';
 import type { EveningPlan } from '../models/evening-plan.model.ts';
 import type { Candidate, EveningPools, NightOut } from '../models/evening-pools.model.ts';
+import type { Look } from '../models/look.model.ts';
 import type { Dinner } from '../models/place.model.ts';
 import { byRank } from './evening-pools.helper.ts';
 import { partsOf } from './plan-parts.helper.ts';
-
-/** What makes two evenings look alike. */
-interface Look {
-  readonly stayId: string | undefined;
-  readonly dinner: string | null;
-  readonly nightOut: NightOut;
-}
 
 /**
  * Prepares the choices for an evening unlike the ones already proposed.

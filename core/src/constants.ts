@@ -1,3 +1,5 @@
+import type { DayPart } from './models/day-part.model.ts';
+
 /** The smallest budget the app takes, in whole units of the currency: with less nobody eats, not even street food. */
 export const MIN_BUDGET = 10;
 
@@ -16,11 +18,17 @@ export const BUDGET_STEPS = [
 /** The step of the amounts above all of BUDGET_STEPS. */
 export const LARGEST_BUDGET_STEP = 250;
 
+/** A comma or a dot followed by one or two digits at the end are cents: "1.200,50", but not "1.200". */
+export const CENTS_AT_THE_END = /[.,]\d{1,2}$/;
+
 /**
  * After how many years a voice, or a price, counts half. About half of the restaurants close within 4.5 years of opening
  * (https://arxiv.org/abs/1410.8603): what was written before then may well be about another place.
  */
 export const EVIDENCE_HALF_LIFE = 4.5;
+
+/** How long a year is, in milliseconds, with its share of the leap days. */
+export const MS_PER_YEAR = 365.25 * 24 * 60 * 60 * 1000;
 
 /** Before anybody speaks, about one place in ten is worth the trip: one against nine. */
 export const ODDS_BEFORE_ANY_VOICE = 1 / 9;
@@ -66,6 +74,12 @@ export const KNOWN_TO_ALL_VISITORS = 0.5;
  */
 export const CERTAIN_ABOVE = { medium: 1, high: 2 } as const;
 
+/** The parts that the money of an evening is split among. */
+export const PARTS_WITH_A_SHARE = ['stay', 'dinner', 'nightOut'] as const;
+
+/** What a part costs and is worth when it is left out. */
+export const NO_CHOICE = { cents: 0, quality: 0, rank: 0 } as const;
+
 /**
  * How the money of an evening is usually split, by kind of dinner: whoever goes for a pizza does not sleep in a palace.
  * The parts that are left out give their share to the others.
@@ -110,8 +124,13 @@ export const WALKING_SPEED = 4.5;
 /** How much longer the streets are than the straight line between two points. */
 export const STREET_DETOUR = 1.3;
 
+export const EARTH_RADIUS_IN_KILOMETRES = 6371;
+
 /** The longest walk of a plan, in minutes. From the stay, and back to it, beyond this there is a ride. */
 export const MAX_MINUTES_ON_FOOT = 30;
+
+/** One ride to the first stop of an evening, and one back. */
+export const MOST_RIDES_IN_AN_EVENING = 2;
 
 /** How many kilometres of walking are part of the evening, and what every other one costs, in points of quality. */
 export const WALKING = { free: 1.5, weight: 10 } as const;
@@ -156,6 +175,27 @@ export const POINTS_FOR_AN_EVENT = 10;
 /** How many places the app offers instead of one that is not liked. */
 export const SWAPS = 6;
 
+/** The parts of a day, in the order they come. */
+export const DAY_PARTS: readonly DayPart[] = ['breakfast', 'morning', 'lunch', 'afternoon', 'dinner', 'evening'];
+
+export const MEALS: readonly DayPart[] = ['breakfast', 'lunch', 'dinner'];
+
+/** The parts that are filled from the same places, so that what comes back in one is noticed in the other. */
+export const FAMILY_OF_PART = {
+  breakfast: 'breakfast',
+  morning: 'visit',
+  lunch: 'meal',
+  afternoon: 'visit',
+  dinner: 'meal',
+  evening: 'evening',
+} as const;
+
+/** What a city offers on a day that nobody has a list for. */
+export const NOTHING_ON_OFFER = { breakfasts: [], visits: [], lunches: [], dinners: [], bars: [], events: [] } as const;
+
+/** The parts of an evening, which the points for the money were chosen for: a stay, a dinner and a night out. */
+export const PARTS_OF_AN_EVENING = 3;
+
 /** How the money of a whole day is usually split among its parts. The stay takes its share first (USUAL_SHARES). */
 export const USUAL_SHARES_OF_A_DAY = {
   breakfast: 0.05,
@@ -190,6 +230,12 @@ export const WALKING_BETWEEN_STOPS = { free: 0.75, weight: 10 } as const;
 /** The same for the way from the stay and for the way back: half, because every day has both. */
 export const WALKING_FROM_STAY = { free: 0.75, weight: 5 } as const;
 
+/** The way from the stay, or back to it, of somebody who does not sleep there. */
+export const NO_LEG = { minutesOnFoot: 0, ride: false, minutes: 0, loss: 0 } as const;
+
+/** A place at least as good as half of its kind is worth being near. */
+export const WORTH_BEING_NEAR = 50;
+
 /** What a trip loses when a style comes back too often, such as a cuisine or a kind of museum, in points of quality. */
 export const REPEATED_WEIGHT = 25;
 
@@ -223,3 +269,30 @@ export const BALANCED_WITHIN = 0.05;
  * So the rest is left, and the app says so; `more` is for whoever would rather spend it.
  */
 export const WORTH_SPENDING = { usually: 1.5, more: 3 } as const;
+
+/** How many beginnings of a day are kept while the rest of it is looked for. */
+export const BEGINNINGS_KEPT = 8;
+
+/**
+ * How many points a place has to gain in another part of the day before the day is put together again without it where
+ * it is. With less, the search takes much longer and the trips are hardly better.
+ */
+export const WORTH_ANOTHER_LOOK = 40;
+
+/** How many times the price of money is halved between one that is too low and one that is high enough. */
+export const PRICE_HALVINGS = 5;
+
+/** How many times the price of money goes up, four times each, before only the cheapest trip is left to try. */
+export const PRICE_RISES = 5;
+
+/** The price of money at which nothing but saving matters, in times what a cent is worth. */
+export const SAVING_ONLY = 1e6;
+
+/** How many times a trip is gone through again, one part at a time: it is as good as it gets well before. */
+export const ROUNDS_OF_IMPROVEMENT = 8;
+
+/** How many other stays are tried for a trip whose days are settled. */
+export const OTHER_STAYS_TO_TRY = 10;
+
+/** Less than this is not better: sums of numbers with decimals are never exact. */
+export const LEAST_GAIN = 1e-6;

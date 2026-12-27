@@ -1,10 +1,6 @@
-import { SHARE_TOLERANCE, USUAL_SHARES } from '../constants.ts';
+import { PARTS_WITH_A_SHARE, SHARE_TOLERANCE, USUAL_SHARES } from '../constants.ts';
 import type { MealKind } from '../models/place.model.ts';
-
-const PARTS = ['stay', 'dinner', 'nightOut'] as const;
-
-/** What each part of an evening costs, in cents. Null for a part that is left out. */
-export type Spending = Readonly<Record<(typeof PARTS)[number], number | null>>;
+import type { Spending } from '../models/spending.model.ts';
 
 /**
  * Tells how far an evening is from being all on one level: nobody books a palace and then has a slice of pizza.
@@ -23,13 +19,13 @@ export function imbalance(spent: Spending, dinner: MealKind | null, usualNightOu
   const counted = { ...spent, nightOut };
   let [total, shares, beyond] = [0, 0, 0];
 
-  for (const part of PARTS) {
+  for (const part of PARTS_WITH_A_SHARE) {
     total += counted[part] ?? 0;
     // The parts that are left out give their share to the others.
     shares += counted[part] === null ? 0 : usual[part];
   }
 
-  for (const part of PARTS) {
+  for (const part of PARTS_WITH_A_SHARE) {
     beyond += Math.max(0, Math.round((spent[part] ?? 0) - (usual[part] / shares + SHARE_TOLERANCE) * total));
   }
 

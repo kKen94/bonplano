@@ -1,17 +1,9 @@
 import type { ReactElement } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
-import { BUTTON_SIZE } from '@/constants/budget-frame';
+import { Pressable, Text } from 'react-native';
 import { usePalette } from '@/hooks/use-palette';
-import { FONTS } from '@/theme/fonts';
 
-interface StepButtonProps {
-  /** What the button shows. */
-  readonly sign: '−' | '+';
-  /** What the button does, for who hears the app instead of seeing it. */
-  readonly label: string;
-  readonly disabled: boolean;
-  readonly onPress: () => void;
-}
+import type { StepButtonProps } from '@/models/step-button-props.model';
+import { styles } from '@/styles/step-button.styles';
 
 /** A round button that moves an amount by one step. */
 export function StepButton({ sign, label, disabled, onPress }: StepButtonProps): ReactElement {
@@ -37,16 +29,3 @@ export function StepButton({ sign, label, disabled, onPress }: StepButtonProps):
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  button: {
-    alignItems: 'center',
-    borderRadius: BUTTON_SIZE / 2,
-    height: BUTTON_SIZE,
-    justifyContent: 'center',
-    width: BUTTON_SIZE,
-  },
-  disabled: { opacity: 0.4 },
-  pressed: { opacity: 0.7 },
-  sign: { fontFamily: FONTS.title, fontSize: 28, lineHeight: 34 },
-});

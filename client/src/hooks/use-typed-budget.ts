@@ -1,22 +1,6 @@
-import { MAX_BUDGET, type StepDirection, clampBudget, cleanBudget, readBudget, stepBudget } from 'core';
+import { MAX_BUDGET, clampBudget, cleanBudget, readBudget, stepBudget } from 'core';
 import { useState } from 'react';
-
-interface Typing {
-  readonly text: string;
-  /** The budget to go back to, when all that was typed is deleted. */
-  readonly before: number;
-}
-
-interface TypedBudget {
-  /** What the field shows while somebody types in it, or null when nobody does. */
-  readonly typed: string | null;
-  /** Whether the last change came from a button. */
-  readonly stepped: boolean;
-  readonly start: () => void;
-  readonly type: (text: string) => void;
-  readonly step: (direction: StepDirection) => void;
-  readonly stop: () => void;
-}
+import type { TypedBudget, Typing } from '@/models/typed-budget.model';
 
 /**
  * Follows a budget while somebody types it, or moves it with the buttons.

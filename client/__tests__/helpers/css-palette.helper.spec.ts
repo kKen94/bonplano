@@ -1,4 +1,5 @@
-import { CSS_PALETTE, paletteStyles } from '@/helpers/css-palette.helper';
+import { paletteStyles } from '@/helpers/css-palette.helper';
+import { CSS_PALETTE } from '@/theme/css-palette';
 import { PALETTES } from '@/theme/palettes';
 
 describe('paletteStyles', () => {

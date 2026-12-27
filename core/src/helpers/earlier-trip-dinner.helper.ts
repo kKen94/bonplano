@@ -7,20 +7,13 @@ import type { DayDraft, TripDraft } from '../models/trip-draft.model.ts';
 import type { TripOffer } from '../models/trip-offer.model.ts';
 import type { TripPlan } from '../models/trip-plan.model.ts';
 import type { TripRequest } from '../models/trip-request.model.ts';
+import type { Wish } from '../models/wish.model.ts';
 import { isDone, seenIn } from './repeats.helper.ts';
 import { settleTrip } from './settle-trip.helper.ts';
 import { exactly } from './stop-time.helper.ts';
 import { drawDay, layDay, layTrip } from './trip-draw.helper.ts';
 import { toTripPlan } from './trip-plan.helper.ts';
 import { tripOf } from './trip-score.helper.ts';
-
-/** An event that somebody would like, and the day it is on. */
-interface Wish {
-  readonly event: CityEvent;
-  readonly choice: DayChoice;
-  /** The index of the day. */
-  readonly day: number;
-}
 
 /**
  * Looks for an event that somebody would like and that they miss only because of when they want to have dinner.

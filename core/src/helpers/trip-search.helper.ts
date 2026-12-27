@@ -1,3 +1,4 @@
+import { PRICE_HALVINGS, PRICE_RISES, SAVING_ONLY } from '../constants.ts';
 import type { StayChoice } from '../models/trip-choices.model.ts';
 import type { DayDraft, TripDraft } from '../models/trip-draft.model.ts';
 import type { TripProblem } from '../models/trip-problem.model.ts';
@@ -7,15 +8,6 @@ import { choicesIn, seenIn, stillFree } from './repeats.helper.ts';
 import { drawDay, layTrip } from './trip-draw.helper.ts';
 import { improve, withOtherStays } from './trip-improve.helper.ts';
 import { lossBeyond, tripOf } from './trip-score.helper.ts';
-
-/** How many times the price of money is halved between one that is too low and one that is high enough. */
-const HALVINGS = 5;
-
-/** How many times the price of money goes up, four times each, before only the cheapest trip is left to try. */
-const RISES = 5;
-
-/** The price of money at which nothing but saving matters, in times what a cent is worth. */
-const SAVING_ONLY = 1e6;
 
 /**
  * Finds a trip as good as possible within the budget.
@@ -55,7 +47,7 @@ export function bestTrip(problem: TripProblem): TripDraft | null {
   if (free > budget) {
     let [low, high] = [0, centWorth];
 
-    for (let times = 0; times < RISES && tryWith(high) > budget; times++) {
+    for (let times = 0; times < PRICE_RISES && tryWith(high) > budget; times++) {
       [low, high] = [high, 4 * high];
     }
 
@@ -78,7 +70,7 @@ export function bestTrip(problem: TripProblem): TripDraft | null {
 function halve(low: number, high: number, isTooLow: (price: number) => boolean): void {
   let [from, to] = [low, high];
 
-  for (let times = 0; times < HALVINGS; times++) {
+  for (let times = 0; times < PRICE_HALVINGS; times++) {
     const middle = (from + to) / 2;
 
     if (isTooLow(middle)) {

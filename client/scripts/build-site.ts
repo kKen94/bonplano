@@ -5,13 +5,11 @@ import { allLanguages, pageAddress } from '../src/helpers/language.helper.ts';
 import type { Language } from '../src/models/language.model.ts';
 import { PALETTES } from '../src/theme/palettes.ts';
 
-interface Texts {
-  readonly home: { readonly description: string };
-}
-
 /** What a phone reads when somebody installs the site: its name, its icon and the page it opens with. */
 function manifest(language: Language): string {
-  const texts = JSON.parse(readFileSync(`src/i18n/${language}.json`, 'utf8')) as Texts;
+  const texts = JSON.parse(readFileSync(`src/i18n/${language}.json`, 'utf8')) as {
+    readonly home: { readonly description: string };
+  };
   const start = pageAddress(language, '/');
 
   return JSON.stringify({

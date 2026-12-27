@@ -5,54 +5,17 @@ import { type Browser, chromium } from '@playwright/test';
 import { PRODUCT_NAME } from '../src/constants/product.ts';
 import type { Scheme } from '../src/models/scheme.model.ts';
 import { PALETTES } from '../src/theme/palettes.ts';
+import { ICONS, LOGO, MIME } from './constants/pictures.ts';
+import { drawLogo } from './helpers/logo.helper.ts';
+import type { Icon } from './models/logo.model.ts';
 
 // Draws the icons of the app and the pictures of the README again, from the logo and from the site already built: after
 // a new name, new colours or a new first page, `npm run build && npm run pictures`.
 
-const NIGHT = PALETTES.light.ink;
-const MIME: Readonly<Record<string, string>> = {
-  '.html': 'text/html',
-  '.js': 'text/javascript',
-  '.svg': 'image/svg+xml',
-};
-
-/** The sweet of the logo, on a 64-unit square: the paper at its sides, the body and a light on it. */
-function sweet(paper: string, body: string, light: string): string {
-  return `<path d="M18 32 6 21v22ZM46 32l12-11v22Z" fill="${paper}"/>
-    <rect x="15" y="19" width="34" height="26" rx="13" fill="${body}"/>
-    <path d="M23 26.500q7-3.500 15-1.500" fill="none" stroke="${light}" stroke-width="3" stroke-linecap="round"/>`;
-}
-
-const COLOURED = sweet('#ffe2cf', PALETTES.light.accent, '#ffffff');
-
-/** How much of its square the sweet takes: less where Android may cut the icon into a circle. */
-const WHOLE = 0.94;
-const INSIDE_A_CIRCLE = 0.8;
-
-function drawing(content: string, ground: string, scale: number, corner = 0): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="100%" height="100%">
-    <rect width="64" height="64" rx="${corner}" fill="${ground}"/>
-    <g transform="translate(32 32) scale(${scale}) translate(-32 -32)">${content}</g></svg>`;
-}
-
-const ICONS = [
-  { file: 'assets/icon.png', size: 1024, svg: drawing(COLOURED, NIGHT, WHOLE) },
-  { file: 'assets/icon-front.png', size: 1024, svg: drawing(COLOURED, 'none', INSIDE_A_CIRCLE) },
-  {
-    file: 'assets/icon-one-colour.png',
-    size: 1024,
-    svg: drawing(sweet('#fff', '#fff', 'none'), 'none', INSIDE_A_CIRCLE),
-  },
-  { file: 'assets/splash.png', size: 1024, svg: drawing(COLOURED, NIGHT, WHOLE, 14) },
-  { file: 'public/apple-touch-icon.png', size: 180, svg: drawing(COLOURED, NIGHT, WHOLE) },
-  { file: 'public/icon-192.png', size: 192, svg: drawing(COLOURED, NIGHT, INSIDE_A_CIRCLE) },
-  { file: 'public/icon-512.png', size: 512, svg: drawing(COLOURED, NIGHT, INSIDE_A_CIRCLE) },
-] as const;
-
-async function drawIcon(browser: Browser, { file, size, svg }: (typeof ICONS)[number]): Promise<void> {
+async function drawIcon(browser: Browser, { file, size, ...look }: Icon): Promise<void> {
   const page = await browser.newPage({ viewport: { width: size, height: size } });
 
-  await page.setContent(`<body style="margin:0">${svg}</body>`);
+  await page.setContent(`<body style="margin:0">${drawLogo(look)}</body>`);
   await page.screenshot({ path: file, omitBackground: true });
   await page.close();
 }
@@ -104,7 +67,7 @@ async function drawHero(browser: Browser, scheme: Scheme): Promise<void> {
     h1{font:84px/1 Title;margin:26px 0 22px;letter-spacing:-1.5px} h2{font:36px/1.2 Title;margin:0 0 16px}
     p{margin:0;color:${soft}} img{width:324px;margin-top:112px;border-radius:40px 40px 0 0;border:10px solid ${line};
       border-bottom:0;box-sizing:content-box}
-    </style><main>${drawing(COLOURED, NIGHT, WHOLE, 14)}<h1>${PRODUCT_NAME}</h1>
+    </style><main>${drawLogo(LOGO)}<h1>${PRODUCT_NAME}</h1>
     <h2>Say how much you want to spend. It plans the evening, or the trip.</h2>
     <p>With the places that are worth more than they cost, and that few people talk about.</p></main>
     <img src="data:image/png;base64,${phone}" alt="">`);

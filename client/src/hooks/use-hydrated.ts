@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from 'react';
-
-const neverChanges = (): (() => void) => () => undefined;
+import { neverChanges } from '@/helpers/never-changes.helper';
 
 /**
  * Whether the page answers to who uses it. On the web a page is drawn before its code arrives: until then, what is

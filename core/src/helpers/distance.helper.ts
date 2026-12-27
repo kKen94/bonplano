@@ -1,7 +1,5 @@
-import { STREET_DETOUR, WALKING_SPEED } from '../constants.ts';
+import { EARTH_RADIUS_IN_KILOMETRES, STREET_DETOUR, WALKING_SPEED } from '../constants.ts';
 import type { Position } from '../models/position.model.ts';
-
-const EARTH_RADIUS_IN_KILOMETRES = 6371;
 
 /** How far two points are for somebody who walks: the straight line, made longer because streets are not straight. */
 export function kilometresOnFoot(from: Position, to: Position): number {

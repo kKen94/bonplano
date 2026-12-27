@@ -2,14 +2,9 @@ import { BAR_MINUTES, DINNER_MINUTES, MAX_MINUTES_ON_FOOT, WAITING } from '../co
 import type { EveningStop } from '../models/evening-plan.model.ts';
 import type { NightOut } from '../models/evening-pools.model.ts';
 import type { Bar, Dinner } from '../models/place.model.ts';
-import type { TimeSpan } from '../models/time-span.model.ts';
+import type { TimedStop } from '../models/timed-stop.model.ts';
 import { kilometresOnFoot, minutesOnFoot } from './distance.helper.ts';
 import { isOpenFor } from './opening.helper.ts';
-
-/** A place, and when to be there. */
-export interface TimedStop extends TimeSpan {
-  readonly place: EveningStop;
-}
 
 /**
  * Puts dinner, an event and a drink one after the other.

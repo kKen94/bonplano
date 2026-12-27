@@ -1,16 +1,13 @@
-import type { Palette } from '@/models/palette.model';
-import { PALETTES } from '@/theme/palettes';
+import type { Palette, PaletteToken } from '@/models/palette.model';
+import { PALETTES, PALETTE_TOKENS } from '@/theme/palettes';
 
-type Token = keyof Palette;
-
-const TOKENS = Object.keys(PALETTES.light) as Token[];
-
-function variableName(token: Token): string {
+/** The CSS variable that holds a colour: `--on-accent` for `onAccent`. */
+export function cssVariable(token: PaletteToken): string {
   return `--${token.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)}`;
 }
 
 function declarations(palette: Palette): string {
-  return TOKENS.map(token => `${variableName(token)}:${palette[token]}`).join(';');
+  return PALETTE_TOKENS.map(token => `${cssVariable(token)}:${palette[token]}`).join(';');
 }
 
 /**
@@ -23,11 +20,6 @@ export function paletteStyles(): string {
   return [
     `:root{color-scheme:light dark;${declarations(PALETTES.light)}}`,
     `@media (prefers-color-scheme:dark){:root{${declarations(PALETTES.dark)}}}`,
-    `body{background:var(${variableName('ground')})}`,
+    `body{background:var(${cssVariable('ground')})}`,
   ].join('');
 }
-
-/** The palette that names the variables instead of the colours. */
-export const CSS_PALETTE: Readonly<Record<Token, string>> = Object.fromEntries(
-  TOKENS.map(token => [token, `var(${variableName(token)})`]),
-) as Record<Token, string>;

@@ -32,3 +32,6 @@ export interface Palette {
   readonly fun: string;
   readonly onFun: string;
 }
+
+/** The name of a colour. */
+export type PaletteToken = keyof Palette;

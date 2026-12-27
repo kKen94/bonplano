@@ -1,5 +1,5 @@
-import { CSS_PALETTE } from '@/helpers/css-palette.helper';
 import type { Palette } from '@/models/palette.model';
+import { CSS_PALETTE } from '@/theme/css-palette';
 
 /**
  * The colours to draw with, on the web: variables, which the page's style sheet sets for both schemes.

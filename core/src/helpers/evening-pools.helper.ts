@@ -1,4 +1,4 @@
-import { BAR_MINUTES, DINNER_MINUTES, PASSING_BONUS, SECOND_STOP_BONUS } from '../constants.ts';
+import { BAR_MINUTES, DINNER_MINUTES, NO_CHOICE, PASSING_BONUS, SECOND_STOP_BONUS } from '../constants.ts';
 import type { EveningOffer } from '../models/evening-offer.model.ts';
 import type { EveningStop } from '../models/evening-plan.model.ts';
 import type { Candidate, EveningPools, NightOut, UsualCosts } from '../models/evening-pools.model.ts';
@@ -8,8 +8,6 @@ import { chanceOfBeingOpen, expectedQuality, isOpenFor } from './opening.helper.
 import { placeCosts, totalCents } from './place-cost.helper.ts';
 import { usualCents } from './purse.helper.ts';
 import { isLiked } from './taste.helper.ts';
-
-const NOTHING = { cents: 0, quality: 0, rank: 0 } as const;
 
 /**
  * Collects what an evening can be made of.
@@ -21,11 +19,11 @@ const NOTHING = { cents: 0, quality: 0, rank: 0 } as const;
 export function buildPools(offer: EveningOffer, request: EveningRequest): EveningPools {
   const { parts } = request;
   const choices = {
-    stays: parts.includes('stay') ? stays(offer, request) : [{ choice: null, ...NOTHING }],
-    dinners: parts.includes('dinner') ? dinners(offer, request) : [{ choice: null, ...NOTHING }],
+    stays: parts.includes('stay') ? stays(offer, request) : [{ choice: null, ...NO_CHOICE }],
+    dinners: parts.includes('dinner') ? dinners(offer, request) : [{ choice: null, ...NO_CHOICE }],
     nightsOut: parts.includes('night-out')
       ? nightsOut(offer, request)
-      : [{ choice: { event: null, bar: null }, ...NOTHING }],
+      : [{ choice: { event: null, bar: null }, ...NO_CHOICE }],
   };
 
   return { ...choices, usual: usualCosts(choices) };

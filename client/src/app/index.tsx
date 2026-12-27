@@ -1,7 +1,7 @@
 import type { Metadata } from 'expo-router/server';
 import { type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text } from 'react-native';
+import { Text } from 'react-native';
 import { BudgetField } from '@/components/budget-field';
 import { LanguageLinks } from '@/components/language-links';
 import { Page } from '@/components/page';
@@ -9,7 +9,7 @@ import { FIRST_BUDGET } from '@/constants/budget';
 import { PRODUCT_NAME } from '@/constants/product';
 import { usePalette } from '@/hooks/use-palette';
 import i18next from '@/i18n';
-import { FONTS } from '@/theme/fonts';
+import { styles } from '@/styles/home.styles';
 
 /** What the page says of itself to search engines, and to who receives its address. */
 export function generateMetadata(): Metadata {
@@ -31,7 +31,3 @@ export default function HomeScreen(): ReactElement {
     </Page>
   );
 }
-
-const styles = StyleSheet.create({
-  text: { fontFamily: FONTS.text, fontSize: 17, lineHeight: 25 },
-});

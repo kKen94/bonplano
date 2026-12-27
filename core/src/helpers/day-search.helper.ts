@@ -1,70 +1,17 @@
-import { BAR_MINUTES, REPEATED_WEIGHT, SECOND_STOP_BONUS, WAITING } from '../constants.ts';
-import type { DayPart, PartTime } from '../models/day-part.model.ts';
-import type { Position } from '../models/position.model.ts';
-import type { TimeSpan } from '../models/time-span.model.ts';
+import {
+  BAR_MINUTES,
+  BEGINNINGS_KEPT,
+  REPEATED_WEIGHT,
+  SECOND_STOP_BONUS,
+  WAITING,
+  WORTH_ANOTHER_LOOK,
+} from '../constants.ts';
+import type { Beginning, DayTask, PricedChoice, PricedPart } from '../models/day-task.model.ts';
 import type { DayChoice } from '../models/trip-choices.model.ts';
 import type { DayDraft, DraftStop } from '../models/trip-draft.model.ts';
 import { legBetween, legFromStay } from './leg.helper.ts';
 import { isSamePlace } from './repeats.helper.ts';
 import { roundUp, startOf } from './stop-time.helper.ts';
-
-/** How many beginnings of a day are kept while the rest of it is looked for. */
-const WIDTH = 8;
-
-/**
- * How many points a place has to gain in another part of the day before the day is put together again without it where
- * it is. With less, the search takes much longer and the trips are hardly better.
- */
-const WORTH_ANOTHER_LOOK = 40;
-
-/** A choice, and what it is worth to a search: its points, less what its money could do elsewhere. */
-export interface PricedChoice {
-  readonly choice: DayChoice;
-  readonly worth: number;
-}
-
-/** What can fill a part of the day, the best first. */
-export interface PricedPart {
-  readonly part: DayPart;
-  readonly time: PartTime;
-  readonly choices: readonly PricedChoice[];
-  /** What the day loses when it stays free, in points: nothing, for a part they can do without. */
-  readonly lossIfFree: number;
-  /** The most it can take, in cents, before the trip is out of balance. */
-  readonly limit: number;
-}
-
-/** The day to put together. */
-export interface DayTask extends TimeSpan {
-  readonly parts: readonly PricedPart[];
-  /** Where they wake up. Null when they do not sleep there. */
-  readonly wakeAt: Position | null;
-  /** Where they go back to sleep. Null when they leave, or do not sleep there. */
-  readonly sleepAt: Position | null;
-  /** What a ride costs to everybody together, in cents. */
-  readonly rideCents: number;
-  /** What its money could do elsewhere, in points. */
-  readonly rideLoss: number;
-  /** What every cent beyond the limit of a part loses, in points. */
-  readonly lossBeyond: number;
-  /** The most that the day can cost, in cents. */
-  readonly most: number;
-}
-
-/** The beginning of a day, up to one of its stops. */
-interface Beginning {
-  readonly stop: DraftStop | null;
-  readonly previous: Beginning | null;
-  /** The earliest the stop could have started. */
-  readonly ready: number;
-  /** When they are done with it. */
-  readonly to: number;
-  readonly points: number;
-  readonly rides: number;
-  readonly cents: number;
-  /** The points, less what the money could do elsewhere. */
-  readonly worth: number;
-}
 
 /**
  * Puts a day together, one part after the other, and keeps only the best beginnings at each step.
@@ -171,7 +118,7 @@ function withNext(beginnings: readonly Beginning[], part: PricedPart, task: DayT
   const next = beginnings.map(beginning => ({ ...beginning, worth: beginning.worth - part.lossIfFree }));
   // The worth of the ones that are kept so far, from the highest.
   const worths = next.map(({ worth }) => worth);
-  const canBeKept = (worth: number): boolean => worth > (worths[WIDTH - 1] ?? Number.NEGATIVE_INFINITY);
+  const canBeKept = (worth: number): boolean => worth > (worths[BEGINNINGS_KEPT - 1] ?? Number.NEGATIVE_INFINITY);
 
   for (const priced of part.choices) {
     for (const [index, beginning] of beginnings.entries()) {
@@ -197,7 +144,7 @@ function withNext(beginnings: readonly Beginning[], part: PricedPart, task: DayT
 }
 
 function best(beginnings: Beginning[]): readonly Beginning[] {
-  return beginnings.sort((a, b) => b.worth - a.worth).slice(0, WIDTH);
+  return beginnings.sort((a, b) => b.worth - a.worth).slice(0, BEGINNINGS_KEPT);
 }
 
 function insert(descending: number[], value: number): void {

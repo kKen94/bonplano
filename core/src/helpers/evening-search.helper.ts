@@ -1,9 +1,11 @@
-import { IMBALANCE_WEIGHT, MAX_MINUTES_ON_FOOT, WAITING, WALKING } from '../constants.ts';
+import { IMBALANCE_WEIGHT, MAX_MINUTES_ON_FOOT, MOST_RIDES_IN_AN_EVENING, WAITING, WALKING } from '../constants.ts';
 import type { EveningPlan, EveningStop } from '../models/evening-plan.model.ts';
 import type { Candidate, EveningPools, NightOut } from '../models/evening-pools.model.ts';
 import type { EveningProblem, EveningTerms } from '../models/evening-problem.model.ts';
+import type { Bill, Evening, Found, Goal, Outing } from '../models/evening-search.model.ts';
 import type { Dinner, Stay } from '../models/place.model.ts';
 import type { PlanCost } from '../models/plan-cost.model.ts';
+import type { TimedStop } from '../models/timed-stop.model.ts';
 import type { Way } from '../models/way.model.ts';
 import { imbalance } from './balance.helper.ts';
 import { kilometresOnFoot, minutesOnFoot } from './distance.helper.ts';
@@ -11,35 +13,7 @@ import { byRank } from './evening-pools.helper.ts';
 import { fromCents, toCents } from './money.helper.ts';
 import { placeCosts } from './place-cost.helper.ts';
 import { lossForUnspent, purseOf } from './purse.helper.ts';
-import { minutesOfWaiting, schedule, type TimedStop } from './schedule.helper.ts';
-
-/** One to the first stop, and one back. */
-const MOST_RIDES = 2;
-
-/** A dinner and a night out that fit in time, before anybody chooses where to sleep. */
-interface Outing {
-  readonly dinner: Candidate<Dinner | null>;
-  readonly nightOut: Candidate<NightOut>;
-  readonly stops: readonly TimedStop[];
-  /** From the first stop to the last. */
-  readonly kilometres: number;
-  readonly waiting: number;
-}
-
-interface Evening extends Outing {
-  readonly stay: Candidate<Stay | null>;
-}
-
-/** What an evening costs, with the way to its first stop and the way back. */
-interface Bill {
-  readonly there: Way | null;
-  readonly back: Way | null;
-  readonly rides: number;
-  readonly rideCents: number;
-  readonly cents: number;
-  /** The longer one between the way there and the way back. */
-  readonly kilometres: number;
-}
+import { minutesOfWaiting, schedule } from './schedule.helper.ts';
 
 /**
  * Finds the best evening there is within the budget.
@@ -63,7 +37,7 @@ export function bestEvening(
 
       return bill.cents > terms.budget ? null : rankOf(evening) - pointsLost(evening, bill, problem);
     },
-    leastLoss: cents => lossForUnspent(problem, cents + costOfRides(MOST_RIDES, terms)),
+    leastLoss: cents => lossForUnspent(problem, cents + costOfRides(MOST_RIDES_IN_AN_EVENING, terms)),
   });
 
   return best && toPlan(best, problem);
@@ -94,20 +68,6 @@ export function leastCents(pools: EveningPools, terms: EveningTerms): number | n
   );
 
   return cheapest && billOf(cheapest, anyBudget).cents;
-}
-
-/** What a search is after. */
-interface Goal {
-  readonly toBeat: number;
-  /** What an evening is worth: never more than its ranks together less `leastLoss`. Null when it cannot be done. */
-  readonly worth: (evening: Evening) => number | null;
-  /** What any evening whose places cost so many cents, or less, loses for sure. */
-  readonly leastLoss: (cents: number) => number;
-}
-
-interface Found {
-  readonly evening: Evening;
-  readonly value: number;
 }
 
 /**
