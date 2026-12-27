@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { minutesOfWaiting, schedule } from '../../src/helpers/schedule.helper.ts';
-import type { Bar, Dinner, EveningEvent } from '../../src/models/evening-place.model.ts';
+import type { Bar, Dinner, CityEvent } from '../../src/models/place.model.ts';
 import { at, away, bar, concert, dinner, span } from '../fixtures/evening.fixture.ts';
 
 const EIGHT = at('20:00');
 
 interface Choices {
   readonly dinner?: Dinner;
-  readonly event?: EveningEvent;
+  readonly event?: CityEvent;
   readonly bar?: Bar;
 }
 

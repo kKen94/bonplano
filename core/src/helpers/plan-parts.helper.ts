@@ -1,6 +1,6 @@
-import type { Dinner } from '../models/evening-place.model.ts';
 import type { EveningPlan } from '../models/evening-plan.model.ts';
 import type { NightOut } from '../models/evening-pools.model.ts';
+import type { Dinner } from '../models/place.model.ts';
 
 interface PlanParts extends NightOut {
   readonly dinner: Dinner | null;

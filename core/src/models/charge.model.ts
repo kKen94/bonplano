@@ -13,7 +13,7 @@ export interface ChargeRate {
 }
 
 /**
- * What is asked on top of a price: a tourist tax, a cover charge. Every city has its own and they change, so the code
+ * What is asked on top of a price: a tourist tax, which is for each night, or a cover charge. Every city has its own and they change, so the code
  * knows none of them: they are data, with the page that says it and the day it was read.
  */
 export interface Charge {
@@ -22,6 +22,8 @@ export interface Charge {
   readonly per: 'person' | 'bill';
   /** In order, from the lowest `upTo` to the highest. A price above all of them pays nothing. */
   readonly rates: readonly ChargeRate[];
+  /** For a stay, the most nights it is asked for. Null when it is asked for all of them, and for any other place. */
+  readonly mostNights: number | null;
   /** True when it is what such places usually ask, and nobody knows what this one does. */
   readonly estimated: boolean;
   readonly url: string;

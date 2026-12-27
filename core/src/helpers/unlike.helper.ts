@@ -1,7 +1,7 @@
 import { LIKENESS_WEIGHT } from '../constants.ts';
-import type { Dinner } from '../models/evening-place.model.ts';
 import type { EveningPlan } from '../models/evening-plan.model.ts';
 import type { Candidate, EveningPools, NightOut } from '../models/evening-pools.model.ts';
+import type { Dinner } from '../models/place.model.ts';
 import { byRank } from './evening-pools.helper.ts';
 import { partsOf } from './plan-parts.helper.ts';
 

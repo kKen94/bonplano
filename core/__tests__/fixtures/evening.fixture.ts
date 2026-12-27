@@ -1,7 +1,7 @@
 import type { Charge, ChargeRate } from '../../src/models/charge.model.ts';
 import type { EveningOffer } from '../../src/models/evening-offer.model.ts';
-import type { Bar, Dinner, EveningEvent, Stay } from '../../src/models/evening-place.model.ts';
 import type { EveningRequest } from '../../src/models/evening-request.model.ts';
+import type { Bar, CityEvent, Dinner, Stay } from '../../src/models/place.model.ts';
 import type { Position } from '../../src/models/position.model.ts';
 import type { TimeSpan } from '../../src/models/time-span.model.ts';
 
@@ -55,7 +55,7 @@ export function bar(id: string, changes: Partial<Bar> = {}): Bar {
 }
 
 /** A concert at ten, half an hour after a dinner at a restaurant. */
-export function concert(id: string, changes: Partial<EveningEvent> = {}): EveningEvent {
+export function concert(id: string, changes: Partial<CityEvent> = {}): CityEvent {
   return {
     ...ANY_PLACE,
     type: 'event',
@@ -78,6 +78,7 @@ export function charge(changes: Partial<Charge> = {}): Charge {
     name: 'tourist-tax',
     per: 'person',
     rates: [rate({ fixed: 3 })],
+    mostNights: null,
     estimated: false,
     url: 'https://a-city.example/tax',
     date: '2026-12-01',

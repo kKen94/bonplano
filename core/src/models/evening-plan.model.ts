@@ -1,29 +1,14 @@
-import type { ChargeName } from './charge.model.ts';
-import type { Bar, Dinner, EveningEvent, Stay } from './evening-place.model.ts';
+import type { Bar, CityEvent, Dinner, Stay } from './place.model.ts';
+import type { PlanCost } from './plan-cost.model.ts';
 import type { TimeSpan } from './time-span.model.ts';
+import type { Way } from './way.model.ts';
 
-export type EveningStop = Dinner | Bar | EveningEvent;
-
-/** How to get from one place to the next. */
-export interface Way {
-  readonly minutesOnFoot: number;
-  /** True when it is too far to walk, and it takes a ride. */
-  readonly ride: boolean;
-}
+export type EveningStop = Dinner | Bar | CityEvent;
 
 interface PlannedStop extends TimeSpan {
   readonly place: EveningStop;
   /** The way from the stop before, or from the stay. Null when the evening starts here. */
   readonly way: Way | null;
-}
-
-/** One line of the bill, for everybody together. */
-export interface PlanCost {
-  readonly name: 'price' | 'rides' | ChargeName;
-  /** The place that asks for it. Null for the rides. */
-  readonly placeId: string | null;
-  readonly amount: number;
-  readonly estimated: boolean;
 }
 
 /** One evening, from its first stop to its last. */

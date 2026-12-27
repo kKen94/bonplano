@@ -1,12 +1,12 @@
 import type { EveningOffer } from '../../src/models/evening-offer.model.ts';
-import type { DinnerKind } from '../../src/models/evening-place.model.ts';
+import type { MealKind } from '../../src/models/place.model.ts';
 import type { Position } from '../../src/models/position.model.ts';
 import { away, bar, charge, concert, dinner, offer, rate, stay } from './evening.fixture.ts';
 
-const DINNER_KINDS: readonly DinnerKind[] = ['restaurant', 'pizza', 'street-food'];
+const DINNER_KINDS: readonly MealKind[] = ['restaurant', 'pizza', 'street-food'];
 
 /** Numbers from 0 to 1 that look random, and are the same every time for the same seed (mulberry32). */
-function numbersFrom(seed: number): () => number {
+export function numbersFrom(seed: number): () => number {
   let state = seed;
 
   return () => {
@@ -19,6 +19,11 @@ function numbersFrom(seed: number): () => number {
   };
 }
 
+/** A place at most half an hour or so from the middle of the city, or a little too far to walk. */
+export function aroundTheCity(between: (least: number, most: number) => number): Position {
+  return { ...away(between(-25, 25)), longitude: 9 + between(-20, 20) / 1000 };
+}
+
 /**
  * A city with places of any quality and price, some too far to walk, and events at any time of the evening.
  *
@@ -27,7 +32,7 @@ function numbersFrom(seed: number): () => number {
 export function madeUpCity(seed: number, size: readonly [number, number] = [2, 5]): EveningOffer {
   const next = numbersFrom(seed);
   const between = (least: number, most: number): number => least + Math.floor(next() * (most - least + 1));
-  const position = (): Position => ({ ...away(between(-25, 25)), longitude: 9 + between(-20, 20) / 1000 });
+  const position = (): Position => aroundTheCity(between);
   const many = <Place>(make: (id: string) => Place): Place[] =>
     Array.from({ length: between(...size) }, (_, index) => make(String(index)));
   const tax = charge({ rates: [rate({ upTo: 40, fixed: 3 }), rate({ share: 0.1, atMost: 7 })] });

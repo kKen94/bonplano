@@ -89,5 +89,6 @@ Checked on 24 December 2026.
 - The live price of a room, which needs the written permission of whoever publishes it
   ([0005](adr/0005-open-data-only.md)).
 - Whether to show a report before somebody has checked it.
-- How to plan where the places are kilometres apart: today an evening goes on foot or by public transport
-  ([0010](adr/0010-how-an-evening-is-put-together.md)), and the countryside takes a car.
+- How to plan where the places are kilometres apart: today a plan goes on foot or by public transport
+  ([0010](adr/0010-how-an-evening-is-put-together.md), [0011](adr/0011-how-a-trip-is-put-together.md)), and the
+  countryside takes a car.

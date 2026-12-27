@@ -1,5 +1,5 @@
 import { SHARE_TOLERANCE, USUAL_SHARES } from '../constants.ts';
-import type { DinnerKind } from '../models/evening-place.model.ts';
+import type { MealKind } from '../models/place.model.ts';
 
 const PARTS = ['stay', 'dinner', 'nightOut'] as const;
 
@@ -14,7 +14,7 @@ export type Spending = Readonly<Record<(typeof PARTS)[number], number | null>>;
  * @returns how many hundredths of the total go to a part beyond its usual share and SHARE_TOLERANCE: 0 when the evening
  *   is balanced.
  */
-export function imbalance(spent: Spending, dinner: DinnerKind | null): number {
+export function imbalance(spent: Spending, dinner: MealKind | null): number {
   const usual = USUAL_SHARES[dinner ?? 'restaurant'];
   let [total, shares, beyond] = [0, 0, 0];
 

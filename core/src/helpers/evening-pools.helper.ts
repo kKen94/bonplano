@@ -1,11 +1,12 @@
-import { BAR_MINUTES, DINNER_MINUTES, ONE_NIGHT_BONUS, SECOND_STOP_BONUS } from '../constants.ts';
+import { BAR_MINUTES, DINNER_MINUTES, PASSING_BONUS, SECOND_STOP_BONUS } from '../constants.ts';
 import type { EveningOffer } from '../models/evening-offer.model.ts';
-import type { Bar, Dinner, EveningEvent, Stay } from '../models/evening-place.model.ts';
 import type { EveningStop } from '../models/evening-plan.model.ts';
 import type { Candidate, EveningPools, NightOut } from '../models/evening-pools.model.ts';
 import type { EveningRequest } from '../models/evening-request.model.ts';
-import { placeCosts, totalCents } from './evening-cost.helper.ts';
-import { chanceOfBeingOpen, isOpenFor } from './opening.helper.ts';
+import type { Bar, Dinner, CityEvent, Stay } from '../models/place.model.ts';
+import { chanceOfBeingOpen, expectedQuality, isOpenFor } from './opening.helper.ts';
+import { placeCosts, totalCents } from './place-cost.helper.ts';
+import { isLiked } from './taste.helper.ts';
 
 const NOTHING = { cents: 0, quality: 0, rank: 0 } as const;
 
@@ -66,7 +67,7 @@ function nightsOut(offer: EveningOffer, request: EveningRequest): Candidate<Nigh
     .map(bar => candidate(bar, people, expectedQuality(bar, chance)));
   const events = offer.events
     .filter(({ categories, id }) => !without.includes(id) && isLiked(categories, eventCategories))
-    .map(event => candidate(event, people, event.quality + ONE_NIGHT_BONUS));
+    .map(event => candidate(event, people, event.quality + PASSING_BONUS));
 
   return [
     ...events.map(event => ({ ...event, choice: { event: event.choice, bar: null } })),
@@ -76,7 +77,7 @@ function nightsOut(offer: EveningOffer, request: EveningRequest): Candidate<Nigh
 }
 
 /** An event and a drink are as good as the better of the two, and a little better when the other one is good too. */
-function together(event: Candidate<EveningEvent>, bar: Candidate<Bar>): Candidate<NightOut> {
+function together(event: Candidate<CityEvent>, bar: Candidate<Bar>): Candidate<NightOut> {
   const quality =
     Math.max(event.quality, bar.quality) + (SECOND_STOP_BONUS * Math.min(event.quality, bar.quality)) / 100;
 
@@ -85,13 +86,4 @@ function together(event: Candidate<EveningEvent>, bar: Candidate<Bar>): Candidat
 
 function candidate<Place extends Stay | EveningStop>(place: Place, people: number, quality: number): Candidate<Place> {
   return { choice: place, cents: totalCents(placeCosts(place, people)), quality, rank: quality };
-}
-
-/** A place that may turn out to be closed is worth less than one that is surely open. */
-function expectedQuality({ open, quality }: Dinner | Bar, chance: number): number {
-  return open === null ? quality * chance : quality;
-}
-
-function isLiked(categories: readonly string[], liked: readonly string[]): boolean {
-  return liked.length === 0 || categories.some(category => liked.includes(category));
 }

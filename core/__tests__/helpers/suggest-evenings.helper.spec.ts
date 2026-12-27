@@ -8,7 +8,7 @@ import {
 import type { EveningOffer } from '../../src/models/evening-offer.model.ts';
 import type { EveningPlan } from '../../src/models/evening-plan.model.ts';
 import type { EveningRequest } from '../../src/models/evening-request.model.ts';
-import type { BiggerBudget, EarlierDinner } from '../../src/models/evening-suggestion.model.ts';
+import type { BiggerBudget, EarlierDinner } from '../../src/models/suggestion.model.ts';
 import { at, away, bar, concert, dinner, offer, request, span, stay } from '../fixtures/evening.fixture.ts';
 
 function firstOf(city: EveningOffer, asked: EveningRequest): EveningPlan | null {
@@ -16,7 +16,7 @@ function firstOf(city: EveningOffer, asked: EveningRequest): EveningPlan | null 
 }
 
 describe('suggestBiggerBudget', () => {
-  function suggest(city: Partial<EveningOffer>, budget: number): BiggerBudget | null {
+  function suggest(city: Partial<EveningOffer>, budget: number): BiggerBudget<EveningPlan> | null {
     const [there, asked] = [offer(city), request({ budget })];
 
     return suggestBiggerBudget(there, asked, firstOf(there, asked));
@@ -73,7 +73,10 @@ describe('suggestEarlierDinner', () => {
   // A dinner at eight ends at half past nine, and the concert starts at nine: dinner has to be at half past seven.
   const AT_NINE = concert('concert', { time: span('21:00', '22:30') });
 
-  function suggest(city: Partial<EveningOffer>, changes: Partial<EveningRequest> = {}): EarlierDinner | null {
+  function suggest(
+    city: Partial<EveningOffer>,
+    changes: Partial<EveningRequest> = {},
+  ): EarlierDinner<EveningPlan> | null {
     const [there, asked] = [offer(city), request(changes)];
     const best = firstOf(there, asked);
 

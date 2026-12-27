@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { placeCosts, totalCents } from '../../src/helpers/evening-cost.helper.ts';
+import { placeCosts, totalCents } from '../../src/helpers/place-cost.helper.ts';
 import { charge, dinner, rate, stay } from '../fixtures/evening.fixture.ts';
 
 const COVER = charge({ name: 'cover-charge', rates: [rate({ fixed: 2.5 })], estimated: true });
@@ -17,6 +17,16 @@ describe('placeCosts', () => {
       { name: 'price', placeId: 'rooms', amount: 90, estimated: true },
       { name: 'tourist-tax', placeId: 'rooms', amount: 6, estimated: false },
     ]);
+  });
+
+  it.each([
+    [2, 12],
+    [3, 18],
+    [4, 18],
+  ])('Given a tax on the first three nights, When they stay for %i, Then it is %i', (nights, tax) => {
+    const costs = placeCosts(stay('rooms', { price: 90, charges: [charge({ mostNights: 3 })] }), 2, nights);
+
+    expect(costs.map(({ amount }) => amount)).toEqual([90 * nights, tax]);
   });
 
   it('Given a charge that asks nothing here, When the bill is made, Then it has no line', () => {

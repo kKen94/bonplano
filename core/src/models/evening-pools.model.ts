@@ -1,4 +1,4 @@
-import type { Bar, Dinner, EveningEvent, Stay } from './evening-place.model.ts';
+import type { Bar, Dinner, CityEvent, Stay } from './place.model.ts';
 
 /** What a search can choose for one part of the evening. */
 export interface Candidate<Choice> {
@@ -13,7 +13,7 @@ export interface Candidate<Choice> {
 
 /** What to do after dinner, or before it: an event, a drink, or both. */
 export interface NightOut {
-  readonly event: EveningEvent | null;
+  readonly event: CityEvent | null;
   readonly bar: Bar | null;
 }
 

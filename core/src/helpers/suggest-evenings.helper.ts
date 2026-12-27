@@ -1,10 +1,10 @@
 import { BIGGER_BUDGET, EARLIER_DINNER, EVENT_WORTH_MOVING_DINNER, POINTS_FOR_AN_EVENT } from '../constants.ts';
 import type { EveningOffer } from '../models/evening-offer.model.ts';
-import type { EveningEvent } from '../models/evening-place.model.ts';
 import type { EveningPlan } from '../models/evening-plan.model.ts';
 import type { EveningPools } from '../models/evening-pools.model.ts';
 import type { EveningRequest } from '../models/evening-request.model.ts';
-import type { BiggerBudget, EarlierDinner } from '../models/evening-suggestion.model.ts';
+import type { CityEvent } from '../models/place.model.ts';
+import type { BiggerBudget, EarlierDinner } from '../models/suggestion.model.ts';
 import { buildPools } from './evening-pools.helper.ts';
 import { bestEvening, type EveningTerms, leastCents } from './evening-search.helper.ts';
 import { fromCents } from './money.helper.ts';
@@ -23,7 +23,7 @@ export function suggestBiggerBudget(
   offer: EveningOffer,
   request: EveningRequest,
   best: EveningPlan | null,
-): BiggerBudget | null {
+): BiggerBudget<EveningPlan> | null {
   if (best?.balanced) {
     return null;
   }
@@ -55,7 +55,7 @@ export function suggestEarlierDinner(
   offer: EveningOffer,
   request: EveningRequest,
   best: EveningPlan,
-): EarlierDinner | null {
+): EarlierDinner<EveningPlan> | null {
   if (!request.parts.includes('dinner')) {
     return null;
   }
@@ -86,7 +86,7 @@ export function smallestBudget(offer: EveningOffer, request: EveningRequest): nu
 }
 
 /** The events somebody would like, that do not fit in the evening because of its times. */
-function missedEvents(offer: EveningOffer, request: EveningRequest): EveningEvent[] {
+function missedEvents(offer: EveningOffer, request: EveningRequest): CityEvent[] {
   const pools = buildPools(offer, request);
   const terms = termsOf(offer, request);
   const events = pools.nightsOut.flatMap(({ choice: { event, bar } }) =>
@@ -100,10 +100,10 @@ function missedEvents(offer: EveningOffer, request: EveningRequest): EveningEven
 
 /** Moves dinner as little as it takes to catch an event with an evening that is good enough. */
 function soonestDinnerFor(
-  event: EveningEvent,
+  event: CityEvent,
   earlier: readonly { readonly pools: EveningPools; readonly terms: EveningTerms }[],
   toBeat: number,
-): EarlierDinner | null {
+): EarlierDinner<EveningPlan> | null {
   for (const { pools, terms } of earlier) {
     const plan = bestEvening(withEvent(pools, event), terms, toBeat);
 
@@ -115,6 +115,6 @@ function soonestDinnerFor(
   return null;
 }
 
-function withEvent(pools: EveningPools, event: EveningEvent): EveningPools {
+function withEvent(pools: EveningPools, event: CityEvent): EveningPools {
   return { ...pools, nightsOut: pools.nightsOut.filter(({ choice }) => choice.event?.id === event.id) };
 }

@@ -118,8 +118,11 @@ export const WALKING = { free: 1.5, weight: 10 } as const;
 /** How many minutes of waiting between two stops nobody minds, and what every other one costs, in points of quality. */
 export const WAITING = { free: 30, weight: 0.2 } as const;
 
-/** What an event is worth beyond its quality, in points: it happens only that evening, and a bar is there every night. */
-export const ONE_NIGHT_BONUS = 20;
+/**
+ * What an event is worth beyond its quality, in points: it happens only that day, and a bar is there every night. The
+ * same goes for a market or an exhibition.
+ */
+export const PASSING_BONUS = 20;
 
 /** What a second stop adds to the better one, in points of quality, when it is the best of its kind. */
 export const SECOND_STOP_BONUS = 10;
@@ -131,10 +134,10 @@ export const SECOND_STOP_BONUS = 10;
  */
 export const OPEN_BEFORE_ANY_HOURS = { open: 3, known: 4 } as const;
 
-/** How many evenings the app proposes. */
+/** How many plans the app proposes. */
 export const PROPOSALS = 5;
 
-/** What an evening loses for everything it has in common with each one already proposed, in points of quality. */
+/** What a plan loses for everything it has in common with each one already proposed, in points of quality. */
 export const LIKENESS_WEIGHT = 25;
 
 /** How much the budget goes up at each try, in hundredths, and the most the app suggests to add. */
@@ -151,3 +154,71 @@ export const POINTS_FOR_AN_EVENT = 10;
 
 /** How many places the app offers instead of one that is not liked. */
 export const SWAPS = 6;
+
+/** How the money of a whole day is usually split among its parts. The stay takes its share first (USUAL_SHARES). */
+export const USUAL_SHARES_OF_A_DAY = {
+  breakfast: 0.05,
+  morning: 0.1,
+  lunch: 0.2,
+  afternoon: 0.1,
+  dinner: 0.35,
+  evening: 0.2,
+} as const;
+
+/** How long breakfast lasts, in minutes. */
+export const BREAKFAST_MINUTES = 45;
+
+/** How long a lunch lasts, in minutes: less than a dinner, because the day goes on. */
+export const LUNCH_MINUTES = { restaurant: 75, pizza: 60, 'street-food': 40 } as const;
+
+/**
+ * What a trip loses when a part it needs stays free, such as a meal, in points of quality: so much that it happens only
+ * when nothing is open, or near enough, and never to save money.
+ */
+export const NEEDED_POINTS = 1000;
+
+/** What something to do in a part of the day is worth beyond its quality, beside nothing at all. */
+export const SOMETHING_TO_DO = 50;
+
+/** How many points more a meal is worth when they sit down for it, by meal: street food will do better at lunch. */
+export const TABLE_POINTS = { lunch: 20, dinner: 40 } as const;
+
+/** How many kilometres between two stops of a day nobody minds, and what every other one costs, in points of quality. */
+export const WALKING_BETWEEN_STOPS = { free: 0.75, weight: 10 } as const;
+
+/** The same for the way from the stay and for the way back: half, because every day has both. */
+export const WALKING_FROM_STAY = { free: 0.75, weight: 5 } as const;
+
+/** What a trip loses when a style comes back too often, such as a cuisine or a kind of museum, in points of quality. */
+export const REPEATED_WEIGHT = 25;
+
+/**
+ * What a trip loses each time they go back to a place, in points of quality. Many have breakfast at the same bar every
+ * day; anywhere else they go back only when there is nothing better, as in a village with two restaurants.
+ */
+export const BACK_AGAIN = { breakfast: 25, anywhere: 100 } as const;
+
+/** Two visits at most this far apart, in kilometres on foot, are the same place seen twice: a church and its tower. */
+export const SAME_SPOT = 0.13;
+
+/** How long a ride takes: the minutes to wait for it, and the kilometres in an hour with all its stops. */
+export const RIDE = { waiting: 10, speed: 15 } as const;
+
+/** The times of a day are given by this many minutes: nobody is anywhere at 10:07. */
+export const MINUTES_TO_ROUND = 5;
+
+/** What a place loses for every trip it was already proposed in, in points of quality. */
+export const SEEN_BEFORE = 50;
+
+/** How much of a trip has to be new, among its places, to propose it after the others. In a village it soon is not. */
+export const NEW_ENOUGH = 0.25;
+
+/** A trip is still on one level when no more than this part of its money goes beyond the usual shares. */
+export const BALANCED_WITHIN = 0.05;
+
+/**
+ * How far it is worth spending on a trip, in times what such a trip usually costs there. In Bologna the places are
+ * dearer up to here and nearly as good; beyond, they are dearer and worse (ADR 0011). So the rest is left, and the app
+ * says so; `more` is for whoever would rather spend it.
+ */
+export const WORTH_SPENDING = { usually: 1.5, more: 3 } as const;

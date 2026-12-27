@@ -1,7 +1,7 @@
 # core
 
-The rules of the app, with no platform in them: the budget, which places come first, and how an evening is put together.
-Half a day, a day and a trip come next.
+The rules of the app, with no platform in them: the budget, which places come first, and how an evening, a day or a trip
+is put together.
 
 - It is used as TypeScript source, through [src/index.ts](src/index.ts): there is nothing to compile
   ([ADR 0006](../docs/adr/0006-a-core-without-a-platform.md)).
@@ -16,8 +16,14 @@ Half a day, a day and a trip come next.
     more would change, and an earlier dinner that catches an event;
   - [swap-place.helper.ts](src/helpers/swap-place.helper.ts): what could take the place of a stop;
   - [leftover.helper.ts](src/helpers/leftover.helper.ts): whether the money left is worth a word.
-- `src/index.ts` does not offer the places and the evenings yet: nothing uses them until the data of the first city
-  arrive.
+- `proposeTrips`, in [src/helpers/propose-trips.helper.ts](src/helpers/propose-trips.helper.ts), does the same for half
+  a day, a day or a trip of several days ([ADR 0011](../docs/adr/0011-how-a-trip-is-put-together.md)). Beside it:
+  - [suggest-trips.helper.ts](src/helpers/suggest-trips.helper.ts): the smallest budget that works, how many nights fit
+    in a smaller one, and what a little more would change;
+  - [earlier-trip-dinner.helper.ts](src/helpers/earlier-trip-dinner.helper.ts): an earlier dinner that catches an event;
+  - [swap-in-trip.helper.ts](src/helpers/swap-in-trip.helper.ts): what could take the place of a stop, or of the bed.
+- `src/index.ts` does not offer the places, the evenings and the trips yet: nothing uses them until the data of the
+  first city arrive.
 
 ```bash
 npm test -w core

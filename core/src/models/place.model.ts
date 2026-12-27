@@ -10,7 +10,7 @@ interface PricedPlace {
    * trattorias and a concert with the other events, so a plan can add them up.
    */
   readonly quality: number;
-  /** What the night costs to everybody together, for a stay; what one person spends, for any other place. */
+  /** What one night costs to everybody together, for a stay; what one person spends, for any other place. */
   readonly price: number;
   /** True when it is what such places usually cost, and nobody knows the price of this one. */
   readonly priceEstimated: boolean;
@@ -20,11 +20,16 @@ interface PricedPlace {
 
 /** A place that keeps opening hours. */
 interface PlaceWithHours extends PricedPlace {
-  /** When it is open that evening: empty when it is closed, null when nobody knows. */
+  /** When it is open that day: empty when it is closed, null when nobody knows. */
   readonly open: readonly TimeSpan[] | null;
 }
 
-export type DinnerKind = 'restaurant' | 'pizza' | 'street-food';
+export type MealKind = 'restaurant' | 'pizza' | 'street-food';
+
+interface Meal extends PlaceWithHours {
+  readonly kind: MealKind;
+  readonly cuisine: string;
+}
 
 export interface Stay extends PricedPlace {
   readonly type: 'stay';
@@ -32,10 +37,27 @@ export interface Stay extends PricedPlace {
   readonly sleeps: number;
 }
 
-export interface Dinner extends PlaceWithHours {
+export interface Breakfast extends PlaceWithHours {
+  readonly type: 'breakfast';
+}
+
+/** The same place as at dinner, or another: its price can be the one of a menu that is there only at lunch. */
+export interface Lunch extends Meal {
+  readonly type: 'lunch';
+}
+
+export interface Dinner extends Meal {
   readonly type: 'dinner';
-  readonly kind: DinnerKind;
-  readonly cuisine: string;
+}
+
+/** Something to see by day, at any time while it is open: a museum, a view, a park, a market. */
+export interface Visit extends PlaceWithHours {
+  readonly type: 'visit';
+  readonly categories: readonly string[];
+  /** How long it usually takes, in minutes. */
+  readonly minutes: number;
+  /** True for what will not be there for long, such as a market or an exhibition. */
+  readonly passing: boolean;
 }
 
 /** Any place to have a drink, before or after the rest. */
@@ -44,8 +66,8 @@ export interface Bar extends PlaceWithHours {
   readonly categories: readonly string[];
 }
 
-/** Something that happens that evening, at its own time: a concert, a guided tour, a village fair. */
-export interface EveningEvent extends PricedPlace {
+/** Something that happens that day, at its own time: a concert, a guided tour, a village fair. */
+export interface CityEvent extends PricedPlace {
   readonly type: 'event';
   readonly categories: readonly string[];
   readonly time: TimeSpan;

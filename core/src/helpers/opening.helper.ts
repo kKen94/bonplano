@@ -22,3 +22,11 @@ export function chanceOfBeingOpen(
 
   return (open.length + OPEN_BEFORE_ANY_HOURS.open) / (known.length + OPEN_BEFORE_ANY_HOURS.known);
 }
+
+/** What to expect of a place: one that may turn out to be closed is worth less than one that is surely open. */
+export function expectedQuality(
+  { open, quality }: { readonly open: readonly TimeSpan[] | null; readonly quality: number },
+  chance: number,
+): number {
+  return open === null ? quality * chance : quality;
+}

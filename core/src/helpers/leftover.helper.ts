@@ -2,7 +2,7 @@ import { LEFTOVER_FROM, UNSPENT_TOLERANCE } from '../constants.ts';
 import type { Leftover } from '../models/leftover.model.ts';
 
 /**
- * Tells how much of a budget an evening leaves. The app chooses its words by it: with a lot left, it says that hidden
+ * Tells how much of a budget a plan leaves. The app chooses its words by it: with a lot left, it says that hidden
  * gems do not cost more than this, and offers the luxury apart.
  *
  * @returns none when the budget is as good as used.

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { imbalance } from '../../src/helpers/balance.helper.ts';
-import type { DinnerKind } from '../../src/models/evening-place.model.ts';
+import type { MealKind } from '../../src/models/place.model.ts';
 
-function split(stay: number | null, dinner: number | null, nightOut: number | null, kind: DinnerKind | null): number {
+function split(stay: number | null, dinner: number | null, nightOut: number | null, kind: MealKind | null): number {
   return imbalance({ stay, dinner, nightOut }, kind);
 }
 

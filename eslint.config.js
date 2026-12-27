@@ -21,6 +21,9 @@ const NO_SWITCHED_OFF_TESTS = [
   'Identifier[name=/^[fx](it|test|describe)$/]',
 ].map(selector => ({ selector, message: 'Every test runs: fix it, or delete it.' }));
 
+/** What Hermes, the engine of the app on phones, does not have yet: the tests run in Node, which does. */
+const NOT_ON_PHONES = [{ property: 'toSorted', message: 'Hermes does not have it: sort a copy.' }];
+
 export default defineConfig([
   globalIgnores([
     '**/node_modules/',
@@ -77,6 +80,7 @@ export default defineConfig([
       curly: ['error', 'all'],
       eqeqeq: 'error',
       'no-console': 'error',
+      'no-restricted-properties': ['error', ...NOT_ON_PHONES],
       'no-restricted-syntax': ['error', NO_DOUBLE_CAST],
       // Size limits: at most 400 lines per file and 75 per function.
       'max-lines': ['error', { max: 400, skipBlankLines: true, skipComments: true }],
