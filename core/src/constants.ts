@@ -155,6 +155,19 @@ export const SECOND_STOP_BONUS = 10;
  */
 export const OPEN_BEFORE_ANY_HOURS = { open: 3, known: 4 } as const;
 
+/**
+ * How many places of a kind have to be open at a time, for one whose hours nobody knows to be proposed: three in ten. At
+ * eight in the evening there are always more. At eleven there are not, and it would nearly surely be closed (ADR 0017).
+ */
+export const LEAST_CHANCE_OF_BEING_OPEN = 0.3;
+
+/**
+ * How many of the places that are open on a day of the week are open then when it is a public holiday: three in four. On
+ * the open map of eleven cities, of the restaurants that say what they do on holidays, 72 in a hundred are open for the
+ * whole of a dinner at eight, and 87 on a Wednesday. Only one in twenty says it (ADR 0017).
+ */
+export const OPEN_ON_A_HOLIDAY = 0.75;
+
 /** How many plans the app proposes. */
 export const PROPOSALS = 5;
 

@@ -4,6 +4,11 @@
     "beer": "Beer and pubs",
     "cocktails": "Cocktail bars"
   },
+  "broken": {
+    "again": "Load it again",
+    "title": "This page broke",
+    "why": "It is a mistake of the app, not yours. Load it again: if it still breaks, start from the first page."
+  },
   "budget": {
     "each_one": "For one person, all included",
     "each_other": "{{amount}} each, all included",
@@ -287,6 +292,7 @@
     "endEstimated": "Nobody says when it ends: I count {{time}}.",
     "eventPage": "The page of the event",
     "hours": "Open {{hours}}",
+    "hoursOnHoliday": "Public holiday: it does not say whether it opens. Usually {{hours}}: check before you go.",
     "hoursUnknown": "I do not know its hours: check before you go.",
     "instead": "Instead of {{name}}",
     "knownToVisitors": "Guides for visitors name it too: {{guides}}.",

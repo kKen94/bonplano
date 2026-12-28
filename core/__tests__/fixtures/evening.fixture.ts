@@ -46,12 +46,23 @@ export function dinner(id: string, changes: Partial<Dinner> = {}): Dinner {
     kind: 'restaurant',
     cuisine: 'trattoria',
     open: ALL_EVENING,
+    maybeClosed: false,
     ...changes,
   };
 }
 
 export function bar(id: string, changes: Partial<Bar> = {}): Bar {
-  return { ...ANY_PLACE, type: 'bar', id, quality: 60, price: 20, categories: ['wine'], open: ALL_EVENING, ...changes };
+  return {
+    ...ANY_PLACE,
+    type: 'bar',
+    id,
+    quality: 60,
+    price: 20,
+    categories: ['wine'],
+    open: ALL_EVENING,
+    maybeClosed: false,
+    ...changes,
+  };
 }
 
 /** A concert at ten, half an hour after a dinner at a restaurant. */

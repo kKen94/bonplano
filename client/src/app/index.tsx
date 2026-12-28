@@ -18,6 +18,8 @@ import { useTabTitle } from '@/hooks/use-tab-title';
 import i18next from '@/i18n';
 import { styles } from '@/styles/home.styles';
 
+export { BrokenPage as ErrorBoundary } from '@/components/broken-page';
+
 /** What the page says of itself to search engines, and to who receives its address. */
 export function generateMetadata(): Metadata {
   return { title: PRODUCT_NAME, description: i18next.t('home.description') };

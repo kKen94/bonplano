@@ -33,6 +33,7 @@ describe('eveningOffer', () => {
         priceEstimated: false,
         charges: [],
         open: [span('08:00', '23:00')],
+        maybeClosed: false,
         kind: 'restaurant',
         cuisine: 'regional',
       },
@@ -68,6 +69,7 @@ describe('eveningOffer', () => {
         priceEstimated: true,
         charges: [],
         open: [span('08:00', '23:00')],
+        maybeClosed: false,
         categories: ['wine'],
       },
     ]);
@@ -84,15 +86,20 @@ describe('eveningOffer', () => {
     expect(eveningOffer(files, SATURDAY).bars.map(bar => bar.open)).toEqual([open]);
   });
 
-  it('Given a public holiday of that city, When it is prepared, Then the hours of the week do not open a place', () => {
+  it('Given a public holiday of that city, When it is prepared, Then who says nothing of it may be closed', () => {
+    const open = [span('08:00', '23:00')];
     const places = [
       listedPlace('silent', [BAR], { hours: hours('Mo-Su 08:00-23:00') }),
       listedPlace('open', [BAR], { hours: hours('Mo-Su,PH 08:00-23:00') }),
+      listedPlace('closed', [BAR], { hours: hours('Mo-Su 08:00-23:00; PH off') }),
+      listedPlace('unknown', [BAR], { hours: null }),
     ];
 
-    expect(eveningOffer(cityFiles({ places }), EPIPHANY).bars.map(({ id, open }) => [id, open])).toEqual([
-      ['silent', []],
-      ['open', [span('08:00', '23:00')]],
+    expect(eveningOffer(cityFiles({ places }), EPIPHANY).bars).toMatchObject([
+      { id: 'silent', open, maybeClosed: true },
+      { id: 'open', open, maybeClosed: false },
+      { id: 'closed', open: [], maybeClosed: false },
+      { id: 'unknown', open: null, maybeClosed: true },
     ]);
   });
 
@@ -208,6 +215,7 @@ describe('tripOffer', () => {
         priceEstimated: false,
         charges: [],
         open: [span('10:00', '19:00')],
+        maybeClosed: false,
         categories: ['exhibition'],
         minutes: 60,
         passing: true,

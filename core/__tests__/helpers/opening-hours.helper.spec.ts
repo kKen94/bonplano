@@ -19,7 +19,7 @@ function hoursOn(text: string, date: string): string[] {
     return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
   };
 
-  return openOn(readOpeningHours(text) ?? [], date, HOLIDAYS).map(({ from, to }) => `${clock(from)}-${clock(to)}`);
+  return openOn(readOpeningHours(text) ?? [], date, HOLIDAYS).open.map(({ from, to }) => `${clock(from)}-${clock(to)}`);
 }
 
 describe('readOpeningHours', () => {
@@ -117,18 +117,25 @@ describe('openOn', () => {
   });
 
   it.each([
-    ['the days of the week alone', 'Mo-Su 10:00-19:00', '2026-12-25', []],
-    ['no days at all', '10:00-19:00', '2026-12-25', []],
-    ['the days of the week, some years later,', 'Mo-Su 10:00-19:00', '2031-12-25', []],
-    ['the days of the week, on a holiday that moves,', 'Mo-Su 10:00-19:00', '2027-03-29', []],
-    ['the days of the week, a year after it,', 'Mo-Su 10:00-19:00', '2028-03-29', ['10:00-19:00']],
-    ['the public holidays', 'Tu-Su,PH 10:00-19:00', '2027-01-06', ['10:00-19:00']],
-    ['the public holidays closed', 'Tu-Su 10:00-19:00; PH off', '2027-01-06', []],
-    ['the public holidays alone', 'PH 10:00-12:00', DAY.We, []],
-    ['a day off that is not about holidays', 'PH 10:00-19:00; We off', '2027-01-06', ['10:00-19:00']],
-    ['that date', 'Mo-Su 10:00-19:00; Dec 25 14:00-19:00', '2026-12-25', ['14:00-19:00']],
-    ['that place never closing', '24/7', '2026-12-25', ['00:00-48:00']],
-  ])('Given hours about %s ("%s"), When %s is a public holiday or not, Then they are %j', (_, text, date, expected) => {
-    expect(hoursOn(text, date)).toEqual(expected);
-  });
+    ['the days of the week alone', 'Mo-Su 10:00-19:00', '2026-12-25', ['10:00-19:00'], true],
+    ['no days at all', '10:00-19:00', '2026-12-25', ['10:00-19:00'], true],
+    ['the days of the week, some years later,', 'Mo-Su 10:00-19:00', '2031-12-25', ['10:00-19:00'], true],
+    ['the days of the week, on a holiday that moves,', 'Mo-Su 10:00-19:00', '2027-03-29', ['10:00-19:00'], true],
+    ['the days of the week, on the one when it is closed,', 'Tu-Su 10:00-19:00', '2027-03-29', [], true],
+    ['the days of the week, a year after it,', 'Mo-Su 10:00-19:00', '2028-03-29', ['10:00-19:00'], false],
+    ['a month', 'Jan Mo-Su 10:00-19:00; Feb-Dec Mo-Su 14:00-19:00', '2027-01-06', ['10:00-19:00'], true],
+    ['the holidays of other months', 'Jan We 10:00-12:00; Aug PH 14:00-19:00', '2027-01-06', ['10:00-12:00'], true],
+    ['the public holidays', 'Tu-Su,PH 10:00-19:00', '2027-01-06', ['10:00-19:00'], false],
+    ['the public holidays closed', 'Tu-Su 10:00-19:00; PH off', '2027-01-06', [], false],
+    ['the public holidays alone', 'PH 10:00-12:00', DAY.We, [], false],
+    ['a day off that is not about holidays', 'PH 10:00-19:00; We off', '2027-01-06', ['10:00-19:00'], false],
+    ['that date', 'Mo-Su 10:00-19:00; Dec 25 14:00-19:00', '2026-12-25', ['14:00-19:00'], false],
+    ['that place never closing', '24/7', '2026-12-25', ['00:00-48:00'], false],
+  ])(
+    'Given hours about %s ("%s"), When %s is a public holiday or not, Then they are %j, in doubt: %s',
+    (_, text, date, expected, maybeClosed) => {
+      expect(hoursOn(text, date)).toEqual(expected);
+      expect(openOn(readOpeningHours(text) ?? [], date, HOLIDAYS).maybeClosed).toBe(maybeClosed);
+    },
+  );
 });

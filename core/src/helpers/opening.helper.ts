@@ -1,4 +1,5 @@
-import { OPEN_BEFORE_ANY_HOURS } from '../constants.ts';
+import { LEAST_CHANCE_OF_BEING_OPEN, OPEN_BEFORE_ANY_HOURS, OPEN_ON_A_HOLIDAY } from '../constants.ts';
+import type { DayHours } from '../models/day-hours.model.ts';
 import type { TimeSpan } from '../models/time-span.model.ts';
 
 /** Tells whether a place is open for the whole of a visit, and not only when it starts. */
@@ -23,10 +24,22 @@ export function chanceOfBeingOpen(
   return (open.length + OPEN_BEFORE_ANY_HOURS.open) / (known.length + OPEN_BEFORE_ANY_HOURS.known);
 }
 
-/** What to expect of a place: one that may turn out to be closed is worth less than one that is surely open. */
+/**
+ * Tells whether a place can be proposed, as far as its hours go. When nobody knows them, it is a try: it is worth it only
+ * at a time when enough of the others are open. When they are known, whoever makes the plan looks at them.
+ */
+export function isWorthATry(open: readonly TimeSpan[] | null, chance: number): boolean {
+  return open !== null || chance >= LEAST_CHANCE_OF_BEING_OPEN;
+}
+
+/**
+ * What to expect of a place: one that may turn out to be closed is worth less than one that is surely open.
+ *
+ * @param chance how likely it is that it is open, on the days that are not holidays, when nobody knows its hours.
+ */
 export function expectedQuality(
-  { open, quality }: { readonly open: readonly TimeSpan[] | null; readonly quality: number },
+  { maybeClosed, open, quality }: DayHours & { readonly quality: number },
   chance: number,
 ): number {
-  return open === null ? quality * chance : quality;
+  return quality * (open === null ? chance : 1) * (maybeClosed ? OPEN_ON_A_HOLIDAY : 1);
 }

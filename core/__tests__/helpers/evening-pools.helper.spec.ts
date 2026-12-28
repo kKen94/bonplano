@@ -139,6 +139,41 @@ describe('buildPools', () => {
     expect(first?.quality).toBeCloseTo(100 * chance, 10);
   });
 
+  it('Given a public holiday, When a place does not say what it does, Then it is worth less than one that does', () => {
+    const city = {
+      dinners: [dinner('silent', { maybeClosed: true }), dinner('open', { quality: 70 })],
+      bars: [bar('silent', { quality: 80, maybeClosed: true }), bar('open', { quality: 70 })],
+    };
+    const { dinners, nightsOut } = buildPools(offer(city), request());
+
+    expect(dinners.map(({ choice, quality }) => [choice?.id, quality])).toEqual([
+      ['open', 70],
+      ['silent', 60],
+    ]);
+    expect(nightsOut.map(({ choice, quality }) => [choice.bar?.id, quality])).toEqual([
+      ['open', 70],
+      ['silent', 60],
+    ]);
+  });
+
+  // With three places in four before anybody looks, six that are closed make 3 in 10, and seven make 3 in 11.
+  it.each([
+    ['six', 6, true],
+    ['seven', 7, false],
+  ])('Given %s places that are closed, When one has no hours, Then it is there: %#', (_, count, isThere) => {
+    const closed = Array.from({ length: count }, (__, index) => `closed-${index}`);
+    const { dinners, nightsOut } = buildPools(
+      offer({
+        dinners: [dinner('unknown', { open: null }), ...closed.map(id => dinner(id, { open: [] }))],
+        bars: [bar('unknown', { open: null }), ...closed.map(id => bar(id, { open: [] }))],
+      }),
+      request(),
+    );
+
+    expect(dinners.map(({ choice }) => choice?.id)).toEqual(isThere ? ['unknown'] : []);
+    expect(nightsOut.some(({ choice }) => choice.bar?.id === 'unknown')).toBe(isThere);
+  });
+
   describe('Given an event and two bars', () => {
     const [event, wine] = [concert('concert', { quality: 70 }), bar('wine', { quality: 80 })];
     const beer = bar('beer', { quality: 10, categories: ['beer', 'food'] });

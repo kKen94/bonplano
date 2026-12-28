@@ -33,27 +33,44 @@ const OPEN = [{ from: 480, to: 1440 }];
 type Kind<Type extends TripPlace['type']> = Extract<TripPlace, { readonly type: Type }>;
 
 export function breakfast(changes: Partial<Kind<'breakfast'>> = {}): TripPlace {
-  return { ...ANY_PLACE, type: 'breakfast', id: 'cafe', open: OPEN, ...changes };
+  return { ...ANY_PLACE, type: 'breakfast', id: 'cafe', open: OPEN, maybeClosed: false, ...changes };
 }
 
 export function lunch(changes: Partial<Kind<'lunch'>> = {}): TripPlace {
-  return { ...ANY_PLACE, type: 'lunch', id: 'pizzeria', kind: 'pizza', cuisine: 'italian', open: OPEN, ...changes };
+  return {
+    ...ANY_PLACE,
+    type: 'lunch',
+    id: 'pizzeria',
+    kind: 'pizza',
+    cuisine: 'italian',
+    open: OPEN,
+    maybeClosed: false,
+    ...changes,
+  };
 }
 
 export function dinner(changes: Partial<Kind<'dinner'>> = {}): TripPlace {
   const what = { kind: 'restaurant', cuisine: 'regional' } as const;
 
-  return { ...ANY_PLACE, ...what, type: 'dinner', id: 'trattoria', open: OPEN, ...changes };
+  return { ...ANY_PLACE, ...what, type: 'dinner', id: 'trattoria', open: OPEN, maybeClosed: false, ...changes };
 }
 
 export function visit(changes: Partial<Kind<'visit'>> = {}): TripPlace {
   const what = { categories: ['museum'], minutes: 90, passing: false };
 
-  return { ...ANY_PLACE, ...what, type: 'visit', id: 'museum', open: OPEN, ...changes };
+  return { ...ANY_PLACE, ...what, type: 'visit', id: 'museum', open: OPEN, maybeClosed: false, ...changes };
 }
 
 export function bar(changes: Partial<Kind<'bar'>> = {}): TripPlace {
-  return { ...ANY_PLACE, type: 'bar', id: 'cocktails', categories: ['cocktails'], open: OPEN, ...changes };
+  return {
+    ...ANY_PLACE,
+    type: 'bar',
+    id: 'cocktails',
+    categories: ['cocktails'],
+    open: OPEN,
+    maybeClosed: false,
+    ...changes,
+  };
 }
 
 export function event(changes: Partial<Kind<'event'>> = {}): TripPlace {

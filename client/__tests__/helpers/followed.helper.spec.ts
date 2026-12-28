@@ -64,6 +64,24 @@ describe('a work done one step at a time', () => {
     expect(read()).toBe(3);
   });
 
+  it('Given a work that breaks halfway, When somebody reads it, Then they get the error, and nobody waits for ever', () => {
+    function* breaking(): Generator<number, void> {
+      yield 1;
+      throw new TypeError('a step that cannot be done');
+    }
+    const told = jest.fn();
+    const { follow, read } = followSteps(0, breaking());
+    follow(told);
+    jest.advanceTimersToNextTimer();
+    expect(read()).toBe(1);
+
+    jest.runAllTimers();
+
+    expect(told).toHaveBeenCalledTimes(2);
+    expect(read).toThrow(expect.objectContaining({ cause: new TypeError('a step that cannot be done') }) as Error);
+    expect(jest.getTimerCount()).toBe(0);
+  });
+
   it('Given a work that is over, When somebody stops following it, or starts, Then there is nothing more to do', () => {
     const { follow, read } = followSteps(0, counting());
     const stop = follow(jest.fn());

@@ -13,7 +13,7 @@ const ALL_DAY = [span('7:00', '27:00')];
 export const ALL_PARTS: readonly DayPart[] = ['breakfast', 'morning', 'lunch', 'afternoon', 'dinner', 'evening'];
 
 export function breakfast(id: string, changes: Partial<Breakfast> = {}): Breakfast {
-  return { ...ANY_PLACE, type: 'breakfast', id, price: 5, open: ALL_DAY, ...changes };
+  return { ...ANY_PLACE, type: 'breakfast', id, price: 5, open: ALL_DAY, maybeClosed: false, ...changes };
 }
 
 /** An hour and a half in a museum. */
@@ -27,6 +27,7 @@ export function visit(id: string, changes: Partial<Visit> = {}): Visit {
     minutes: 90,
     passing: false,
     open: ALL_DAY,
+    maybeClosed: false,
     ...changes,
   };
 }
@@ -40,6 +41,7 @@ export function lunch(id: string, changes: Partial<Lunch> = {}): Lunch {
     kind: 'restaurant',
     cuisine: 'trattoria',
     open: ALL_DAY,
+    maybeClosed: false,
     ...changes,
   };
 }

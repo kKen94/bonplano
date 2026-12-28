@@ -86,6 +86,17 @@ describe('what there is to say of a place', () => {
     ]);
   });
 
+  it('Given a public holiday, When somewhere does not say what it does then, Then the reader knows it', () => {
+    const open = [{ from: 1140, to: 1380 }];
+
+    expect(textsOf(factsOf(dinner({ open, maybeClosed: true })))).toContain(
+      'Public holiday: it does not say whether it opens. Usually 19:00–23:00: check before you go.',
+    );
+    expect(textsOf(factsOf(dinner({ open: null, maybeClosed: true })))).toContain(
+      'I do not know its hours: check before you go.',
+    );
+  });
+
   it('Given somewhere open twice a day, When its hours are said, Then there are both', () => {
     const open = [
       { from: 720, to: 870 },

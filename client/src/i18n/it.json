@@ -4,6 +4,11 @@
     "beer": "Birra e pub",
     "cocktails": "Cocktail bar"
   },
+  "broken": {
+    "again": "Ricarica",
+    "title": "Questa pagina si è rotta",
+    "why": "È un errore dell’app, non tuo. Ricaricala: se si rompe ancora, riparti dalla prima pagina."
+  },
   "budget": {
     "each_one": "Per una persona, tutto compreso",
     "each_other": "{{amount}} a testa, tutto compreso",
@@ -287,6 +292,7 @@
     "endEstimated": "Nessuno dice quando finisce: conto le {{time}}.",
     "eventPage": "La pagina dell’evento",
     "hours": "Aperto {{hours}}",
+    "hoursOnHoliday": "È festa e non dice se apre. Di solito {{hours}}: controlla prima di andare.",
     "hoursUnknown": "Non so i suoi orari: controlla prima di andare.",
     "instead": "Al posto di {{name}}",
     "knownToVisitors": "Lo nominano anche le guide per turisti: {{guides}}.",

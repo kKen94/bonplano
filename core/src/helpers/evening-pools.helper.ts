@@ -4,7 +4,7 @@ import type { EveningStop } from '../models/evening-plan.model.ts';
 import type { Candidate, EveningPools, NightOut, UsualCosts } from '../models/evening-pools.model.ts';
 import type { EveningRequest } from '../models/evening-request.model.ts';
 import type { Bar, Dinner, CityEvent, Stay } from '../models/place.model.ts';
-import { chanceOfBeingOpen, expectedQuality, isOpenFor } from './opening.helper.ts';
+import { chanceOfBeingOpen, expectedQuality, isOpenFor, isWorthATry } from './opening.helper.ts';
 import { placeCosts, totalCents } from './place-cost.helper.ts';
 import { usualCents } from './purse.helper.ts';
 import { isLiked } from './taste.helper.ts';
@@ -58,7 +58,8 @@ function dinners(offer: EveningOffer, { dinnerKinds, people, start, without }: E
       const chance = chanceOfBeingOpen(visit, places);
 
       return places
-        .filter(({ id, open }) => !without.includes(id) && (open === null || isOpenFor(visit, open)))
+        .filter(({ id, open }) => !without.includes(id) && isWorthATry(open, chance))
+        .filter(({ open }) => open === null || isOpenFor(visit, open))
         .map(dinner => candidate(dinner, people, expectedQuality(dinner, chance)));
     })
     .sort(byRank);
@@ -71,6 +72,7 @@ function nightsOut(offer: EveningOffer, request: EveningRequest): Candidate<Nigh
   const chance = chanceOfBeingOpen({ from, to: from + BAR_MINUTES.most }, offer.bars);
   const bars = offer.bars
     .filter(({ categories, id }) => !without.includes(id) && isLiked(categories, barCategories))
+    .filter(({ open }) => isWorthATry(open, chance))
     .map(bar => candidate(bar, people, expectedQuality(bar, chance)));
   const events = offer.events
     .filter(({ categories, id }) => !without.includes(id) && isLiked(categories, eventCategories))

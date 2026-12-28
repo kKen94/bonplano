@@ -1,14 +1,14 @@
 import { EVENING_EVENTS_FROM } from '../constants.ts';
 import type { CityFiles } from '../models/city-files.model.ts';
 import type { City } from '../models/city.model.ts';
+import type { DayHours } from '../models/day-hours.model.ts';
 import type { EveningOffer } from '../models/evening-offer.model.ts';
 import type { ListedEvent, ListedExhibition } from '../models/listed-event.model.ts';
 import type { ListedHours, ListedPlace, ListedPrice, PlaceUse } from '../models/listed-place.model.ts';
 import type { ListedStay } from '../models/listed-stay.model.ts';
 import type { Bar, Breakfast, CityEvent, Dinner, Lunch, Stay, Visit } from '../models/place.model.ts';
-import type { TimeSpan } from '../models/time-span.model.ts';
 import type { DayOffer, TripOffer } from '../models/trip-offer.model.ts';
-import { openOn, readOpeningHours } from './opening-hours.helper.ts';
+import { isHoliday, openOn, readOpeningHours } from './opening-hours.helper.ts';
 
 /**
  * Takes from the files of a city what it offers on one evening.
@@ -66,18 +66,18 @@ function dayOffer({ city, events, exhibitions, places }: CityFiles, date: string
   };
 }
 
-function hoursOn(hours: ListedHours | null, date: string, { holidays }: City): readonly TimeSpan[] | null {
+function hoursOn(hours: ListedHours | null, date: string, { holidays }: City): DayHours {
   const rules = hours && readOpeningHours(hours.text);
 
-  return rules && openOn(rules, date, holidays.dates);
+  return rules ? openOn(rules, date, holidays.dates) : { open: null, maybeClosed: isHoliday(date, holidays.dates) };
 }
 
 function toPlaces(
   { id, position }: ListedPlace,
   use: PlaceUse,
-  open: readonly TimeSpan[] | null,
+  hours: DayHours,
 ): readonly (Breakfast | Lunch | Dinner | Bar | Visit)[] {
-  const place = { id, position, quality: use.quality, open };
+  const place = { id, position, quality: use.quality, ...hours };
 
   switch (use.type) {
     case 'breakfast':
@@ -106,9 +106,9 @@ function toPlaces(
 
 function toPassingVisit(
   { categories, id, minutes, position, price, quality }: ListedExhibition,
-  open: readonly TimeSpan[] | null,
+  hours: DayHours,
 ): Visit {
-  return { type: 'visit', id, position, quality, ...priced(price), open, categories, minutes, passing: true };
+  return { type: 'visit', id, position, quality, ...priced(price), ...hours, categories, minutes, passing: true };
 }
 
 /** An event that takes place twice in one day is two events: one can go to either. */

@@ -113,6 +113,19 @@ describe('choicesFor', () => {
     });
   });
 
+  it('Given a public holiday, When places do not say what they do, Then they are worth less than one that does', () => {
+    const visits = [
+      visit('open'),
+      visit('silent', { maybeClosed: true }),
+      visit('unknown', { open: null, maybeClosed: true }),
+    ];
+    const [open, silent, unknown] = choicesOf('morning', { visits }).map(({ quality }) => quality);
+
+    expect(silent).toBeCloseTo((open ?? 0) * 0.75, 10);
+    // The two that are known are open then: with three in four before anybody looks, they are 5 in 6.
+    expect(unknown).toBeCloseTo((open ?? 0) * 0.75 * (5 / 6), 10);
+  });
+
   describe('Given places whose hours nobody knows', () => {
     it('When they are collected, Then they are worth as much as they are likely to be open', () => {
       const dinners = [
@@ -143,6 +156,17 @@ describe('choicesFor', () => {
 
       // Three in four before anybody looks, and the only other pizzeria is closed: 3 in 5.
       expect(choicesOf('lunch', { lunches })[2]?.quality).toBeCloseTo((80 * 3) / 5, 10);
+    });
+
+    it.each([
+      ['six', 6, ['unknown', 'pizzeria']],
+      ['seven', 7, ['pizzeria']],
+    ])('When %s of the same kind are closed at that time, Then these are the ones left: %#', (_, count, expected) => {
+      const closed = Array.from({ length: count }, (__, index) => dinner(`closed-${index}`, { open: [] }));
+      const unknown = [dinner('unknown', { open: null }), dinner('pizzeria', { kind: 'pizza', open: null })];
+
+      // With three places in four before anybody looks, six that are closed make 3 in 10, and seven make 3 in 11.
+      expect(idsOf('dinner', { dinners: [...closed, ...unknown] }).slice(count)).toEqual(expected);
     });
 
     it('When there are bars and events for the evening, Then only the other bars tell', () => {

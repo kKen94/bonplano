@@ -4,7 +4,8 @@ import type { Loading } from '@/models/loading.model';
 
 /**
  * Lets a page follow a long work done one step at a time: between a step and the next the page is drawn, and answers to
- * who taps it. When nobody follows it any more it stops, and goes on from there when somebody does again.
+ * who taps it. When nobody follows it any more it stops, and goes on from there when somebody does again. If a step
+ * breaks, whoever reads it gets the error: they would wait for ever otherwise.
  *
  * @param first what there is before the first step.
  * @param steps the work: each step gives everything that there is so far.
@@ -12,31 +13,50 @@ import type { Loading } from '@/models/loading.model';
 export function followSteps<Value>(first: Value, steps: Iterator<Value, void>): Followed<Value> {
   const listeners = new Set<() => void>();
   let value = first;
+  let failure: Error | null = null;
   let isOver = false;
   let timer: ReturnType<typeof setTimeout> | null = null;
 
+  const tell = (): void => {
+    listeners.forEach(listener => {
+      listener();
+    });
+  };
   const goOn = (): void => {
     if (timer === null && !isOver && listeners.size > 0) {
       timer = setTimeout(takeStep, 0);
     }
   };
   const takeStep = (): void => {
-    const step = steps.next();
     timer = null;
 
-    if (step.done) {
-      isOver = true;
-    } else {
+    try {
+      const step = steps.next();
+
+      if (step.done) {
+        isOver = true;
+
+        return;
+      }
+
       value = step.value;
-      listeners.forEach(listener => {
-        listener();
-      });
-      goOn();
+    } catch (cause) {
+      failure = new Error('A step of a long work broke.', { cause });
+      isOver = true;
     }
+
+    tell();
+    goOn();
   };
 
   return {
-    read: () => value,
+    read: () => {
+      if (failure !== null) {
+        throw failure;
+      }
+
+      return value;
+    },
     follow: listener => {
       listeners.add(listener);
       goOn();

@@ -19,7 +19,7 @@ import type { DayOffer, TripOffer } from '../models/trip-offer.model.ts';
 import type { TripPlace, TripPlaceWithHours } from '../models/trip-plan.model.ts';
 import type { TripRequest } from '../models/trip-request.model.ts';
 import { countOf } from './count.helper.ts';
-import { chanceOfBeingOpen, expectedQuality } from './opening.helper.ts';
+import { chanceOfBeingOpen, expectedQuality, isWorthATry } from './opening.helper.ts';
 import { placeCosts, totalCents } from './place-cost.helper.ts';
 import { exactly } from './stop-time.helper.ts';
 import { isLiked } from './taste.helper.ts';
@@ -61,7 +61,7 @@ function partOf(part: DayPart, day: DayOffer, { times }: TripOffer, request: Tri
     part,
     time,
     needed: MEALS.includes(part),
-    choices: placesFor(part, day, times, request).map(toChoice(part, time, request)),
+    choices: placesFor(part, day, times, request).flatMap(toChoices(part, time, request)),
   };
 }
 
@@ -124,11 +124,12 @@ function partOfEvent({ from }: TimeSpan, { dinner, lunch }: TripOffer['times']):
   return from < dinner.usual ? 'afternoon' : 'evening';
 }
 
-function toChoice(
+/** Makes of each place the choice that it is, or none when it would nearly surely be closed. */
+function toChoices(
   part: DayPart,
   { usual }: PartTime,
   { people }: TripRequest,
-): (found: { place: TripPlace; minutes: number }, index: number, all: readonly { place: TripPlace }[]) => DayChoice {
+): (found: { place: TripPlace; minutes: number }, index: number, all: readonly { place: TripPlace }[]) => DayChoice[] {
   const chances = new Map<string, number>();
   const chanceOf = (place: TripPlaceWithHours, minutes: number, all: readonly { place: TripPlace }[]): number => {
     const kind = kindOf(place);
@@ -148,20 +149,24 @@ function toChoice(
 
   return ({ place, minutes }, _, all) => {
     const isPassing = place.type === 'event' || (place.type === 'visit' && place.passing);
-    const quality =
-      place.type === 'event'
-        ? place.quality
-        : expectedQuality(place, place.open === null ? chanceOf(place, minutes, all) : 1);
+    const chance = place.type === 'event' || place.open !== null ? 1 : chanceOf(place, minutes, all);
+    const quality = place.type === 'event' ? place.quality : expectedQuality(place, chance);
 
-    return {
-      part,
-      place,
-      minutes,
-      cents: totalCents(placeCosts(place, people)),
-      quality: quality + (isPassing ? PASSING_BONUS : 0),
-      base: baseOf(place),
-      styles: stylesOf(place).map(style => `${FAMILY_OF_PART[part]}/${style}`),
-    };
+    if (place.type !== 'event' && !isWorthATry(place.open, chance)) {
+      return [];
+    }
+
+    return [
+      {
+        part,
+        place,
+        minutes,
+        cents: totalCents(placeCosts(place, people)),
+        quality: quality + (isPassing ? PASSING_BONUS : 0),
+        base: baseOf(place),
+        styles: stylesOf(place).map(style => `${FAMILY_OF_PART[part]}/${style}`),
+      },
+    ];
   };
 }
 

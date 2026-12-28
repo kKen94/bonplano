@@ -79,7 +79,11 @@ function timeFact(place: TripPlace, t: TFunction): Fact[] {
 
   const hours = place.open?.map(({ from, to }) => `${formatTime(from)}–${formatTime(to)}`).join(', ');
 
-  return [{ text: hours === undefined ? t('stop.hoursUnknown') : t('stop.hours', { hours }) }];
+  if (hours === undefined) {
+    return [{ text: t('stop.hoursUnknown') }];
+  }
+
+  return [{ text: place.maybeClosed ? t('stop.hoursOnHoliday', { hours }) : t('stop.hours', { hours }) }];
 }
 
 /** What a place is listed for: the same one can be a trattoria and a pizzeria. */

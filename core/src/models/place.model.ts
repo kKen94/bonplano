@@ -1,4 +1,5 @@
 import type { Charge } from './charge.model.ts';
+import type { DayHours } from './day-hours.model.ts';
 import type { Position } from './position.model.ts';
 import type { TimeSpan } from './time-span.model.ts';
 
@@ -18,11 +19,8 @@ interface PricedPlace {
   readonly charges: readonly Charge[];
 }
 
-/** A place that keeps opening hours. */
-interface PlaceWithHours extends PricedPlace {
-  /** When it is open that day: empty when it is closed, null when nobody knows. */
-  readonly open: readonly TimeSpan[] | null;
-}
+/** A place that keeps opening hours: here are the ones of that day. */
+interface PlaceWithHours extends PricedPlace, DayHours {}
 
 export type MealKind = 'restaurant' | 'pizza' | 'street-food';
 

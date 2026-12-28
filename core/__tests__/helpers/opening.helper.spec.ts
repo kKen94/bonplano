@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chanceOfBeingOpen, isOpenFor } from '../../src/helpers/opening.helper.ts';
+import { chanceOfBeingOpen, expectedQuality, isOpenFor, isWorthATry } from '../../src/helpers/opening.helper.ts';
 import { span } from '../fixtures/evening.fixture.ts';
 
 const LUNCH_AND_DINNER = [span('12:00', '15:00'), span('19:00', '23:00')];
@@ -19,6 +19,28 @@ describe('isOpenFor', () => {
       expect(isOpenFor(visit, open)).toBe(expected);
     },
   );
+});
+
+describe('isWorthATry', () => {
+  it.each([
+    ['whose hours nobody knows, when three in ten of the others are open', null, 0.3, true],
+    ['whose hours nobody knows, when fewer are', null, 0.29, false],
+    ['whose hours are known, whatever the others do', LUNCH_AND_DINNER, 0, true],
+  ])('Given a place %s, When it is looked at, Then it can be proposed or not', (_, open, chance, expected) => {
+    expect(isWorthATry(open, chance)).toBe(expected);
+  });
+});
+
+describe('expectedQuality', () => {
+  // On a public holiday three places in four do what they do on the other days.
+  it.each([
+    ['surely open', LUNCH_AND_DINNER, false, 80],
+    ['open on the other days, and today is a holiday', LUNCH_AND_DINNER, true, 60],
+    ['open one time in two, for all that is known', null, false, 40],
+    ['open one time in two on the other days, and today is a holiday', null, true, 30],
+  ])('Given a place that is %s, When it is valued, Then it is worth %#', (_, open, maybeClosed, expected) => {
+    expect(expectedQuality({ open, maybeClosed, quality: 80 }, 0.5)).toBe(expected);
+  });
 });
 
 describe('chanceOfBeingOpen', () => {

@@ -1,7 +1,8 @@
 # 0010. The best evening is searched for, and the rules of a city are data
 
 - **Status:** accepted, 2026-12-27; [0012](0012-the-money-of-an-evening.md) changes how the money counts, and
-  [0016](0016-luxury-goes-up-all-together.md) the balance of luxury
+  [0016](0016-luxury-goes-up-all-together.md) the balance of luxury; [0017](0017-the-hours-that-nobody-knows.md) says
+  when a place without hours is proposed
 - **Criteria:** P1 to P11, P13, T4, T5, W1, U5, M2
 
 ## Context
