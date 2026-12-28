@@ -12,6 +12,7 @@
   },
   "broken": {
     "again": "Ricarica",
+    "notArrived": "Questa pagina non è arrivata",
     "title": "Questa pagina si è rotta",
     "why": "È un errore dell’app, non tuo. Ricaricala: se si rompe ancora, riparti dalla prima pagina."
   },

@@ -3,6 +3,7 @@ import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { hideAsync, preventAutoHideAsync } from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { type ReactElement, useEffect, useState } from 'react';
+import { BrokenPage } from '@/components/broken-page';
 import '@/i18n';
 import { MemoryContext } from '@/constants/memory-context';
 import { PRODUCT_NAME } from '@/constants/product';
@@ -14,7 +15,7 @@ import { FONT_FILES } from '@/theme/fonts';
 
 void preventAutoHideAsync();
 
-/** What every page has around it: the fonts, the colour behind it and the phone's status bar. */
+/** What every page has around it: the fonts, the colour behind it, the phone's status bar, and what to show if it breaks. */
 export default function RootLayout(): ReactElement | null {
   const [loaded, error] = useFonts(FONT_FILES);
   const palette = usePalette();
@@ -38,7 +39,7 @@ export default function RootLayout(): ReactElement | null {
     <ThemeProvider value={{ ...DefaultTheme, colors: { ...DefaultTheme.colors, background: palette.ground } }}>
       <StatusBar style="auto" />
       <MemoryContext value={memory}>
-        <Stack screenOptions={{ headerShown: false, title: PRODUCT_NAME }} />
+        <Stack unstable_screenErrorBoundary={BrokenPage} screenOptions={{ headerShown: false, title: PRODUCT_NAME }} />
       </MemoryContext>
     </ThemeProvider>
   );

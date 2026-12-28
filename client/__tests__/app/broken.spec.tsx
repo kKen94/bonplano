@@ -1,9 +1,6 @@
 import { userEvent } from '@testing-library/react-native';
-import { screen } from 'expo-router/testing-library';
-import * as home from '@/app/index';
-import * as plan from '@/app/plan';
-import * as plans from '@/app/plans';
-import { BrokenPage } from '@/components/broken-page';
+import { renderRouter, screen } from 'expo-router/testing-library';
+import RootLayout from '@/app/_layout';
 import { openApp } from '../fixtures/app.fixture';
 import { EVERYTHING } from '../fixtures/city.fixture';
 import { addressOf } from '../fixtures/question.fixture';
@@ -20,12 +17,19 @@ async function openBroken(): Promise<void> {
 }
 
 describe('a page that breaks', () => {
-  it.each([
-    ['the first page', home],
-    ['the proposals', plans],
-    ['a plan', plan],
-  ])('Given %s, When it breaks, Then the router knows what to show in its place', (_, page) => {
-    expect(page.ErrorBoundary).toBe(BrokenPage);
+  it('Given a page whose file does not arrive, When somebody goes there, Then it says so, and what to check', async () => {
+    jest.spyOn(console, 'error').mockReturnValue();
+    await renderRouter({
+      _layout: RootLayout,
+      index: () => {
+        // This is what a browser gives when it asks for the file of a page and nobody has it.
+        throw Object.assign(new Error('Loading module /plans.js failed.'), { name: 'AsyncRequireError' });
+      },
+    });
+
+    expect(await screen.findByRole('heading', { name: 'This page did not arrive' })).toBeOnTheScreen();
+    expect(screen.getByRole('alert')).toHaveTextContent('Check your connection, then try again.');
+    expect(screen.getByRole('button', { name: 'Load it again' })).toBeOnTheScreen();
   });
 
   it('Given a search that breaks, When it does, Then the page says so, and leads to the first page', async () => {

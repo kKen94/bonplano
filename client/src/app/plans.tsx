@@ -14,8 +14,6 @@ import { useDraft } from '@/hooks/use-draft';
 import { useHydrated } from '@/hooks/use-hydrated';
 import i18next from '@/i18n';
 
-export { BrokenPage as ErrorBoundary } from '@/components/broken-page';
-
 /** What the page says of itself to who receives its address: whose question it is, only the page itself knows. */
 export function generateMetadata(): Metadata {
   return { title: `${i18next.t('plans.titleAny')} · ${PRODUCT_NAME}`, description: i18next.t('home.description') };

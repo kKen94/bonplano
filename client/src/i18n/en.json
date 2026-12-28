@@ -12,6 +12,7 @@
   },
   "broken": {
     "again": "Load it again",
+    "notArrived": "This page did not arrive",
     "title": "This page broke",
     "why": "It is a mistake of the app, not yours. Load it again: if it still breaks, start from the first page."
   },

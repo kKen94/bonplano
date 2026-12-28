@@ -56,17 +56,17 @@ that has been used is never changed, a new one is added. In `data/<city>` there 
 
 In `client/src`:
 
-| Folder       | What it holds                                                                                                            |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| `app`        | the pages, one file per address, and the HTML around them (`+html.tsx`). Each gives the router what to show if it breaks |
-| `components` | the pieces of a page, one per file: they draw, and keep only what is being typed                                         |
-| `styles`     | how a page or a component looks, one file each                                                                           |
-| `hooks`      | what a component needs from React or from the phone                                                                      |
-| `helpers`    | functions that draw nothing: formats, words, the question in the address                                                 |
-| `constants`  | fixed values, with the reason beside them; the product's name is in `product.ts`                                         |
-| `models`     | types, those of what a component takes included                                                                          |
-| `theme`      | colours and fonts                                                                                                        |
-| `i18n`       | the texts, one JSON file per language, and which one the app speaks                                                      |
+| Folder       | What it holds                                                                                                                         |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `app`        | the pages, one file per address, what is around them (`_layout.tsx`), what to show if one breaks included, and the HTML (`+html.tsx`) |
+| `components` | the pieces of a page, one per file: they draw, and keep only what is being typed                                                      |
+| `styles`     | how a page or a component looks, one file each                                                                                        |
+| `hooks`      | what a component needs from React or from the phone                                                                                   |
+| `helpers`    | functions that draw nothing: formats, words, the question in the address                                                              |
+| `constants`  | fixed values, with the reason beside them; the product's name is in `product.ts`                                                      |
+| `models`     | types, those of what a component takes included                                                                                       |
+| `theme`      | colours and fonts                                                                                                                     |
+| `i18n`       | the texts, one JSON file per language, and which one the app speaks                                                                   |
 
 A file that ends in `.web.ts` replaces its namesake on the web.
 
