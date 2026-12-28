@@ -46,6 +46,7 @@ export function problemOf(choices: TripChoices, terms: TripTerms): TripProblem {
     rideCents,
     weight,
     dearest: parts.flatMap(part => part.choices).reduce((most, { cents }) => Math.max(most, cents), 0) + 2 * rideCents,
+    usual: forEachPart(part => usualCents(parts.filter(day => day.part === part).flatMap(day => day.choices))),
     limits: limitsOf(
       money.purse,
       choices.nights,
@@ -62,18 +63,21 @@ function limitsOf(purse: number, nights: number, asked: readonly DayPart[]): Tri
   // How many whole days, with their night, the trip is worth.
   const days = nights * ofNight + ofDay * asked.reduce((sum, part) => sum + USUAL_SHARES_OF_A_DAY[part], 0);
   const tolerance = SHARE_TOLERANCE / Math.max(1, days);
-  const most = (part: DayPart): number => purse * ((ofDay * USUAL_SHARES_OF_A_DAY[part]) / days + tolerance);
 
   return {
     stay: purse * nights * (ofNight / days + tolerance),
-    parts: {
-      breakfast: most('breakfast'),
-      morning: most('morning'),
-      lunch: most('lunch'),
-      afternoon: most('afternoon'),
-      dinner: most('dinner'),
-      evening: most('evening'),
-    },
+    parts: forEachPart(part => purse * ((ofDay * USUAL_SHARES_OF_A_DAY[part]) / days + tolerance)),
+  };
+}
+
+function forEachPart(amountOf: (part: DayPart) => number): Readonly<Record<DayPart, number>> {
+  return {
+    breakfast: amountOf('breakfast'),
+    morning: amountOf('morning'),
+    lunch: amountOf('lunch'),
+    afternoon: amountOf('afternoon'),
+    dinner: amountOf('dinner'),
+    evening: amountOf('evening'),
   };
 }
 

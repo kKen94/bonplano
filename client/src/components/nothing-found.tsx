@@ -4,22 +4,33 @@ import { Action } from '@/components/action';
 import { DeadEnd } from '@/components/dead-end';
 import { formatMoney } from '@/helpers/amount.helper';
 import { pageLink } from '@/helpers/page-links.helper';
+import { withoutTastes } from '@/helpers/tastes.helper';
 import type { FoundProps } from '@/models/found-props.model';
 
 /** What to say when there is no proposal at all: how much it would take, or what stands in the way. */
 export function NothingFound({ asked, search }: FoundProps): ReactElement {
   const { t, i18n } = useTranslation();
   const { question } = asked;
-  const { budget, events, bars, dinnerKinds, length, nights, people, sections, visits } = question;
+  const { budget, length, nights, people, sections, stayKinds } = question;
   const change = <Action look="second" label={t('plans.noneChange')} href={pageLink('/', question)} leads="back" />;
 
+  const room = search.room ? (
+    <Action
+      look="second"
+      label={t('plans.sleepInRoom')}
+      href={pageLink('/plans', { ...question, stayKinds: [...stayKinds, 'room'] })}
+    />
+  ) : null;
+
   if (search.least === null) {
-    const hasTastes = [events, bars, dinnerKinds, visits].some(({ length: picked }) => picked > 0);
-    const without = { ...question, bars: [], dinnerAt: null, dinnerKinds: [], events: [], visits: [] };
+    const without = withoutTastes(question);
 
     return (
       <DeadEnd title={t('plans.none')} text={t('plans.noneWhy')}>
-        {hasTastes ? <Action look="main" label={t('plans.noneAction')} href={pageLink('/plans', without)} /> : null}
+        {without === null ? null : (
+          <Action look="main" label={t('plans.noneAction')} href={pageLink('/plans', without)} />
+        )}
+        {room}
         {change}
       </DeadEnd>
     );
@@ -45,6 +56,7 @@ export function NothingFound({ asked, search }: FoundProps): ReactElement {
           href={pageLink('/plans', { ...question, nights: search.nights })}
         />
       ) : null}
+      {room}
       {length === 'evening' && sections.includes('sleep') && others.length > 0 ? (
         <Action
           look="second"

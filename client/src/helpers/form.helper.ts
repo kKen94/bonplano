@@ -23,6 +23,11 @@ export function partsAsked({ length, parts, sections }: Draft): readonly DayPart
   }
 }
 
+/** Tells whether they need somewhere to sleep: nobody books a bed for a day out. */
+export function asksForBed({ length, sections }: Pick<Draft, 'length' | 'sections'>): boolean {
+  return length !== 'day' && sections.includes('sleep');
+}
+
 /** The tastes worth asking about: nobody picks a museum for a night out, or a cocktail for a morning. */
 export function tasteGroups(draft: Draft, t: TFunction): TasteGroup[] {
   const parts = partsAsked(draft);

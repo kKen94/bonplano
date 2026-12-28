@@ -26,6 +26,8 @@ export interface Search {
   readonly least: number | null;
   /** With no proposals: how many nights they can afford. */
   readonly nights: number;
+  /** With no proposals: true when a room in the home of somebody else would make the money do. */
+  readonly room: boolean;
   readonly bigger: Bigger | null;
   readonly earlier: Earlier | null;
 }

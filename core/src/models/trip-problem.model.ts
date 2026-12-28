@@ -33,6 +33,8 @@ export interface TripProblem extends Purse {
   readonly weight: number;
   /** The most that a single choice costs, in cents, with a ride there and one back. */
   readonly dearest: number;
+  /** What a place usually costs for each part of a day, in cents. */
+  readonly usual: Readonly<Record<DayPart, number>>;
   readonly limits: TripLimits;
   /** The middle of what is worth going to: a stay had better be near it. Null when there is nowhere to go. */
   readonly middle: Position | null;

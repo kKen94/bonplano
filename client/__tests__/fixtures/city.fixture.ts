@@ -232,7 +232,7 @@ function stay(id: string, changes: Partial<ListedStay> = {}): ListedStay {
     url: `https://beds.example/${id}`,
     area: 'Centre',
     position: away(0),
-    private: true,
+    kind: 'home',
     sleeps: 4,
     minNights: 1,
     price: 90,
@@ -244,7 +244,8 @@ function stay(id: string, changes: Partial<ListedStay> = {}): ListedStay {
 }
 
 export const FLAT = stay('flat');
-export const ROOM = stay('room', { private: false, price: 60, quality: 75, rating: 4.75, reviews: 40 });
+export const GUESTHOUSE = stay('guesthouse', { kind: 'guesthouse', price: 60, quality: 75, rating: 4.75, reviews: 40 });
+export const ROOM = stay('room', { kind: 'room', price: 40, quality: 60, rating: 4.7, reviews: 20 });
 export const ATTIC = stay('attic', { area: 'North', price: 76, quality: 70, rating: 5, reviews: 1 });
 
 const LISTED = {
@@ -302,7 +303,7 @@ export const PHOTOGRAPHS: ListedExhibition = {
 export const EVERYTHING: CityFiles = {
   city: CITY,
   places: [TRATTORIA, PIZZERIA, SUSHI, OSTERIA, PIADINA, CAFE, BAKERY, COCKTAILS, BEERS, WINES, MUSEUM, PARK],
-  stays: [FLAT, ROOM, ATTIC],
+  stays: [FLAT, GUESTHOUSE, ATTIC, ROOM],
   events: [QUARTET, COMEDY, MARKET],
   exhibitions: [PHOTOGRAPHS],
 };

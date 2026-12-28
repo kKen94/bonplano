@@ -30,7 +30,9 @@ describe('isDone', () => {
     ['a guided tour of the museum', concert('tour', { categories: ['guided-tour'] }), true],
     ['a guided tour of another one', concert('tour', { categories: ['guided-tour'], position: away(1.8) }), false],
     ['the same restaurant', dinner('dinner'), false],
-    ['the same bar', bar('bar'), false],
+    ['the same bar', bar('bar'), true],
+    ['another bar', bar('pub'), false],
+    ['a drink where they had dinner', bar('dinner'), true],
     ['the same breakfast', breakfast('breakfast'), false],
     ['a restaurant next to the museum', lunch('lunch'), false],
   ])('Given a trip that has a bit of everything, When there is %s, Then it cannot come back: %s', (_, place, done) => {
@@ -56,7 +58,7 @@ describe('seenIn', () => {
 });
 
 describe('stillFree', () => {
-  it('Given a concert that they have seen, When another day is put together, Then the bars are still there', () => {
+  it('Given a concert that they have seen, When another day is put together, Then the rest is still there', () => {
     const [seen, other, drink] = [concert('seen'), concert('other'), bar('bar')].map(place => choice('evening', place));
     const part = { part: 'evening', time: EVENING, needed: false } as const;
     const day = { date: '2026-10-11', ...span('9:00', '26:00') };
@@ -91,19 +93,20 @@ describe('lossForRepeats', () => {
     ['three trattorias when one is enough', [monday, tuesday, wednesday], 1, 50],
     ['three trattorias in a city where they are common', [monday, tuesday, wednesday], 2.5, 12.5],
     ['fewer trattorias than there could be', [monday, tuesday], 3, 0],
-    ['the same trattoria twice, where they are common', [monday, monday], 3, 100],
-    ['the same trattoria three times, when one is enough', [monday, monday, monday], 1, 200 + 50],
+    ['the same trattoria twice, where they are common', [monday, monday], 3, 1000],
+    ['the same trattoria three times, when one is enough', [monday, monday, monday], 1, 1000 + 2000 + 50],
+    ['two trattorias, twice each', [monday, tuesday, monday, tuesday], 4, 1000 + 1000],
   ])('Given %s, When a trip is weighed, Then it loses points', (_, choices, often, expected) => {
     const days = choices.map(one => draftOf(...(one ? [one] : [])));
 
     expect(lossForRepeats(days, new Map([['meal/trattoria', often]]))).toBeCloseTo(expected, 10);
   });
 
-  it('Given the same breakfast every day, When a trip is weighed, Then it loses less than for anything else', () => {
-    const [coffee, drink] = [choice('breakfast', breakfast('bar')), choice('evening', bar('wine-bar'))];
+  it('Given a place for breakfast, When they go back for dinner, Then it is the same place all the same', () => {
+    const [coffee, pizza] = [choice('breakfast', breakfast('bakery')), choice('dinner', dinner('bakery'))];
 
-    expect(lossForRepeats([draftOf(coffee), draftOf(coffee), draftOf(coffee)], new Map())).toBe(50);
-    expect(lossForRepeats([draftOf(drink), draftOf(drink), draftOf(drink)], new Map())).toBe(200);
+    expect(lossForRepeats([draftOf(coffee), draftOf(coffee)], new Map())).toBe(1000);
+    expect(lossForRepeats([draftOf(coffee), draftOf(pizza)], new Map())).toBe(1000);
   });
 
   it('Given a style that the city does not count, When it comes back, Then once is enough', () => {
@@ -129,7 +132,8 @@ describe('lossForOneMore', () => {
     ['the first', [], 0],
     ['the second, which is half too many', [trattoria('a')], 12.5],
     ['the third, which is all too many', [trattoria('a'), trattoria('b')], 25],
-    ['the third, in a place where they have been', [trattoria('a'), trattoria('new')], 125],
+    ['the third, in a place where they have been', [trattoria('a'), trattoria('new')], 1025],
+    ['the third, always in the same place', [trattoria('new'), trattoria('new')], 2025],
   ])('Given a city where one and a half are fine, When there is %s, Then it loses points', (_, before, expected) => {
     const often = new Map([['meal/trattoria', 1.5]]);
 

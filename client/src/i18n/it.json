@@ -4,6 +4,12 @@
     "beer": "Birra e pub",
     "cocktails": "Cocktail bar"
   },
+  "bed": {
+    "guesthouse": "B&B",
+    "home": "Casa intera",
+    "hotel": "Hotel",
+    "room": "Stanza in casa d’altri"
+  },
   "broken": {
     "again": "Ricarica",
     "title": "Questa pagina si è rotta",
@@ -97,6 +103,7 @@
     "people": "In quanti",
     "peopleLess": "Una persona in meno",
     "peopleMore": "Una persona in più",
+    "stayKinds": "Dove dormire",
     "tastes": "Cosa ti piace",
     "tastesAny": "Tutto: concerti, comici, cocktail…",
     "tastesHint": "Scegline quante vuoi. Se non scegli niente, guardo tutto.",
@@ -247,6 +254,7 @@
     "recommended": "Consigliata",
     "searching": "Ne sto cercando altre, diverse da questa",
     "sleepAtHome": "Torno a dormire a casa",
+    "sleepInRoom": "Prendo una stanza in casa d’altri",
     "stayNights_one": "Resto {{count}} notte",
     "stayNights_other": "Resto {{count}} notti",
     "title": "Con {{budget}}",
@@ -274,8 +282,7 @@
     "stays": "Alloggi"
   },
   "stay": {
-    "private": "Casa intera, {{area}}",
-    "shared": "Casa condivisa, {{area}}"
+    "where": "{{kind}}, {{area}}"
   },
   "stop": {
     "airbnb": "Vedilo su Airbnb",

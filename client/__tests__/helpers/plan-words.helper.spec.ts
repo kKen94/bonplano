@@ -45,7 +45,8 @@ describe('the name of a stop', () => {
 
   it('Given somewhere to sleep, When it is named, Then it says what it is and where', () => {
     expect(nameOf({ type: 'stay', id: 'flat' }, cityData(), t)).toBe('Whole place, Centre');
-    expect(nameOf({ type: 'stay', id: 'room' }, cityData(), t)).toBe('Shared home, Centre');
+    expect(nameOf({ type: 'stay', id: 'guesthouse' }, cityData(), t)).toBe('B&B, Centre');
+    expect(nameOf({ type: 'stay', id: 'room' }, cityData(), t)).toBe('Room in someone’s home, Centre');
   });
 
   it('Given an id that the city does not list, When it is named, Then it is a mistake, and not an empty line', () => {

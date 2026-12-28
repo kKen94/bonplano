@@ -88,8 +88,18 @@ export const GOOD_STAY = {
   mostPrice: 3,
 } as const;
 
-/** How many beds a city keeps: the best of ten bands of price, for each size of group. */
+/**
+ * What Airbnb calls the buildings where a room of one's own is not in the home of somebody else. For it a hotel is
+ * often a "Private room" too, and only this tells them apart. The words are the same in every country.
+ */
+export const BUILDINGS = {
+  guesthouse: /bed and breakfast|guesthouse|pension/i,
+  hotel: /^room in |hotel|hostel|resort/i,
+} as const;
+
+/** How many beds a city keeps: the best of ten bands of price, for each kind and each size of group. */
 export const STAYS_KEPT = {
+  kinds: ['home', 'hotel', 'guesthouse', 'room'],
   bands: 10,
   perBand: 8,
   groups: [

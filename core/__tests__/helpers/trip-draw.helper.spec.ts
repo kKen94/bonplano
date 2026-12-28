@@ -6,7 +6,7 @@ import type { DayPart } from '../../src/models/day-part.model.ts';
 import type { DayChoice, DayChoices } from '../../src/models/trip-choices.model.ts';
 import type { DayOffer, TripOffer } from '../../src/models/trip-offer.model.ts';
 import type { TripProblem } from '../../src/models/trip-problem.model.ts';
-import { away, bar, span, stay } from '../fixtures/evening.fixture.ts';
+import { away, bar, concert, span, stay } from '../fixtures/evening.fixture.ts';
 import { breakfast, choice, dayOffer, lunch, tripOffer, tripRequest, visit } from '../fixtures/trip.fixture.ts';
 
 const DATES = ['2026-10-10', '2026-10-11'];
@@ -96,6 +96,22 @@ describe('drawDay', () => {
     expect(drawn({ ...problem, weight: 20 })).toEqual(['poor']);
   });
 
+  it.each([
+    ['a great concert that ends', ['concert']],
+    ['two great concerts that end', ['concert', 'opera']],
+  ])('Given %s too late for dinner, When many mornings lead there, Then dinner comes first', (_, concerts) => {
+    const alike = ['a', 'b', 'c', 'd'];
+    const problem = problemWith(['breakfast', 'lunch', 'afternoon', 'dinner'], {
+      breakfasts: alike.map(id => breakfast(`breakfast-${id}`)),
+      lunches: alike.map(id => lunch(`lunch-${id}`)),
+      visits: [visit('garden')],
+      events: concerts.map(id => concert(id, { time: span('19:30', '22:00'), quality: 100 })),
+    });
+
+    // Each is worth forty points more than the garden, after each of the sixteen beginnings.
+    expect(drawn(problem)).toEqual(['breakfast-a', 'lunch-a', 'garden', 'dinner']);
+  });
+
   it('Given money that is worth a lot elsewhere, When a day is drawn, Then only the meals stay', () => {
     const problem = problemWith(['morning', 'lunch', 'evening'], LUNCHES);
 
@@ -103,28 +119,46 @@ describe('drawDay', () => {
     expect(drawn(problem, { price: 1000 })).toEqual(['cheap']);
   });
 
-  it.each([
-    ['breakfast', 64, 'good'],
-    ['breakfast', 66, 'other'],
-    ['lunch', 0, 'other'],
-  ] as const)(
-    'Given a %s they had on another day, When another is worth %i, Then it is: %s',
-    (part, quality, expected) => {
+  it.each(['breakfast', 'lunch'] as const)(
+    'Given a good %s they had on another day, When there is a poor one, Then they do not go back',
+    part => {
       const city = {
-        breakfasts: [breakfast('good', { quality: 90 }), breakfast('other', { quality })],
-        lunches: [lunch('good', { quality: 90 }), lunch('other', { quality })],
+        breakfasts: [breakfast('good', { quality: 100 }), breakfast('poor', { quality: 0 })],
+        lunches: [lunch('good', { quality: 100 }), lunch('poor', { quality: 0 })],
       };
       const problem = problemWith([part], city);
 
-      // Going back for breakfast takes 25 points, and for any other meal 100.
-      expect(drawn(problem, { seen: seenIn([choiceOf(problem, 'good')]) })).toEqual([expected]);
+      expect(drawn(problem)).toEqual(['good']);
+      expect(drawn(problem, { seen: seenIn([choiceOf(problem, 'good')]) })).toEqual(['poor']);
     },
   );
 
-  it('Given the only restaurant there is, When they were there on another day, Then they go back', () => {
-    const problem = problemWith(['lunch'], { lunches: [lunch('inn', { quality: 1 })] });
+  it.each([
+    ['as much more as a lunch usually costs', 30, 'other'],
+    ['more than that', 30.01, 'inn'],
+  ])('Given a cheap inn, When only saving matters and another costs %s, Then it is: %s', (_, price, expected) => {
+    // Of the three, the one in the middle costs 20: the inn is at 10, and they have been to both.
+    const lunches = [lunch('inn', { price: 10 }), lunch('usual', { price: 20 }), lunch('other', { price })];
+    const problem = problemWith(['lunch'], { lunches });
+    const seen = seenIn([choiceOf(problem, 'inn'), choiceOf(problem, 'usual')]);
 
-    expect(drawn(problem, { seen: seenIn([choiceOf(problem, 'inn')]) })).toEqual(['inn']);
+    expect(drawn(problem, { price: 1000, seen })).toEqual([expected]);
+  });
+
+  it('Given the only restaurant there is, When they were there on many days, Then they go back', () => {
+    const problem = problemWith(['lunch'], { lunches: [lunch('inn', { quality: 1 })] });
+    const seen = seenIn(Array.from({ length: 6 }, () => choiceOf(problem, 'inn')));
+
+    expect(drawn(problem, { seen })).toEqual(['inn']);
+    // Nobody goes without a meal, not even to save all they can.
+    expect(drawn(problem, { price: 1000, seen })).toEqual(['inn']);
+  });
+
+  it('Given the only bar there is, When they were there on another evening, Then they do not go back', () => {
+    const problem = problemWith(['dinner', 'evening'], {});
+
+    expect(drawn(problem)).toEqual(['dinner', 'bar']);
+    expect(drawn(problem, { seen: seenIn([choiceOf(problem, 'bar')]) })).toEqual(['dinner']);
   });
 
   it('Given a lunch beyond its share of the money, When a day is drawn, Then a cheaper one can be better', () => {

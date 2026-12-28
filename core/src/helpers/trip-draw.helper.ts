@@ -12,7 +12,8 @@ import { lossBeyond, tripOf } from './trip-score.helper.ts';
 /** Puts a day of a trip together as well as it can be. */
 export function drawDay(problem: TripProblem, at: DayInTrip, { most, price, seen }: RestOfTrip): DayDraft {
   // Nobody goes without a meal to save money, or to keep a balance: it is worth more than any other use of the money.
-  const lossIfFree = NEEDED_POINTS * problem.weight + Math.max(0, price) * problem.dearest;
+  // Twice, because a place where they have already been counts more than it costs.
+  const lossIfFree = NEEDED_POINTS * problem.weight + 2 * Math.max(0, price) * problem.dearest;
 
   return bestDay({
     ...taskOf(problem, at),
@@ -70,7 +71,10 @@ function priced(problem: TripProblem, price: number, choices: readonly DayChoice
   const {
     choices: { often },
     limits,
+    usual,
   } = problem;
+  // Nobody goes back to a place to save money, unless all the others cost much more than such a place usually does.
+  const notToGoBack = ({ part, place }: DayChoice): number => (seen.places.has(place.id) ? usual[part] : 0);
 
   return choices
     .map(choice => ({
@@ -79,6 +83,7 @@ function priced(problem: TripProblem, price: number, choices: readonly DayChoice
         choice.base +
         choice.quality -
         price * choice.cents -
+        Math.max(0, price) * notToGoBack(choice) -
         lossBeyond(problem, choice.cents - limits.parts[choice.part]) -
         lossForOneMore(choice, seen, often),
     }))

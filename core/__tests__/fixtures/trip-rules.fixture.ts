@@ -92,7 +92,7 @@ function brokenIn(day: PlannedDay, stay: Position | null, isLast: boolean, reque
 export function brokenRules(plan: TripPlan, request: TripRequest): string[] {
   const { days, stay, stayCosts, total } = plan;
   const once = days.flatMap(({ stops }) =>
-    stops.filter(({ place }) => place.type === 'visit' || place.type === 'event').map(({ place }) => place.id),
+    stops.filter(({ place }) => ['visit', 'event', 'bar'].includes(place.type)).map(({ place }) => place.id),
   );
   const nights = request.stay ? request.days.length - 1 : 0;
   const bed = stayCosts.reduce((sum, { amount }) => sum + amount, 0);
@@ -102,7 +102,7 @@ export function brokenRules(plan: TripPlan, request: TripRequest): string[] {
     'the stay costs what its nights do':
       Math.abs(bed - (stay === null ? 0 : stay.price * nights + 2 * request.people)) < 0.005,
     'every day is there': days.map(({ date }) => date).join() === request.days.map(({ date }) => date).join(),
-    'no visit and no event comes back': new Set(once).size === once.length,
+    'no visit, no event and no bar comes back': new Set(once).size === once.length,
     'the total is what everything costs': Math.abs(total - bed - days.reduce((sum, day) => sum + day.total, 0)) < 0.005,
     'it is within the budget': total <= request.budget,
   };

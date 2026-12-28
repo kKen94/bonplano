@@ -3,6 +3,7 @@ import type { TFunction } from 'i18next';
 import { EVENTS_IN_A_SENTENCE, MOST_IN_TITLE } from '@/constants/places';
 import { capital } from '@/helpers/capital.helper';
 import { lookUp } from '@/helpers/look-up.helper';
+import { tellingPlaces } from '@/helpers/telling-places.helper';
 import en from '@/i18n/en.json';
 import type { CityData, Listed } from '@/models/city-data.model';
 import type { KindWord } from '@/models/kind-word.model';
@@ -49,18 +50,14 @@ export function nameOf(
     return lookUp(listed, id).name;
   }
 
-  const stay = lookUp(stays, id);
+  const { area, kind } = lookUp(stays, id);
 
-  return t(stay.private ? 'stay.private' : 'stay.shared', { area: stay.area });
+  return t('stay.where', { area, kind: t(`bed.${kind}`) });
 }
 
 /** What one would call a plan: the kinds of its best stops, in the order they come. */
 export function titleOf({ days, stay }: TripPlan, data: CityData, t: TFunction): string {
-  const places = days.flatMap(({ stops }) => stops.map(({ place }) => place));
-  // Every trip has breakfasts: they say little of it, unless there is nothing else.
-  const telling = places.some(({ type }) => type !== 'breakfast')
-    ? places.filter(({ type }) => type !== 'breakfast')
-    : places;
+  const telling = tellingPlaces(days.flatMap(({ stops }) => stops.map(({ place }) => place)));
   const words = (some: readonly TripPlace[]): string[] => [...new Set(some.map(place => t(wordOf(place))))];
   const best = words([...telling].sort((one, other) => other.quality - one.quality)).slice(0, MOST_IN_TITLE);
 

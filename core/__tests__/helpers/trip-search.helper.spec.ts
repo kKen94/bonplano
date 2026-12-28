@@ -103,10 +103,40 @@ describe('bestTrip', () => {
     const city = { visits: [visit('church')], lunches: [lunch('inn')], bars: [bar('pub')] };
     const [first, ...others] = placesOf(bestTrip(problemOf(3, ['morning', 'lunch', 'evening'], city))) ?? [];
 
-    // A second drink at the pub is worth 110 points less 100 to go back, and nothing for its style: it is the only one.
+    // Everybody has to eat: a second evening at the same pub is not worth as much.
     expect([first, ...others].flat().filter(id => id === 'church')).toHaveLength(1);
     expect([first, ...others].flat().filter(id => id === 'inn')).toHaveLength(3);
-    expect([first, ...others].flat().filter(id => id === 'pub')).toHaveLength(3);
+    expect([first, ...others].flat().filter(id => id === 'pub')).toHaveLength(1);
+  });
+
+  it('Given a village with two inns, When they stay for four days, Then they go to each twice', () => {
+    const lunches = [lunch('good', { quality: 100 }), lunch('poor', { quality: 0 })];
+    const places = placesOf(bestTrip(problemOf(4, ['lunch'], { lunches })))?.flat();
+
+    expect(places?.sort()).toEqual(['good', 'good', 'poor', 'poor']);
+  });
+
+  it('Given little money, When a cheap place would do for every day, Then they go there once, or it is not enough', () => {
+    const lunches = [10, 15, 20].map(price => lunch(`at-${String(price)}`, { price }));
+    const placesWith = (budget: number): string[] | undefined =>
+      placesOf(bestTrip(problemOf(3, ['lunch'], { lunches }, { asked: { budget } })))
+        ?.flat()
+        .sort();
+
+    expect(placesWith(90)).toEqual(['at-10', 'at-15', 'at-20']);
+    // Three times at the cheapest would cost 60.
+    expect(placesWith(89.99)).toBeUndefined();
+  });
+
+  it('Given three inns and a famous restaurant, When they stay for four days, Then money does not force them there', () => {
+    const lunches = [10, 15, 20, 90].map(price => lunch(`at-${String(price)}`, { price }));
+    const placesWith = (budget: number): string[] | undefined =>
+      placesOf(bestTrip(problemOf(4, ['lunch'], { lunches }, { asked: { budget } })))
+        ?.flat()
+        .sort();
+
+    expect(placesWith(110)).toEqual(['at-10', 'at-10', 'at-15', 'at-20']);
+    expect(placesWith(109.99)).toBeUndefined();
   });
 
   it('Given a concert on two evenings, When they are there on both, Then they go once', () => {

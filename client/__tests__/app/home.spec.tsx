@@ -82,6 +82,7 @@ describe('the first page', () => {
       budget: '200',
       people: '2',
       want: 'eat,sleep,fun',
+      beds: 'home,hotel,guesthouse',
     });
     expect(address().pathname).toBe('/plans');
   });
@@ -187,6 +188,37 @@ describe('what to do', () => {
     expect(await find('Sleep')).toBeSelected();
     expect(screen.queryByText('What you like')).toBeNull();
   });
+
+  it('Given a night there, When the form is drawn, Then a room in the home of somebody else has to be asked for', async () => {
+    await open();
+
+    expect(await find('Whole place')).toBeSelected();
+    expect(button('Hotel')).toBeSelected();
+    expect(button('B&B')).toBeSelected();
+    expect(button('Room in someone’s home')).not.toBeSelected();
+
+    await press('Room in someone’s home', 'Whole place');
+
+    expect((await asked()).get('beds')).toBe('hotel,guesthouse,room');
+  });
+
+  it('Given one kind of bed, When it is turned off, Then it stays: they have to sleep somewhere', async () => {
+    await open('/?beds=hotel');
+
+    await press('Hotel');
+
+    expect(button('Hotel')).toBeSelected();
+  });
+
+  it.each(['/?want=eat,fun', '/?for=day'])(
+    'Given %s, When the form is drawn, Then nobody is asked for beds',
+    async at => {
+      await open(at);
+
+      expect(await find('When: Saturday, January 16')).toBeOnTheScreen();
+      expect(screen.queryByRole('heading', { name: 'Where to sleep' })).toBeNull();
+    },
+  );
 
   it('Given a dinner, When its kind and its time are picked, Then the question has them', async () => {
     await open();

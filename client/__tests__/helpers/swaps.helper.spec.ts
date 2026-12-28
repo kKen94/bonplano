@@ -22,7 +22,7 @@ describe('what could be there instead', () => {
   it('Given an evening, When its bed is changed, Then only the bed is another', () => {
     const others = swapsFor(question(), data, evening, { date: null, from: 'flat' });
 
-    expect(others.map(other => idsIn(other, null))).toEqual(expect.arrayContaining([['room'], ['attic']]));
+    expect(others.map(other => idsIn(other, null))).toEqual([['attic'], ['guesthouse']]);
     expect(others.map(other => idsIn(other, SATURDAY))).toEqual(others.map(() => ['trattoria', 'quartet']));
   });
 
@@ -49,11 +49,11 @@ describe('what could be there instead', () => {
 describe('the changes in the address', () => {
   const CHANGES = [
     { date: SATURDAY, from: 'trattoria', to: 'osteria' },
-    { date: null, from: 'flat', to: 'room' },
+    { date: null, from: 'flat', to: 'guesthouse' },
   ];
 
   it('Given some changes, When they are written and read again, Then they are the same', () => {
-    expect(writeSwaps(CHANGES)).toBe('2027-01-16.trattoria.osteria,stay.flat.room');
+    expect(writeSwaps(CHANGES)).toBe('2027-01-16.trattoria.osteria,stay.flat.guesthouse');
     expect(readSwaps(writeSwaps(CHANGES))).toEqual(CHANGES);
     expect(readSwaps('')).toEqual([]);
   });
@@ -72,7 +72,7 @@ describe('the changes in the address', () => {
     const changed = withSwaps(question(), data, evening, CHANGES);
 
     expect(idsIn(changed, SATURDAY)).toEqual(['osteria', 'quartet']);
-    expect(idsIn(changed, null)).toEqual(['room']);
+    expect(idsIn(changed, null)).toEqual(['guesthouse']);
     expect(changed.total).toBe(56 + 30 + 64);
   });
 
@@ -97,14 +97,14 @@ describe('what each change would do', () => {
   });
 
   it('Given another bed, When it is offered, Then it says what people think of it', () => {
-    const others = [withSwaps(question(), data, evening, [{ date: null, from: 'flat', to: 'room' }])];
+    const others = [withSwaps(question(), data, evening, [{ date: null, from: 'flat', to: 'guesthouse' }])];
 
     expect(swapOptions(evening, others, null, data, t, 'en')).toEqual([
       {
-        id: 'room',
+        id: 'guesthouse',
         section: 'sleep',
         icon: 'bed',
-        name: 'Shared home, Centre',
+        name: 'B&B, Centre',
         what: '4.75 out of 5, 40 reviews on Airbnb',
         more: -30,
       },

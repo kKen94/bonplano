@@ -18,6 +18,7 @@ describe('an evening, for the calculations', () => {
     expect(toEveningRequest(question(), CITY)).toEqual({
       budget: 200,
       people: 2,
+      stayKinds: ['home', 'hotel', 'guesthouse'],
       dinnerKinds: [],
       eventCategories: [],
       barCategories: [],
@@ -29,9 +30,16 @@ describe('an evening, for the calculations', () => {
   });
 
   it('Given the tastes of somebody, When they are asked, Then each goes to what it is about', () => {
-    const asked = question({ dinnerKinds: ['pizza'], events: ['jazz'], bars: ['beer'], luxury: true });
+    const asked = question({
+      stayKinds: ['hotel'],
+      dinnerKinds: ['pizza'],
+      events: ['jazz'],
+      bars: ['beer'],
+      luxury: true,
+    });
 
     expect(toEveningRequest(asked, CITY)).toMatchObject({
+      stayKinds: ['hotel'],
       dinnerKinds: ['pizza'],
       eventCategories: ['jazz'],
       barCategories: ['beer'],

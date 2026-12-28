@@ -1,4 +1,4 @@
-import { NEW_ENOUGH, PROPOSALS } from '../constants.ts';
+import { MEALS, NEW_ENOUGH, PROPOSALS } from '../constants.ts';
 import type { TripChoices } from '../models/trip-choices.model.ts';
 import type { TripOffer } from '../models/trip-offer.model.ts';
 import type { TripPlan } from '../models/trip-plan.model.ts';
@@ -37,10 +37,14 @@ export function* proposeTrips(
   }
 }
 
-/** Tells whether a trip has enough that the ones before did not have. */
+/**
+ * Tells whether a trip has enough that the ones before did not have. The places where they eat are counted by
+ * themselves too: with little money they could all be the same, and only the museum would change.
+ */
 function isNew(plan: TripPlan, proposed: readonly TripPlan[]): boolean {
   const before = new Set(proposed.flatMap(placesIn));
-  const places = placesIn(plan);
+  const stops = plan.days.flatMap(day => day.stops);
+  const tables = stops.filter(({ part }) => MEALS.includes(part)).map(({ place }) => place.id);
 
-  return places.filter(id => !before.has(id)).length >= places.length * NEW_ENOUGH;
+  return [placesIn(plan), tables].every(ids => ids.filter(id => !before.has(id)).length >= ids.length * NEW_ENOUGH);
 }

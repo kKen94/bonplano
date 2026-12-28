@@ -115,11 +115,12 @@ describe('eveningOffer', () => {
 
   it('Given beds, When an evening is prepared, Then there are the ones for a single night, with what the city adds', () => {
     const stayCharges = [charge({ rates: [] })];
-    const stays = [listedStay('room'), listedStay('for-a-weekend', { minNights: 2 })];
+    const stays = [listedStay('room', { kind: 'room' }), listedStay('for-a-weekend', { minNights: 2 })];
 
     expect(eveningOffer(cityFiles({ city: city({ stayCharges }), stays }), SATURDAY).stays).toEqual([
       {
         type: 'stay',
+        kind: 'room',
         id: 'room',
         position: away(0),
         quality: 80,

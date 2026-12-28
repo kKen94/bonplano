@@ -112,6 +112,24 @@ describe('problemFor', () => {
     expect(purse).toBeCloseTo(1.5 * (9000 + 1000 + 1200 + 4000 + 1200 + 7000 + 4000), 6);
   });
 
+  it('Given places of two days, When it is worked out what each part usually costs, Then all of them count', () => {
+    const lunchesAt = (...prices: readonly number[]): Partial<DayOffer> => ({
+      lunches: prices.map(price => lunch(`l${String(price)}`, { price })),
+    });
+    const days = [dayOffer('2026-10-10', lunchesAt(0, 10, 12)), dayOffer('2026-10-11', lunchesAt(14, 16, 50))];
+    const asked = days.map(({ date }) => ({ date, ...span('9:00', '26:00'), parts: ['breakfast', 'lunch'] as const }));
+
+    // For two. Of the five that are not free, the one in the middle costs 14.
+    expect(problem({ offer: { days } }, { days: asked }).usual).toEqual({
+      breakfast: 1000,
+      morning: 0,
+      lunch: 2800,
+      afternoon: 0,
+      dinner: 0,
+      evening: 0,
+    });
+  });
+
   it('Given a day where everything is free, When it is worked out, Then there is nothing to spend', () => {
     const day = { visits: [visit('garden', { price: 0 })] };
     const { centWorth, dearest, purse } = problem({ day }, { days: aDayAndANight(['morning']).slice(0, 1) });

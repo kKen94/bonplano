@@ -1,6 +1,7 @@
 import type { Charge } from './charge.model.ts';
 import type { DayHours } from './day-hours.model.ts';
 import type { Position } from './position.model.ts';
+import type { StayKind } from './stay-kind.model.ts';
 import type { TimeSpan } from './time-span.model.ts';
 
 interface PricedPlace {
@@ -31,6 +32,7 @@ interface Meal extends PlaceWithHours {
 
 export interface Stay extends PricedPlace {
   readonly type: 'stay';
+  readonly kind: StayKind;
   /** How many people can sleep there. */
   readonly sleeps: number;
 }

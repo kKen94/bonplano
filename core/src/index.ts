@@ -26,6 +26,7 @@ export type { PlanCost } from './models/plan-cost.model.ts';
 export type { Position } from './models/position.model.ts';
 export type { Price } from './models/price.model.ts';
 export type { RankedPlace } from './models/ranked-place.model.ts';
+export type { StayKind } from './models/stay-kind.model.ts';
 export type { StepDirection } from './models/step-direction.model.ts';
 export type { PlannedDay, TripPlace, TripPlan, TripStop } from './models/trip-plan.model.ts';
 export type { TripRequest } from './models/trip-request.model.ts';

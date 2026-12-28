@@ -1,5 +1,5 @@
 import { FIRST_DRAFT } from '@/constants/question';
-import { dinnerTimes, partsAsked, tasteGroups, timeValue, toggledButOne } from '@/helpers/form.helper';
+import { asksForBed, dinnerTimes, partsAsked, tasteGroups, timeValue, toggledButOne } from '@/helpers/form.helper';
 import i18n from '@/i18n';
 import { CITY } from '../fixtures/city.fixture';
 
@@ -16,6 +16,17 @@ describe('the parts of the day that somebody asks for', () => {
     ],
   ])('Given %s, When they are worked out, Then they are the right ones', (_, changes, expected) => {
     expect(partsAsked({ ...FIRST_DRAFT, ...changes })).toEqual(expected);
+  });
+});
+
+describe('the bed that somebody asks for', () => {
+  it.each([
+    ['an evening', {}, true],
+    ['a trip', { length: 'trip' as const }, true],
+    ['an evening, and then home', { sections: ['eat', 'fun'] as const }, false],
+    ['a day', { length: 'day' as const }, false],
+  ])('Given %s, When it is asked for, Then whether they need a bed is known', (_, changes, expected) => {
+    expect(asksForBed({ ...FIRST_DRAFT, ...changes })).toBe(expected);
   });
 });
 

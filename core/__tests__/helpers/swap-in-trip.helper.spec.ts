@@ -60,6 +60,28 @@ describe('swapStop', () => {
     expect(swap(given, LAST, 'inn')).toEqual([[['inn'], ['other']]]);
   });
 
+  it('Given a place that is there on another day, When a stop is changed, Then it is not offered', () => {
+    const lunches = ['inn', 'other', 'third'].map(id => lunch(id));
+
+    expect(swap(lookingAt([['inn'], ['other']], { city: { lunches } }), FIRST, 'inn')).toEqual([
+      [['third'], ['other']],
+    ]);
+  });
+
+  it('Given a village with two inns, When there is one on each day, Then the other is better than nothing', () => {
+    const lunches = ['inn', 'other'].map(id => lunch(id));
+
+    expect(swap(lookingAt([['inn'], ['other']], { city: { lunches } }), FIRST, 'inn')).toEqual([
+      [['other'], ['other']],
+    ]);
+  });
+
+  it('Given a bar that is there on another evening, When a drink is changed, Then nobody goes there twice', () => {
+    const bars = ['wine', 'beer'].map(id => bar(id));
+
+    expect(swap(lookingAt([['wine'], ['beer']], { city: { bars } }), FIRST, 'wine')).toEqual([]);
+  });
+
   it('Given a dearer place, When it does not fit in the budget any more, Then it is not offered', () => {
     const city = { lunches: [lunch('lunch'), lunch('dearer', { price: 25 })] };
     const offeredWith = (budget: number): string[][][] =>

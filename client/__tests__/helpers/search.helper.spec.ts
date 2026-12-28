@@ -1,6 +1,17 @@
 import { searchFor } from '@/helpers/search.helper';
 import type { Search } from '@/models/search.model';
-import { BEERS, CITY, COMEDY, FLAT, ONE_EVENING, PIADINA, QUARTET, SUNDAY, TRATTORIA } from '../fixtures/city.fixture';
+import {
+  BEERS,
+  CITY,
+  COMEDY,
+  FLAT,
+  ONE_EVENING,
+  PIADINA,
+  QUARTET,
+  ROOM,
+  SUNDAY,
+  TRATTORIA,
+} from '../fixtures/city.fixture';
 import { found } from '../fixtures/plans.fixture';
 import { cityData, question } from '../fixtures/question.fixture';
 
@@ -30,10 +41,36 @@ describe('looking for an evening', () => {
       // The bed with its tax, the dinner and the quartet: there is nothing else to choose.
       least: 184,
       nights: 0,
+      room: false,
       bigger: null,
       earlier: null,
     });
   });
+
+  it.each([
+    ['an evening', { budget: 134 }, true],
+    ['an evening', { budget: 133 }, false],
+    [
+      'a trip that is only a bed',
+      { length: 'trip' as const, nights: 1, sections: ['sleep'] as const, budget: 44 },
+      true,
+    ],
+    [
+      'a trip that is only a bed',
+      { length: 'trip' as const, nights: 1, sections: ['sleep'] as const, budget: 43 },
+      false,
+    ],
+    ['an evening, and then home', { sections: ['eat', 'fun'] as const, budget: 80 }, false],
+  ])(
+    'Given %s (%j), When the money is not enough, Then it says whether a room in the home of somebody else would do',
+    (_, asked, expected) => {
+      const { least, plans, room } = found(asked, { ...ONE_EVENING, stays: [FLAT, ROOM] });
+
+      expect(plans).toEqual([]);
+      expect(least).toBeGreaterThan(asked.budget);
+      expect(room).toBe(expected);
+    },
+  );
 
   it('Given nothing at any price, When it is looked for, Then no money would be enough', () => {
     expect(found({ dinnerKinds: ['pizza'] }, ONE_EVENING)).toMatchObject({ done: true, plans: [], least: null });
@@ -97,7 +134,7 @@ describe('looking for a day, or more', () => {
     const asked = question({ length: 'day', parts: ['breakfast', 'morning'], since: 900 });
 
     expect([...searchFor(asked, cityData())]).toEqual([
-      { done: true, plans: [], least: null, nights: 0, bigger: null, earlier: null },
+      { done: true, plans: [], least: null, nights: 0, room: false, bigger: null, earlier: null },
     ]);
   });
 

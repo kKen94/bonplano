@@ -15,6 +15,7 @@ const PICKED: Draft = {
   leave: 'morning',
   parts: ['lunch', 'dinner'],
   sections: ['eat', 'fun'],
+  stayKinds: ['hotel', 'room'],
   dinnerKinds: ['pizza', 'restaurant'],
   dinnerAt: 1230,
   events: ['jazz', 'comedy'],
@@ -45,6 +46,7 @@ describe('the question in the address', () => {
       leave: 'morning',
       parts: 'lunch,dinner',
       want: 'eat,fun',
+      beds: 'hotel,room',
       dinner: 'pizza,restaurant',
       at: '20:30',
       events: 'jazz,comedy',
@@ -62,7 +64,13 @@ describe('the question in the address', () => {
       'budget',
       'people',
       'want',
+      'beds',
     ]);
+  });
+
+  it('Given somebody who goes home to sleep, When the question is written, Then it says nothing of beds', () => {
+    expect(writeDraft({ ...FIRST_DRAFT, sections: ['eat', 'fun'] })['beds']).toBeUndefined();
+    expect(writeDraft({ ...FIRST_DRAFT, length: 'day' })['beds']).toBeUndefined();
   });
 
   it('Given an address that nobody wrote, When it is read, Then the form is as it opens', () => {
@@ -82,6 +90,7 @@ describe('the question in the address', () => {
       leave: 'soon',
       parts: 'tea',
       want: '',
+      beds: 'tent',
       dinner: 'soup',
       at: 'eight',
       events: 'toString',

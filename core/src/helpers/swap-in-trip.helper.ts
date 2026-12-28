@@ -18,7 +18,8 @@ import { toTripPlan } from './trip-plan.helper.ts';
  * @param plan that trip.
  * @param date the day of the stop, as "2026-12-27": the same place stays where it is on the other days.
  * @param placeId the place to change.
- * @returns up to SWAPS trips within the budget, the best first: every other place in them is as it was.
+ * @returns up to SWAPS trips within the budget, the best first: every other place in them is as it was. A place of
+ *   another day is there only when there is no other.
  */
 export function swapStop(
   offer: TripOffer,
@@ -32,20 +33,18 @@ export function swapStop(
   const now = stops[index] ?? [];
   const old = now.find(({ place }) => place.id === placeId);
   const seen = seenIn(stops.flat().filter(choice => choice !== old));
-  const standIns = problem.choices.days[index]?.parts.find(({ part }) => part === old?.part)?.choices ?? [];
+  const standIns = (problem.choices.days[index]?.parts.find(({ part }) => part === old?.part)?.choices ?? [])
+    .filter(({ place }) => place.id !== placeId && !request.without.includes(place.id))
+    .filter(choice => !isDone(choice, seen));
+  const tripWith = (standIn: DayChoice): TripDraft | null => {
+    const next = now.map(choice => (choice === old ? standIn : choice));
 
-  return ranked(
-    problem,
-    standIns
-      .filter(({ place }) => place.id !== placeId && !request.without.includes(place.id))
-      .filter(choice => !isDone(choice, seen))
-      .map(standIn => {
-        const next = now.map(choice => (choice === old ? standIn : choice));
+    // Of a concert and a drink, the one that was second can come first now.
+    return bestOf([...new Set([next, turned(next)])].map(day => layTrip(problem, stay, stops.with(index, day))));
+  };
+  const others = ranked(problem, standIns.filter(({ place }) => !seen.places.has(place.id)).map(tripWith));
 
-        // Of a concert and a drink, the one that was second can come first now.
-        return bestOf([...new Set([next, turned(next)])].map(day => layTrip(problem, stay, stops.with(index, day))));
-      }),
-  );
+  return others.length > 0 ? others : ranked(problem, standIns.map(tripWith));
 }
 
 /**

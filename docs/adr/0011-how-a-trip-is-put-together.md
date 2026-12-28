@@ -1,6 +1,7 @@
 # 0011. A trip is put together as a whole, and a euro is worth the same on every day
 
-- **Status:** accepted, 2026-12-27
+- **Status:** accepted, 2026-12-27; [0018](0018-a-trip-does-not-go-back.md) changes what a missing meal and a place that
+  comes back weigh, and how far the other proposals are from the first
 - **Criteria:** P1 to P9, P11 to P13, T4, T5, W1, U5, M2
 
 ## Context

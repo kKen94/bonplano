@@ -1,4 +1,5 @@
-import { LIKENESS_WEIGHT, SEEN_BEFORE } from '../constants.ts';
+import { LIKENESS_WEIGHT, MEALS, SEEN_BEFORE } from '../constants.ts';
+import type { DayPart } from '../models/day-part.model.ts';
 import type { DayChoice, StayChoice, TripChoices } from '../models/trip-choices.model.ts';
 import type { TripPlan } from '../models/trip-plan.model.ts';
 import { countOf } from './count.helper.ts';
@@ -17,8 +18,8 @@ export function unlikeTrips(choices: TripChoices, proposed: readonly TripPlan[])
   const looks = places.map(ids => sharesOf(ids.flatMap(id => styles.get(id) ?? [])));
   const seen = places.map(ids => new Set(ids));
   const filled = proposed[0]?.days.map(({ stops }) => new Set(stops.map(({ part }) => part))) ?? [];
-  const lossOf = ({ place, styles: own }: DayChoice): number =>
-    SEEN_BEFORE * seen.filter(ids => ids.has(place.id)).length +
+  const lossOf = ({ place, styles: own }: DayChoice, part: DayPart): number =>
+    (MEALS.includes(part) ? SEEN_BEFORE.meal : SEEN_BEFORE.other) * seen.filter(ids => ids.has(place.id)).length +
     LIKENESS_WEIGHT * looks.reduce((sum, look) => sum + Math.max(0, ...own.map(style => look.get(style) ?? 0)), 0);
 
   return {
@@ -30,7 +31,7 @@ export function unlikeTrips(choices: TripChoices, proposed: readonly TripPlan[])
         ...part,
         // What the first trip has, the others have too: or the last ones would leave the evenings free.
         needed: part.needed || (filled[index]?.has(part.part) ?? false),
-        choices: part.choices.map(choice => ({ ...choice, quality: choice.quality - lossOf(choice) })),
+        choices: part.choices.map(choice => ({ ...choice, quality: choice.quality - lossOf(choice, part.part) })),
       })),
     })),
   };
@@ -39,7 +40,7 @@ export function unlikeTrips(choices: TripChoices, proposed: readonly TripPlan[])
 function lowerStay(choice: StayChoice, proposed: readonly TripPlan[]): StayChoice {
   const times = proposed.filter(({ stay }) => stay?.id === choice.stay.id).length;
 
-  return { ...choice, quality: choice.quality - SEEN_BEFORE * times };
+  return { ...choice, quality: choice.quality - SEEN_BEFORE.other * times };
 }
 
 function stylesByPlace({ days }: TripChoices): ReadonlyMap<string, readonly string[]> {

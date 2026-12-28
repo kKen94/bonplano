@@ -1,4 +1,4 @@
-import type { DayPart, MealKind } from 'core';
+import type { DayPart, MealKind, StayKind } from 'core';
 
 /** How long somebody can ask for: an evening, one day or some of its parts, or more days. */
 export type Length = 'evening' | 'day' | 'trip';
@@ -31,6 +31,8 @@ export interface Question {
   readonly parts: readonly DayPart[];
   /** What they want of an evening or of a trip. At least one. */
   readonly sections: readonly Section[];
+  /** Where they would sleep, when they need a bed. At least one. */
+  readonly stayKinds: readonly StayKind[];
   /** Empty when any kind will do, as for the tastes below. */
   readonly dinnerKinds: readonly MealKind[];
   /** In minutes after midnight. Null when any time will do. */

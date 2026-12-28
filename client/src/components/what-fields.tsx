@@ -1,6 +1,7 @@
 import { DAY_PARTS } from 'core';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
+import { BedField } from '@/components/bed-field';
 import { Choices } from '@/components/choices';
 import { Field } from '@/components/field';
 import { PickField } from '@/components/pick-field';
@@ -8,7 +9,7 @@ import { SectionTiles } from '@/components/section-tiles';
 import { TastesField } from '@/components/tastes-field';
 import { DINNER_KINDS, SECTIONS } from '@/constants/question';
 import { readTime } from '@/helpers/clock.helper';
-import { dinnerTimes, partsAsked, tasteGroups, timeValue, toggledButOne } from '@/helpers/form.helper';
+import { asksForBed, dinnerTimes, partsAsked, tasteGroups, timeValue, toggledButOne } from '@/helpers/form.helper';
 import { toggled } from '@/helpers/toggled.helper';
 import type { FormFieldsProps } from '@/models/form-fields-props.model';
 
@@ -72,6 +73,7 @@ export function WhatFields({ form }: FormFieldsProps): ReactElement {
           />
         </>
       ) : null}
+      {asksForBed(draft) ? <BedField form={form} /> : null}
       {groups.length === 0 ? null : <TastesField groups={groups} draft={draft} onChange={change} />}
     </>
   );

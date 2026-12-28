@@ -263,6 +263,20 @@ describe('suggestEarlierTripDinner', () => {
       expect(suggestion?.plan.total).toBeCloseTo(90 + 2 * 70 + 2 * 40 + 3 * 4.6, 10);
     });
 
+    it('When there is a bar for a drink after the concert, Then it is not the one of the other evening', () => {
+      const [late, later] = [bar('late', { price: 0, quality: 95 }), bar('later', { price: 0, quality: 90 })];
+      const drinksWith = (...bars: readonly ReturnType<typeof bar>[]): string[][] | undefined =>
+        timesOf(
+          suggest({ days: [{ bars }, { bars: [BAR, ...bars], events: [AT_NINE] }] }, [
+            ['dinner', 'late'],
+            ['dinner', 'bar'],
+          ])?.plan,
+        );
+
+      expect(drinksWith(late)?.[1]).toEqual(['dinner 19:30', 'concert 21:00']);
+      expect(drinksWith(late, later)?.[1]).toEqual(['dinner 19:30', 'concert 21:00', 'later 22:30']);
+    });
+
     it('When the concert is the one of the day before, Then nobody goes twice', () => {
       const days = [{ events: [concert('concert')] }, { events: [AT_NINE] }];
 

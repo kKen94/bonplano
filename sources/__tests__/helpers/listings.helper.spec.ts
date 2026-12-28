@@ -9,7 +9,7 @@ describe('readListing', () => {
       url: 'https://www.airbnb.com/rooms/42',
       area: 'Navile',
       position: { latitude: 44.51, longitude: 11.34 },
-      private: true,
+      kind: 'home',
       sleeps: 4,
       minNights: 2,
       rating: 4.91,
@@ -23,12 +23,29 @@ describe('readListing', () => {
   });
 
   it.each([
-    ['Entire home/apt', true],
-    ['Hotel room', true],
-    ['Private room', false],
-    ['Shared room', false],
-  ])('Given a bed of the type "%s", When it is read, Then whether one is alone there is %s', (type, expected) => {
-    expect(readListing(bedRow({ room_type: type }))?.private).toBe(expected);
+    ['Entire home/apt', 'Entire rental unit', 'home'],
+    ['Entire home/apt', 'Entire bed and breakfast', 'home'],
+    ['Private room', 'Room in hotel', 'hotel'],
+    ['Private room', 'Room in boutique hotel', 'hotel'],
+    ['Private room', 'Room in aparthotel', 'hotel'],
+    ['Private room', 'Private room in hostel', 'hotel'],
+    ['Hotel room', 'Room in serviced apartment', 'hotel'],
+    ['Hotel room', 'Room in resort', 'hotel'],
+    ['Private room', 'Private room in bed and breakfast', 'guesthouse'],
+    ['Private room', 'Private room in guesthouse', 'guesthouse'],
+    ['Private room', 'Private room in pension', 'guesthouse'],
+    ['Hotel room', 'Room in bed and breakfast', 'guesthouse'],
+    ['Private room', 'Private room in rental unit', 'room'],
+    ['Private room', 'Private room in guest suite', 'room'],
+    ['Private room', 'Private room in serviced apartment', 'room'],
+    ['Private room', 'Private room', 'room'],
+    ['Private room', '', 'room'],
+  ])('Given a "%s" that is a "%s", When it is read, Then where one would sleep is a %s', (room, property, kind) => {
+    expect(readListing(bedRow({ property_type: property, room_type: room }))?.kind).toBe(kind);
+  });
+
+  it('Given a bed in a room with strangers, When it is read, Then it is left out', () => {
+    expect(readListing(bedRow({ property_type: 'Shared room in hostel', room_type: 'Shared room' }))).toBeNull();
   });
 
   it('Given a bed without a licence, When it is read, Then somebody else has to judge it', () => {

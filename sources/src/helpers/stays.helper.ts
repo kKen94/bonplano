@@ -28,20 +28,20 @@ export function listStays(listings: readonly Listing[], facts: CityFacts, date: 
   const qualityOf = qualityAmong(kept.map(({ score }) => score));
 
   return kept.map(({ listing, price, score }) => {
-    const { area, id, minNights, position, rating, reviews, sleeps, url } = listing;
+    const { area, id, kind, minNights, position, rating, reviews, sleeps, url } = listing;
     const quality = qualityOf(score);
 
-    return { id, url, area, position, private: listing.private, sleeps, minNights, price, quality, rating, reviews };
+    return { id, url, area, position, kind, sleeps, minNights, price, quality, rating, reviews };
   });
 }
 
 /** What may explain a price, always in this order: a fair fills a week, and a party a weekend. */
-function featuresOf({ area, from, nights, private: isPrivate, sleeps }: Listing): readonly string[] {
+function featuresOf({ area, from, kind, nights, sleeps }: Listing): readonly string[] {
   const day = daysBetween(PRICE_MODEL.firstMonday, from);
   const isWeekend = [4, 5].includes(day % 7);
 
   return [
-    `${isPrivate ? 'private' : 'shared'} ${Math.min(sleeps, PRICE_MODEL.mostSleeps)}`,
+    `${kind} ${Math.min(sleeps, PRICE_MODEL.mostSleeps)}`,
     area,
     `${Math.floor(day / 7)} ${isWeekend ? 'weekend' : 'week'}`,
     String(Math.min(nights, PRICE_MODEL.mostNights)),
@@ -90,13 +90,14 @@ function usualNight(listing: Listing, model: PriceModel): { readonly price: numb
   };
 }
 
-/** Keeps the best ones at every price, so that there is something for whoever has little and for whoever has a lot. */
+/** Keeps the best ones of each kind at every price: something for whoever has little, and for whoever has a lot. */
 function bestOfEveryBand(stays: readonly ScoredStay[]): readonly ScoredStay[] {
-  const { bands, groups, perBand } = STAYS_KEPT;
+  const { bands, groups, kinds, perBand } = STAYS_KEPT;
+  const alike = kinds.flatMap(kind => groups.map(group => ({ ...group, kind })));
 
-  return groups.flatMap(({ from, to }) => {
+  return alike.flatMap(({ from, kind, to }) => {
     const group = stays
-      .filter(({ listing: { sleeps } }) => from <= sleeps && sleeps <= to)
+      .filter(({ listing }) => listing.kind === kind && from <= listing.sleeps && listing.sleeps <= to)
       .sort((a, b) => a.price - b.price);
     const size = Math.ceil(group.length / bands);
 

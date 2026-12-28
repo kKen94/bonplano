@@ -82,6 +82,7 @@ export function tripRequest(changes: Partial<TripRequest> = {}): TripRequest {
     people: 2,
     days: [{ date: '2026-10-10', ...span('9:00', '26:00'), parts: ALL_PARTS }],
     stay: false,
+    stayKinds: [],
     dinnerAt: null,
     lunchKinds: [],
     dinnerKinds: [],

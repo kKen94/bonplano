@@ -99,7 +99,7 @@ export function listedStay(id: string, changes: Partial<ListedStay> = {}): Liste
     url: `https://beds.example/${id}`,
     area: 'Centre',
     position: away(0),
-    private: true,
+    kind: 'home',
     sleeps: 2,
     minNights: 1,
     price: 90,

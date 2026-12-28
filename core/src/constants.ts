@@ -228,9 +228,9 @@ export const LUNCH_MINUTES = { restaurant: 75, pizza: 60, 'street-food': 40 } as
 
 /**
  * What a trip loses when a part it needs stays free, such as a meal, in points of quality: so much that it happens only
- * when nothing is open, or near enough, and never to save money.
+ * when nothing is open, or near enough, and never to save money. It has to stay far above BACK_AGAIN.
  */
-export const NEEDED_POINTS = 1000;
+export const NEEDED_POINTS = 10_000;
 
 /** What something to do in a part of the day is worth beyond its quality, beside nothing at all. */
 export const SOMETHING_TO_DO = 50;
@@ -254,10 +254,10 @@ export const WORTH_BEING_NEAR = 50;
 export const REPEATED_WEIGHT = 25;
 
 /**
- * What a trip loses each time they go back to a place, in points of quality. Many have breakfast at the same bar every
- * day; anywhere else they go back only when there is nothing better, as in a village with two restaurants.
+ * What a trip loses when they go back to a place, in points of quality, for each time they have already been there: more
+ * than any other place can be worse by, so that it happens only where there is no other, as in a village (ADR 0018).
  */
-export const BACK_AGAIN = { breakfast: 25, anywhere: 100 } as const;
+export const BACK_AGAIN = 1000;
 
 /** Two visits at most this far apart, in kilometres on foot, are the same place seen twice: a church and its tower. */
 export const SAME_SPOT = 0.13;
@@ -271,10 +271,16 @@ export const RIDE = { waiting: 10, speed: 15 } as const;
 /** The times of a day are given by this many minutes: nobody is anywhere at 10:07. */
 export const MINUTES_TO_ROUND = 5;
 
-/** What a place loses for every trip it was already proposed in, in points of quality. */
-export const SEEN_BEFORE = 50;
+/**
+ * What a place loses for every trip it was already proposed in, in points of quality. Where they eat it is more: with
+ * little money the cheapest place of a city would be in every trip. After four trips it is still less than BACK_AGAIN.
+ */
+export const SEEN_BEFORE = { meal: 200, other: 100 } as const;
 
-/** How much of a trip has to be new, among its places, to propose it after the others. In a village it soon is not. */
+/**
+ * How much of a trip has to be new to propose it after the others, among all its places and among the ones where they eat.
+ * In a village it soon is not.
+ */
 export const NEW_ENOUGH = 0.25;
 
 /** A trip is still on one level when no more than this part of its money goes beyond the usual shares. */

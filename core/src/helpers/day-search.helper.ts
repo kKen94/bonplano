@@ -20,11 +20,40 @@ import { roundUp, startOf } from './stop-time.helper.ts';
  * @returns the best day it finds. A part stays free when nothing can be reached in time, or when nothing is worth it.
  */
 export function bestDay(task: DayTask): DayDraft {
+  return toDraft(bestEndOf(task));
+}
+
+function bestEndOf(task: DayTask): Beginning {
   const first = endOf(task);
   const stops = stopsOf(first);
   const others = stops.filter(stop => doesMoreElsewhere(stop, stops, task)).map(stop => endOf(withoutIt(stop, task)));
+  const best = bestEnd([first, ...others]);
+  const late = stopInTheWay(best, task);
 
-  return toDraft(bestEnd([first, ...others]));
+  // There can be more than one like that: each time, one less.
+  return late === null ? best : bestEnd([best, bestEndOf(withoutIt(late, task))]);
+}
+
+/**
+ * The stop after which there is no time left for something they need, and without which there would be. All the
+ * beginnings that are kept can end with the same great concert, and it may end too late for dinner.
+ */
+function stopInTheWay(end: Beginning, task: DayTask): DraftStop | null {
+  const taken = stopsOf(end).map(({ choice }) => choice.part);
+  const index = task.parts.findIndex(({ lossIfFree, part }) => lossIfFree > 0 && !taken.includes(part));
+  const missing = task.parts[index];
+  const earlier = task.parts.slice(0, Math.max(0, index)).map(({ part }) => part);
+  let { previous, stop } = end;
+
+  while (previous !== null && stop !== null && !earlier.includes(stop.choice.part)) {
+    ({ previous, stop } = previous);
+  }
+
+  const before = previous;
+
+  return before !== null && missing?.choices.some(priced => follow(before, priced, missing, task) !== null) === true
+    ? stop
+    : null;
 }
 
 /**

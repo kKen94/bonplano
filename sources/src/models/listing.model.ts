@@ -1,4 +1,4 @@
-import type { Position } from 'core';
+import type { Position, StayKind } from 'core';
 
 /** A bed as Inside Airbnb lists it, with the price of some nights that somebody asked for. */
 export interface Listing {
@@ -6,8 +6,7 @@ export interface Listing {
   readonly url: string;
   readonly area: string;
   readonly position: Position;
-  /** True when it is a whole home or a hotel room, false when somebody else lives there. */
-  readonly private: boolean;
+  readonly kind: StayKind;
   readonly sleeps: number;
   readonly minNights: number;
   readonly rating: number;

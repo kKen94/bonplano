@@ -4,6 +4,7 @@ import type { EveningStop } from '../models/evening-plan.model.ts';
 import type { Candidate, EveningPools, NightOut, UsualCosts } from '../models/evening-pools.model.ts';
 import type { EveningRequest } from '../models/evening-request.model.ts';
 import type { Bar, Dinner, CityEvent, Stay } from '../models/place.model.ts';
+import { isBedFor } from './bed.helper.ts';
 import { chanceOfBeingOpen, expectedQuality, isOpenFor, isWorthATry } from './opening.helper.ts';
 import { placeCosts, totalCents } from './place-cost.helper.ts';
 import { usualCents } from './purse.helper.ts';
@@ -41,10 +42,10 @@ export function byRank(a: Candidate<unknown>, b: Candidate<unknown>): number {
   return b.rank - a.rank;
 }
 
-function stays(offer: EveningOffer, { people, without }: EveningRequest): Candidate<Stay>[] {
+function stays(offer: EveningOffer, request: EveningRequest): Candidate<Stay>[] {
   return offer.stays
-    .filter(({ id, sleeps }) => sleeps >= people && !without.includes(id))
-    .map(stay => candidate(stay, people, stay.quality))
+    .filter(stay => isBedFor(stay, request))
+    .map(stay => candidate(stay, request.people, stay.quality))
     .sort(byRank);
 }
 

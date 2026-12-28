@@ -18,6 +18,7 @@ import type { DayChoice, DayChoices, PartChoices, StayChoice, TripChoices } from
 import type { DayOffer, TripOffer } from '../models/trip-offer.model.ts';
 import type { TripPlace, TripPlaceWithHours } from '../models/trip-plan.model.ts';
 import type { TripRequest } from '../models/trip-request.model.ts';
+import { isBedFor } from './bed.helper.ts';
 import { countOf } from './count.helper.ts';
 import { chanceOfBeingOpen, expectedQuality, isWorthATry } from './opening.helper.ts';
 import { placeCosts, totalCents } from './place-cost.helper.ts';
@@ -46,10 +47,10 @@ export function choicesFor(offer: TripOffer, request: TripRequest): TripChoices 
   return { stays: nights > 0 ? staysFor(offer, request, nights) : [], nights, days, often: oftenIn(days) };
 }
 
-function staysFor(offer: TripOffer, { people, without }: TripRequest, nights: number): StayChoice[] {
+function staysFor(offer: TripOffer, request: TripRequest, nights: number): StayChoice[] {
   return offer.stays
-    .filter(({ id, sleeps }) => sleeps >= people && !without.includes(id))
-    .map(stay => ({ stay, quality: stay.quality, cents: totalCents(placeCosts(stay, people, nights)) }));
+    .filter(stay => isBedFor(stay, request))
+    .map(stay => ({ stay, quality: stay.quality, cents: totalCents(placeCosts(stay, request.people, nights)) }));
 }
 
 function partOf(part: DayPart, day: DayOffer, { times }: TripOffer, request: TripRequest): PartChoices {

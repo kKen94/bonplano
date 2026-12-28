@@ -15,10 +15,12 @@ function common({
   events,
   luxury,
   people,
+  stayKinds,
 }: Question): Omit<EveningRequest, 'parts' | 'start'> {
   return {
     budget,
     people,
+    stayKinds,
     dinnerKinds,
     eventCategories: events,
     barCategories: bars,

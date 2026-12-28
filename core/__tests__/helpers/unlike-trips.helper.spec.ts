@@ -93,16 +93,16 @@ describe('unlikeTrips', () => {
 
     const after = Object.entries(qualitiesAfter(trip)).map(([place, quality]) => [place, Number(quality.toFixed(2))]);
 
-    // A place that was there loses 50, and a style 25 when all the meals were of that one: here two of three were
-    // Italian and one was Japanese, so they lose 16.67 and 8.33. Its only drink was wine.
+    // A place that was there loses 100, or 200 where they eat, and a style 25 when all the meals were of that one: here
+    // two of three were Italian and one was Japanese, so they lose 16.67 and 8.33. Its only drink was wine.
     expect(Object.fromEntries(after)).toEqual({
       ...AS_THEY_ARE,
-      rooms: 30,
-      'lunch trattoria': 13.33,
-      'lunch sushi': 21.67,
-      'dinner osteria': 13.33,
-      'dinner sushi': 21.67,
-      'evening wine': -15,
+      rooms: -20,
+      'lunch trattoria': -136.67,
+      'lunch sushi': -128.33,
+      'dinner osteria': -136.67,
+      'dinner sushi': -128.33,
+      'evening wine': -65,
     });
   });
 
@@ -113,10 +113,10 @@ describe('unlikeTrips', () => {
     ];
     const after = qualitiesAfter(first, second);
 
-    expect(after['rooms']).toBe(-20);
+    expect(after['rooms']).toBe(80 - 200);
     // Twice a place that they have seen. In the first trip all the meals were of that style, and in the second half.
-    expect(after['dinner osteria']).toBe(80 - 100 - 25 - 12.5);
-    expect(after['dinner curry']).toBe(80 - 50 - 12.5);
+    expect(after['dinner osteria']).toBe(80 - 400 - 25 - 12.5);
+    expect(after['dinner curry']).toBe(80 - 200 - 12.5);
     expect(after['lunch trattoria']).toBe(80 - 25 - 12.5);
     expect(after['lunch sushi']).toBe(80);
   });
@@ -125,7 +125,7 @@ describe('unlikeTrips', () => {
     expect(qualitiesAfter(seen(null, { dinner: 'osteria' }, { dinner: 'osteria' }))).toEqual({
       ...AS_THEY_ARE,
       'lunch trattoria': 55,
-      'dinner osteria': 5,
+      'dinner osteria': 80 - 200 - 25,
     });
   });
 

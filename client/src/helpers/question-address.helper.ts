@@ -9,9 +9,11 @@ import {
   MOMENTS,
   PLAN_PARAMS,
   SECTIONS,
+  STAY_KINDS,
 } from '@/constants/question';
 import { isDay } from '@/helpers/calendar.helper';
 import { formatTime, readTime } from '@/helpers/clock.helper';
+import { asksForBed } from '@/helpers/form.helper';
 import type { AddressParams } from '@/models/address-params.model';
 import type { Draft } from '@/models/question.model';
 
@@ -43,6 +45,7 @@ export function readDraft(params: AddressParams): Draft {
   const text = (name: string): string => paramOf(params, name);
   const parts = someOf(text('parts'), DAY_PARTS);
   const sections = someOf(text('want'), SECTIONS);
+  const stayKinds = someOf(text('beds'), STAY_KINDS);
 
   return {
     city: /^[a-z0-9-]+$/.test(text('city')) ? text('city') : null,
@@ -57,6 +60,7 @@ export function readDraft(params: AddressParams): Draft {
     // Nobody asks for nothing.
     parts: parts.length === 0 ? FIRST_DRAFT.parts : parts,
     sections: sections.length === 0 ? FIRST_DRAFT.sections : sections,
+    stayKinds: stayKinds.length === 0 ? FIRST_DRAFT.stayKinds : stayKinds,
     dinnerKinds: someOf(text('dinner'), DINNER_KINDS),
     dinnerAt: readTime(text('at')),
     events: someOf(text('events'), EVENT_CATEGORIES),
@@ -76,7 +80,10 @@ export function writeDraft(draft: Draft): Record<string, string | undefined> {
   const { bars, budget, city, date, dinnerAt, dinnerKinds, events, length, luxury, people, since, visits } = draft;
   const isTrip = length === 'trip';
   /** What is not asked now is there only when somebody changed it: if they go back to it, they find it as they left it. */
-  const kept = (key: 'arrive' | 'leave' | 'nights' | 'parts' | 'sections', isAsked: boolean): string | undefined =>
+  const kept = (
+    key: 'arrive' | 'leave' | 'nights' | 'parts' | 'sections' | 'stayKinds',
+    isAsked: boolean,
+  ): string | undefined =>
     isAsked || String(draft[key]) !== String(FIRST_DRAFT[key]) ? String(draft[key]) : undefined;
 
   return {
@@ -91,6 +98,7 @@ export function writeDraft(draft: Draft): Record<string, string | undefined> {
     leave: kept('leave', isTrip),
     parts: kept('parts', length === 'day'),
     want: kept('sections', length !== 'day'),
+    beds: kept('stayKinds', asksForBed(draft)),
     dinner: dinnerKinds.join() || undefined,
     at: dinnerAt === null ? undefined : formatTime(dinnerAt),
     events: events.join() || undefined,

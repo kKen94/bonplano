@@ -27,10 +27,10 @@ export function stillFree(day: DayChoices, seen: Seen): DayChoices {
   };
 }
 
-/** Tells whether a place cannot be there on another day: nobody goes back to a museum, or to the same concert. */
+/** Tells whether a place cannot be there on another day: nobody has to go back to a museum, to a concert or to a bar. */
 export function isDone({ place }: DayChoice, { places, spots }: Seen): boolean {
   return (
-    (place.type === 'event' && places.has(place.id)) ||
+    ((place.type === 'event' || place.type === 'bar') && places.has(place.id)) ||
     (isVisit(place) && spots.some(spot => isSameSpot(spot, place.position)))
   );
 }
@@ -51,14 +51,12 @@ function isSameSpot(a: Position, b: Position): boolean {
 
 /** What a trip loses because of all that comes back in it, in points. */
 export function lossForRepeats(days: readonly DayDraft[], often: ReadonlyMap<string, number>): number {
-  const choices = choicesIn(days);
-  const { styles } = seenIn(choices);
-  const seen = new Set<string>();
+  const { places, styles } = seenIn(choicesIn(days));
   let loss = 0;
 
-  for (const choice of choices) {
-    loss += seen.has(choice.place.id) ? backAgain(choice) : 0;
-    seen.add(choice.place.id);
+  for (const times of places.values()) {
+    // Each time more than the one before: where there are two inns, they go to one as often as to the other.
+    loss += (BACK_AGAIN * times * (times - 1)) / 2;
   }
 
   for (const [style, times] of styles) {
@@ -76,12 +74,8 @@ export function lossForOneMore(
 ): number {
   return choice.styles.reduce(
     (loss, style) => loss + REPEATED_WEIGHT * lastTooMany((styles.get(style) ?? 0) + 1, often.get(style) ?? 1),
-    places.has(choice.place.id) ? backAgain(choice) : 0,
+    BACK_AGAIN * (places.get(choice.place.id) ?? 0),
   );
-}
-
-function backAgain({ part }: DayChoice): number {
-  return part === 'breakfast' ? BACK_AGAIN.breakfast : BACK_AGAIN.anywhere;
 }
 
 /** How much of the last time is too many, from 0 to 1, when they can be `often` times: it is not always a whole number. */

@@ -1,3 +1,4 @@
+import type { StayKind } from 'core';
 import { describe, expect, it } from 'vitest';
 import { listStays } from '../../src/helpers/stays.helper.ts';
 import type { Listing } from '../../src/models/listing.model.ts';
@@ -19,7 +20,7 @@ describe('listStays', () => {
         url: 'https://beds.example/flat',
         area: 'Centre',
         position: CENTER,
-        private: true,
+        kind: 'home',
         sleeps: 2,
         minNights: 1,
         price: 100,
@@ -115,16 +116,19 @@ describe('listStays', () => {
     ]);
   });
 
-  it('Given a room in the flat of somebody, When beds are compared, Then it is with the other rooms like it', () => {
-    const rooms = listings(100, 'room', () => ({ licence: '', private: false, price: 50 }));
-    const beds = [listing('flat', { price: 70 }), listing('room', { price: 70, private: false })];
-    const quality = new Map(
-      listStays([...USUAL, ...rooms, ...beds], facts(), TABLE_DATE).map(stay => [stay.id, stay.quality]),
-    );
+  it.each<StayKind>(['hotel', 'guesthouse', 'room'])(
+    'Given a bed that is a %s, When beds are compared, Then it is with the others like it',
+    kind => {
+      const alike = listings(100, 'alike', () => ({ kind, licence: '', price: 50 }));
+      const beds = [listing('flat', { price: 70 }), listing('other', { kind, price: 70 })];
+      const quality = new Map(
+        listStays([...USUAL, ...alike, ...beds], facts(), TABLE_DATE).map(stay => [stay.id, stay.quality]),
+      );
 
-    // The same price is a bargain for a flat, and dear for a room.
-    expect([quality.get('flat'), quality.get('room')]).toEqual([75, 25]);
-  });
+      // The same price is a bargain for a flat, and dear where the others ask for less.
+      expect([quality.get('flat'), quality.get('other')]).toEqual([75, 25]);
+    },
+  );
 
   it('Given a perfect rating from a few, When beds are compared, Then many that say almost as much are worth more', () => {
     const beds = [
@@ -171,6 +175,14 @@ describe('listStays', () => {
     const kept = idsOf([...listings(200, 'for-two', index => ({ price: 80 + (index % 40) })), ...large]);
 
     expect(kept).toEqual(expect.arrayContaining(large.map(({ id }) => id)));
+    expect(kept).toHaveLength(86);
+  });
+
+  it('Given beds of every kind, When they are listed, Then the few hotels are not lost among the many homes', () => {
+    const hotels = listings(6, 'hotel', index => ({ kind: 'hotel', price: 90 + index, rating: 4 }));
+    const kept = idsOf([...listings(200, 'home', index => ({ price: 80 + (index % 40) })), ...hotels]);
+
+    expect(kept).toEqual(expect.arrayContaining(hotels.map(({ id }) => id)));
     expect(kept).toHaveLength(86);
   });
 

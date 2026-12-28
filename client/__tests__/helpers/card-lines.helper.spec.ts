@@ -38,4 +38,18 @@ describe('a plan at a glance', () => {
       { key: '2027-01-19', when: '19 Tue', what: 'Trattoria Alfa' },
     ]);
   });
+
+  it('Given a breakfast better than the dinner, When a trip is on a card, Then it tells where they have dinner', () => {
+    const days = [
+      plannedDay([breakfast({ quality: 95 }), lunch({ quality: 60 }), dinner({ quality: 70 })]),
+      plannedDay([breakfast({ id: 'bakery', quality: 95 }), dinner({ id: 'osteria', quality: 50 })], {
+        date: '2027-01-17',
+      }),
+    ];
+
+    expect(cardLines(tripPlan(days), cityData(), t, 'en').map(({ what }) => what)).toEqual([
+      'Pizzeria Beta, Trattoria Alfa',
+      'Osteria Mu',
+    ]);
+  });
 });

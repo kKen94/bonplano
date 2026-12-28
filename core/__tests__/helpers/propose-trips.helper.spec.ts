@@ -7,7 +7,7 @@ import type { TripRequest } from '../../src/models/trip-request.model.ts';
 import { at, bar, dinner, span } from '../fixtures/evening.fixture.ts';
 import { madeUpTrip } from '../fixtures/made-up-trip.fixture.ts';
 import { brokenRules } from '../fixtures/trip-rules.fixture.ts';
-import { breakfast, dayOffer, lunch, tripOffer, tripRequest } from '../fixtures/trip.fixture.ts';
+import { breakfast, dayOffer, lunch, tripOffer, tripRequest, visit } from '../fixtures/trip.fixture.ts';
 
 const DATE = '2026-10-10';
 
@@ -70,6 +70,33 @@ describe('proposeTrips', () => {
     },
   );
 
+  it('Given two cheap places to eat, When there is no money for others, Then new museums do not make a new trip', () => {
+    const visits = Array.from({ length: 8 }, (_, index) => visit(`museum-${String(index)}`, { price: 0 }));
+    const lunches = [lunch('cheap', { price: 10 }), lunch('dear', { price: 40 })];
+    const dinners = [dinner('street', { price: 10 }), dinner('restaurant', { price: 45 })];
+    const parts = ['morning', 'lunch', 'afternoon', 'dinner'] as const;
+
+    expect(propose({ dinners, lunches, visits }, parts, { budget: 45 })).toHaveLength(1);
+    expect(propose({ dinners, lunches, visits }, parts, { budget: 200 })).toHaveLength(2);
+  });
+
+  it('Given a cheap lunch that leaves money for dinner, When it was proposed, Then the next trip goes elsewhere', () => {
+    const lunches = [lunch('cheap', { price: 10 }), lunch('dear', { price: 25 })];
+    const dinners = [
+      dinner('best', { price: 20, quality: 100 }),
+      dinner('good', { price: 20, quality: 30 }),
+      dinner('poor', { price: 10, quality: 0 }),
+    ];
+    const bars = [bar('jazz', { price: 10, quality: 100 }), bar('wine', { price: 10, quality: 30 })];
+    const trips = propose({ bars, dinners, lunches }, ['lunch', 'dinner', 'evening'], { budget: 90 });
+
+    // With the cheap one again, dinner would be better and the money would be shared better.
+    expect(placesOf(trips).slice(0, 2)).toEqual([
+      ['cheap', 'best', 'jazz'],
+      ['dear', 'poor', 'wine'],
+    ]);
+  });
+
   it.each<[string, Partial<DayOffer>, Partial<TripRequest>]>([
     ['a budget that is too small', {}, { budget: 69 }],
     ['nothing at all in the city', { dinners: [] }, {}],
@@ -125,7 +152,7 @@ describe('proposeTrips', () => {
 });
 
 describe('brokenRules', () => {
-  const { offer, request } = madeUpTrip(1003, { days: 3, parts: 6, places: [2, 6] });
+  const { offer, request } = madeUpTrip(1014, { days: 3, parts: 6, places: [2, 6] });
   const plan = proposeTrips(offer, request).next().value as TripPlan;
   const longest = plan.days.reduce((most, day) => (day.stops.length > most.stops.length ? day : most));
 
@@ -140,7 +167,7 @@ describe('brokenRules', () => {
     ['is a day shorter', () => ({ ...plan, days: plan.days.slice(1) }), 'every day is there'],
     [
       'is in two places at once',
-      () => withDay(day => ({ ...day, stops: day.stops.map(stop => ({ ...stop, from: at('13:00') })) })),
+      () => withDay(day => ({ ...day, stops: day.stops.map(stop => ({ ...stop, from: at('6:00') })) })),
       'there is time for every way',
     ],
     [

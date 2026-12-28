@@ -1,4 +1,6 @@
 import {
+  type EveningRequest,
+  type TripRequest,
   eveningOffer,
   nightsThatFit,
   proposeEvenings,
@@ -43,7 +45,9 @@ function* searchEvenings(question: Question, { files }: CityData): Generator<Sea
   }
 
   if (best === null) {
-    yield { ...search, done: true, least: smallestBudget(offer, request) };
+    const leastFor = (asked: EveningRequest): number | null => smallestBudget(offer, asked);
+
+    yield { ...search, done: true, least: leastFor(request), room: wouldRoomDo(request, leastFor) };
     return;
   }
 
@@ -84,7 +88,23 @@ function* searchTrips(question: Question, { files }: CityData): Generator<Search
 
   const [best] = search.plans;
 
-  yield best === undefined
-    ? { ...search, done: true, least: smallestTripBudget(offer, request), nights: nightsThatFit(offer, request) }
-    : { ...search, done: true, bigger: suggestBiggerTripBudget(offer, request, best) };
+  if (best === undefined) {
+    const leastFor = (asked: TripRequest): number | null => smallestTripBudget(offer, asked);
+    const nights = nightsThatFit(offer, request);
+
+    yield { ...search, done: true, least: leastFor(request), nights, room: wouldRoomDo(request, leastFor) };
+    return;
+  }
+
+  yield { ...search, done: true, bigger: suggestBiggerTripBudget(offer, request, best) };
+}
+
+/** Tells whether the money would do in the home of somebody else. It is up to them: the app only says so. */
+function wouldRoomDo<Request extends Pick<EveningRequest, 'budget' | 'stayKinds'>>(
+  request: Request,
+  leastFor: (request: Request) => number | null,
+): boolean {
+  const least = leastFor({ ...request, stayKinds: [...request.stayKinds, 'room'] });
+
+  return least !== null && least <= request.budget;
 }

@@ -148,11 +148,11 @@ describe('changing a stop', () => {
     }
 
     await user.press(change);
-    await user.press(await button(/Shared home, Centre/));
+    await user.press(await button(/B&B, Centre/));
 
     expect(await button(/The quartet/)).toBeExpanded();
     expect(screen.getByText('€154 for 2, all included')).toBeOnTheScreen();
-    expect(address().searchParams.get('changes')).toBe('stay.flat.room');
+    expect(address().searchParams.get('changes')).toBe('stay.flat.guesthouse');
   });
 
   it('Given an address with changes, When it is opened, Then the plan has them', async () => {
@@ -201,7 +201,7 @@ describe('the page of a trip', () => {
     await open(TRIP);
     expect(await title('Saturday, January 16')).toBeOnTheScreen();
     expect(await button('16 Sat')).toBeSelected();
-    expect(await textsOf(/Whole place|Shared home/)).toContain('1 night');
+    expect(await textsOf(/Whole place|B&B/)).toContain('1 night');
 
     await user.press(await button('17 Sun'));
 

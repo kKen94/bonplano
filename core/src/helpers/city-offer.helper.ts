@@ -127,9 +127,9 @@ function staysFor({ city, stays }: CityFiles, nights: number): readonly Stay[] {
   return stays.filter(({ minNights }) => minNights <= nights).map(stay => toStay(stay, city));
 }
 
-function toStay({ id, position, price, quality, sleeps }: ListedStay, { stayCharges }: City): Stay {
+function toStay({ id, kind, position, price, quality, sleeps }: ListedStay, { stayCharges }: City): Stay {
   // Nobody knows what that night costs: it is what a usual one does.
-  return { type: 'stay', id, position, quality, sleeps, price, priceEstimated: true, charges: stayCharges };
+  return { type: 'stay', kind, id, position, quality, sleeps, price, priceEstimated: true, charges: stayCharges };
 }
 
 function priced({ amount, estimated }: ListedPrice): Pick<Breakfast, 'price' | 'priceEstimated' | 'charges'> {

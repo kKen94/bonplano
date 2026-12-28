@@ -33,7 +33,7 @@ const ALL_EVENING = [span('17:00', '27:00')];
  */
 
 export function stay(id: string, changes: Partial<Stay> = {}): Stay {
-  return { ...ANY_PLACE, type: 'stay', id, quality: 80, price: 90, sleeps: 2, ...changes };
+  return { ...ANY_PLACE, type: 'stay', id, quality: 80, price: 90, kind: 'home', sleeps: 2, ...changes };
 }
 
 export function dinner(id: string, changes: Partial<Dinner> = {}): Dinner {
@@ -115,6 +115,7 @@ export function request(changes: Partial<EveningRequest> = {}): EveningRequest {
     people: 2,
     start: at('20:00'),
     parts: ['stay', 'dinner', 'night-out'],
+    stayKinds: [],
     dinnerKinds: [],
     eventCategories: [],
     barCategories: [],

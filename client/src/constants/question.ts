@@ -1,4 +1,4 @@
-import type { DayPart, MealKind } from 'core';
+import type { DayPart, MealKind, StayKind } from 'core';
 import type { AddressParams } from '@/models/address-params.model';
 import type { Draft, Length, Moment, Section } from '@/models/question.model';
 import { FIRST_BUDGET } from './budget';
@@ -8,6 +8,8 @@ export const LENGTHS: readonly Length[] = ['evening', 'day', 'trip'];
 export const SECTIONS: readonly Section[] = ['eat', 'sleep', 'fun'];
 
 export const MOMENTS: readonly Moment[] = ['morning', 'afternoon', 'evening'];
+
+export const STAY_KINDS: readonly StayKind[] = ['home', 'hotel', 'guesthouse', 'room'];
 
 export const DINNER_KINDS: readonly MealKind[] = ['pizza', 'street-food', 'restaurant'];
 
@@ -62,6 +64,8 @@ export const FIRST_DRAFT: Draft = {
   leave: 'afternoon',
   parts: ['breakfast', 'morning', 'lunch', 'afternoon', 'dinner', 'evening'],
   sections: SECTIONS,
+  // Nobody finds themselves in the home of somebody else without having asked for it.
+  stayKinds: ['home', 'hotel', 'guesthouse'],
   dinnerKinds: [],
   dinnerAt: null,
   events: [],

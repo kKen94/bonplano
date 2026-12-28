@@ -4,7 +4,17 @@ import { generateMetadata } from '@/app/plans';
 import { MINUTE } from '@/constants/clock';
 import type { Question } from '@/models/question.model';
 import { openApp } from '../fixtures/app.fixture';
-import { BEERS, COMEDY, EVERYTHING, ONE_EVENING, PIADINA, TRATTORIA, WEDNESDAY } from '../fixtures/city.fixture';
+import {
+  BEERS,
+  COMEDY,
+  EVERYTHING,
+  FLAT,
+  ONE_EVENING,
+  PIADINA,
+  ROOM,
+  TRATTORIA,
+  WEDNESDAY,
+} from '../fixtures/city.fixture';
 import { addressOf } from '../fixtures/question.fixture';
 import { serve, serveNever, serveNothing } from '../fixtures/site.fixture';
 import { wordsOf } from '../fixtures/words.fixture';
@@ -63,10 +73,13 @@ describe('the proposals', () => {
     serve(EVERYTHING);
     await open({ length: 'trip', nights: 3, budget: 900 });
 
-    const card = within(await link(/Recommended/));
+    const card = within(await link(/and 1 more day/));
 
     expect(screen.getByText('Sampletown, Sat, Jan 16 to Tue, Jan 19, for 2')).toBeOnTheScreen();
-    expect(card.getByText('and 1 more day')).toBeOnTheScreen();
+    ['16 Sat', '17 Sun', '18 Mon'].forEach(day => {
+      expect(card.getByText(day)).toBeOnTheScreen();
+    });
+    expect(card.queryByText('19 Tue')).toBeNull();
   });
 
   it('Given data that nobody made again for days, When they are used, Then the page says how old they are', async () => {
@@ -182,6 +195,47 @@ describe('when there is nothing to propose', () => {
 
     expect(await link(/Whole place, Centre/)).toBeOnTheScreen();
     expect(address().searchParams.get('nights')).toBe('1');
+  });
+
+  it('Given money for a room in the home of somebody else, When they say it will do, Then there is a plan', async () => {
+    serve({ ...ONE_EVENING, stays: [FLAT, ROOM] });
+    await open({ budget: 140 });
+    expect(await heading('€140 is not enough for everything')).toBeOnTheScreen();
+
+    await user.press(await link('I take a room in someone’s home'));
+
+    expect(await link(/Room in someone’s home, Centre/)).toBeOnTheScreen();
+    expect(address().searchParams.get('beds')).toBe('home,hotel,guesthouse,room');
+  });
+
+  it('Given too little money for that too, When it is looked for, Then nobody is told to', async () => {
+    serve({ ...ONE_EVENING, stays: [FLAT, ROOM] });
+    await open({ budget: 100 });
+
+    expect(await link(/^Go up to/)).toBeOnTheScreen();
+    expect(screen.queryByRole('link', { name: 'I take a room in someone’s home' })).toBeNull();
+  });
+
+  it('Given a village where people only let a room, When somebody looks for a bed, Then they are asked if it will do', async () => {
+    serve({ ...ONE_EVENING, stays: [ROOM] });
+    await open();
+    expect(await heading('I find nothing like this')).toBeOnTheScreen();
+
+    await user.press(await link('I take a room in someone’s home'));
+
+    expect(await link(/Room in someone’s home, Centre/)).toBeOnTheScreen();
+  });
+
+  it('Given a city without hotels, When somebody wants only those, Then they can drop that too', async () => {
+    serve(ONE_EVENING);
+    await open({ stayKinds: ['hotel', 'room'] });
+    expect(await heading('I find nothing like this')).toBeOnTheScreen();
+
+    await user.press(await link('Drop the tastes and try again'));
+
+    expect(await link(/Local cooking \+ concert/)).toBeOnTheScreen();
+    // They had asked for a room in the home of somebody else: that is still fine with them.
+    expect(address().searchParams.get('beds')).toBe('home,hotel,guesthouse,room');
   });
 
   it('Given tastes that the city does not have, When they are dropped, Then there is a plan', async () => {

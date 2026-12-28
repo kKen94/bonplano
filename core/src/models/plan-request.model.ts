@@ -1,10 +1,13 @@
 import type { MealKind } from './place.model.ts';
+import type { StayKind } from './stay-kind.model.ts';
 
 /** What somebody says whatever they ask for, an evening or a trip. */
 export interface PlanRequest {
   /** The most they want to spend, all together. */
   readonly budget: number;
   readonly people: number;
+  /** Where they would sleep, when they need a bed. Empty when any kind of place will do. */
+  readonly stayKinds: readonly StayKind[];
   /** Empty when any kind of dinner will do. */
   readonly dinnerKinds: readonly MealKind[];
   /** The events they feel like. Empty when any will do. */

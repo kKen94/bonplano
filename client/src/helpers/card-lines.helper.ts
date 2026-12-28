@@ -5,16 +5,18 @@ import { SHORT_DAY } from '@/constants/date-formats';
 import { formatDay } from '@/helpers/calendar.helper';
 import { formatTime, roundTime } from '@/helpers/clock.helper';
 import { nameOf } from '@/helpers/plan-words.helper';
+import { tellingPlaces } from '@/helpers/telling-places.helper';
 import type { CardLine } from '@/models/card-line.model';
 import type { CityData } from '@/models/city-data.model';
 
 /** The names of the best stops of a day, in the order they come. */
 function bestOf({ stops }: PlannedDay, data: CityData, t: TFunction): string {
-  const best = [...stops].sort((one, other) => other.place.quality - one.place.quality).slice(0, ON_A_CARD.stops);
+  const telling = tellingPlaces(stops.map(({ place }) => place));
+  const best = [...telling].sort((one, other) => other.quality - one.quality).slice(0, ON_A_CARD.stops);
 
-  return stops
-    .filter(stop => best.includes(stop))
-    .map(({ place }) => nameOf(place, data, t))
+  return telling
+    .filter(place => best.includes(place))
+    .map(place => nameOf(place, data, t))
     .join(', ');
 }
 

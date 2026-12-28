@@ -4,6 +4,12 @@
     "beer": "Beer and pubs",
     "cocktails": "Cocktail bars"
   },
+  "bed": {
+    "guesthouse": "B&B",
+    "home": "Whole place",
+    "hotel": "Hotel",
+    "room": "Room in someone’s home"
+  },
   "broken": {
     "again": "Load it again",
     "title": "This page broke",
@@ -97,6 +103,7 @@
     "people": "How many of you",
     "peopleLess": "One person less",
     "peopleMore": "One more person",
+    "stayKinds": "Where to sleep",
     "tastes": "What you like",
     "tastesAny": "Everything: concerts, comedy, cocktails…",
     "tastesHint": "Pick as many as you want. With none, I look at everything.",
@@ -247,6 +254,7 @@
     "recommended": "Recommended",
     "searching": "Looking for others, different from this one",
     "sleepAtHome": "I sleep at home",
+    "sleepInRoom": "I take a room in someone’s home",
     "stayNights_one": "I stay {{count}} night",
     "stayNights_other": "I stay {{count}} nights",
     "title": "With {{budget}}",
@@ -274,8 +282,7 @@
     "stays": "Beds"
   },
   "stay": {
-    "private": "Whole place, {{area}}",
-    "shared": "Shared home, {{area}}"
+    "where": "{{kind}}, {{area}}"
   },
   "stop": {
     "airbnb": "See it on Airbnb",

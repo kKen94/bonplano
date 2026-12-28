@@ -16,9 +16,11 @@ function opened(path: string, isThere: (page: Page, texts: ReturnType<typeof tex
   };
 }
 
-/** Waits for the last of the proposals, that come one by one. */
+/** Waits for the last of the proposals, that come one by one. In so small a city, for some days there is only one. */
 const allFound = async (page: Page, { plans }: ReturnType<typeof textsOf>): Promise<void> => {
-  await expect(page.getByText(new RegExp(`^${filled(plans.found_other, { count: '\\d' })}$`))).toBeAttached();
+  const howMany = [plans.found_one, plans.found_other].map(text => filled(text, { count: '\\d' })).join('|');
+
+  await expect(page.getByText(new RegExp(`^(${howMany})$`))).toBeAttached();
 };
 
 /** Everything that somebody can look at, each with what it takes to get there. */
@@ -48,7 +50,9 @@ export const VIEWS: Readonly<Record<string, View>> = {
   'The proposals that are luxury': opened(`/plans?${EVENING}&level=luxury`, async (page, { offer }) => {
     await expect(page.getByRole('link', { name: offer.luxuryAction })).toBeVisible();
   }),
-  'Too little money': opened(`/plans?${EVENING.replace('200', '20')}`, async (page, { plans }) => {
+  // Eight euros more, a room in the home of somebody else, or no bed at all: every way out is there.
+  'Too little money': opened(`/plans?${EVENING.replace('200', '90')}`, async (page, { plans }) => {
+    await expect(page.getByRole('link', { name: plans.sleepInRoom })).toBeVisible();
     await expect(page.getByRole('link', { name: plans.sleepAtHome })).toBeVisible();
   }),
   'A day that is over': opened(`/plans?${EVENING.replace('01-16', '01-10')}`, async (page, { plans }) => {
@@ -59,8 +63,8 @@ export const VIEWS: Readonly<Record<string, View>> = {
     await page.getByRole('button', { name: stop.change }).click();
     await expect(page.getByRole('button', { name: 'Pizzeria Beta' })).toBeVisible();
   }),
-  'A proposal, with its bed open': opened(`/plan?${EVENING}&n=1`, async (page, { stay, stop }) => {
-    await page.getByRole('button', { name: filled(stay.private, { area: 'Centre' }) }).click();
+  'A proposal, with its bed open': opened(`/plan?${EVENING}&n=1`, async (page, { bed, stay, stop }) => {
+    await page.getByRole('button', { name: filled(stay.where, { area: 'Centre', kind: bed.home }) }).click();
     await expect(page.getByRole('list', { name: stop.bill })).toBeVisible();
   }),
   'A trip, on its second day': opened(`/plan?${TRIP}&n=1&day=2027-01-16`, async (page, { plan }) => {

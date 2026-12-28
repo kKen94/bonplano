@@ -69,7 +69,7 @@ describe('tripOf', () => {
     const { trip } = tripWith({ parts: ALL_PARTS.filter(part => part !== 'breakfast') });
 
     // The breakfast is 80 points and 10 of the 290: what is spent is still more than nine tenths.
-    expect(trip.score).toBeCloseTo(725 - 80 - (1000 * 7) / 3, 2);
+    expect(trip.score).toBeCloseTo(725 - 80 - (10_000 * 7) / 3, 2);
   });
 
   it('Given a trip without a visit, When it is weighed, Then it only misses what the visit is worth', () => {

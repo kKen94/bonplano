@@ -37,6 +37,8 @@ function textsOf(language: string): Map<string, string> {
 
 /** The keys whose text is the same in another language too, on purpose: words that everybody uses as they are. */
 const SAME_ON_PURPOSE: readonly string[] = [
+  'bed.guesthouse',
+  'bed.hotel',
   'cuisine.pizza',
   'cuisine.ramen',
   'cuisine.sushi',
@@ -50,7 +52,8 @@ const SAME_ON_PURPOSE: readonly string[] = [
   'kind.jazz',
   'kind.musical',
   'kind.street-food',
-  // It has no words: only what is left to be filled in.
+  // These have no words: only what is left to be filled in.
+  'stay.where',
   'stop.source',
 ];
 

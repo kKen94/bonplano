@@ -15,7 +15,7 @@ online yet. This page says how it works, and [where it stands](#where-it-stands)
 ## How it works
 
 1. **Say how much you want to spend,** where and when: 60 euros for tonight, or 1,500 for a week.
-2. **Say what you feel like:** pizza, street food or a restaurant, a concert, a museum, a bed or no bed.
+2. **Say what you feel like:** pizza, street food or a restaurant, a concert, a museum, a hotel, a B&B or no bed at all.
 3. **Get a plan that fits,** with one total for everything, and four more to choose from. A stop you do not like can be
    swapped.
 
