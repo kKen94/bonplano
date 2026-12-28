@@ -82,8 +82,8 @@ Checked on 24 December 2026.
 ## Still open
 
 - The identifier the stores want, which can never change afterwards.
-- The licences of the data, one source at a time: a file that comes from OpenStreetMap stays under the
-  [ODbL](https://www.openstreetmap.org/copyright). The code is under [MIT](../LICENSE).
+- Whether a free AI can read the guides of a city well enough. Today every page is read once and noted by hand, and a
+  new city waits for that ([0013](adr/0013-how-the-files-of-a-city-are-made.md)).
 - How good the score is, place by place: [0007](adr/0007-scoring-without-stars.md) was accepted on the impression of one
   person. The app will ask the people who live there whether they would go back.
 - The live price of a room, which needs the written permission of whoever publishes it

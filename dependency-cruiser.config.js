@@ -28,10 +28,17 @@ export default {
       to: { path: '^core/src', pathNot: '^core/src/index\\.ts$' },
     },
     {
+      name: 'programs-apart',
+      comment: 'The programs share core and the files in data/, never their own code.',
+      severity: 'error',
+      from: { path: '^(client|sources)/' },
+      to: { path: '^(client|sources)/', pathNot: '^$1/' },
+    },
+    {
       name: 'code-without-tests',
       comment: 'What people run never imports a test.',
       severity: 'error',
-      from: { path: '^(core|client)/src' },
+      from: { path: '^(core|sources|client)/(src|scripts)' },
       to: { path: '/(__tests__|e2e)/' },
     },
     {

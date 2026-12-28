@@ -9,6 +9,7 @@ export default {
     '.': {},
     // What core offers and nobody asks for is unused too.
     core: { includeEntryExports: true },
+    sources: { entry: ['scripts/*.ts'] },
     client: {},
   },
 };

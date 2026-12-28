@@ -248,6 +248,9 @@ export const BACK_AGAIN = { breakfast: 25, anywhere: 100 } as const;
 /** Two visits at most this far apart, in kilometres on foot, are the same place seen twice: a church and its tower. */
 export const SAME_SPOT = 0.13;
 
+/** The events that take people around a place, which has then been visited too. */
+export const GUIDED_TOUR = 'guided-tour';
+
 /** How long a ride takes: the minutes to wait for it, and the kilometres in an hour with all its stops. */
 export const RIDE = { waiting: 10, speed: 15 } as const;
 
@@ -296,3 +299,39 @@ export const OTHER_STAYS_TO_TRY = 10;
 
 /** Less than this is not better: sums of numbers with decimals are never exact. */
 export const LEAST_GAIN = 1e-6;
+
+/** When an evening's events start, in minutes after midnight: from five in the afternoon on. */
+export const EVENING_EVENTS_FROM = 1020;
+
+/** The minutes of a day: what ends after midnight has more of them. */
+export const DAY_MINUTES = 1440;
+
+/** As opening hours write them, from Sunday on, like the days of a Date. */
+export const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] as const;
+
+/** As opening hours write them. */
+export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
+
+/** How opening hours say that a place never closes. */
+export const ALWAYS_OPEN = '24/7';
+
+/** How opening hours say that a place is closed. */
+export const CLOSED = ['off', 'closed'] as const;
+
+const MONTH = `(?:${MONTHS.join('|')})`;
+const WEEKDAY = `(?:${WEEKDAYS.join('|')})`;
+/** "Oct-Mar", "Dec 24" and "Dec 24-26", or "2026 Dec 24-28" and "2026 Dec 25-2027 Jan 07". */
+const DATES = `(?:${MONTH}(?: \\d+)?(?:-(?:${MONTH}(?: \\d+)?|\\d+))?|\\d{4} ${MONTH} \\d+(?:-(?:\\d{4} ${MONTH} \\d+|\\d+))?)`;
+const DAYS = `(?:PH|${WEEKDAY}(?:-${WEEKDAY})?)`;
+const HOURS = '\\d{1,2}:\\d{2}-\\d{1,2}:\\d{2}';
+
+/** What opening hours look like, as far as the app reads them. */
+export const OPENING_PATTERNS = {
+  /** Dates, days and hours, each a list. Only the hours are always there. */
+  rule: new RegExp(
+    `^(?:(?<dates>${DATES}(?:, ?${DATES})*):? )?(?:(?<days>${DAYS}(?:, ?${DAYS})*) )?` +
+      `(?<hours>${HOURS}(?:, ?${HOURS})*|${CLOSED.join('|')})$`,
+  ),
+  /** The comma between the hours of some days and the next days. */
+  nextRule: /(:\d{2}),(?= ?[A-Z])/g,
+} as const;

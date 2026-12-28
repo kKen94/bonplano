@@ -38,13 +38,20 @@ link that changes language works only on the site as it is built, because there 
 
 ## How it is built
 
-| Folder    | What it is                                     | README                               |
-| --------- | ---------------------------------------------- | ------------------------------------ |
-| `core/`   | the rules, with no platform in them            | [core/README.md](core/README.md)     |
-| `client/` | the app, for the web, iOS and Android, on Expo | [client/README.md](client/README.md) |
+| Folder     | What it is                                     | README                                 |
+| ---------- | ---------------------------------------------- | -------------------------------------- |
+| `core/`    | the rules, with no platform in them            | [core/README.md](core/README.md)       |
+| `client/`  | the app, for the web, iOS and Android, on Expo | [client/README.md](client/README.md)   |
+| `sources/` | what makes the files of a city, on Node        | [sources/README.md](sources/README.md) |
+| `data/`    | the files of each city                         | [data/README.md](data/README.md)       |
 
 [docs/architecture.md](docs/architecture.md) says where each file goes, and [docs/adr](docs/adr/README.md) has the
 decisions, one page each. A change that goes against one of them starts from a new decision, not from the code.
+
+## A wrong price, or a place that has closed
+
+[Open an issue](https://github.com/kKen94/bonplano/issues/new/choose), or correct it yourself:
+[data/README.md](data/README.md#something-is-wrong) says in which file.
 
 ## A new language
 

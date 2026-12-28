@@ -27,6 +27,8 @@ describe('isDone', () => {
     ['another museum two minutes away', visit('tower', { position: away(1.8) }), false],
     ['the same concert', concert('concert'), true],
     ['another concert in the same place', concert('jazz'), false],
+    ['a guided tour of the museum', concert('tour', { categories: ['guided-tour'] }), true],
+    ['a guided tour of another one', concert('tour', { categories: ['guided-tour'], position: away(1.8) }), false],
     ['the same restaurant', dinner('dinner'), false],
     ['the same bar', bar('bar'), false],
     ['the same breakfast', breakfast('breakfast'), false],
@@ -41,6 +43,15 @@ describe('isDone', () => {
     ]);
 
     expect(isDone(choice('morning', place), seen)).toBe(done);
+  });
+});
+
+describe('seenIn', () => {
+  it('Given a guided tour, When the museum it is about is looked for on another day, Then they have seen it', () => {
+    const tour = concert('tour', { categories: ['talk', 'guided-tour'] });
+
+    expect(isDone(choice('morning', visit('museum')), seenIn([choice('morning', tour)]))).toBe(true);
+    expect(isDone(choice('morning', visit('museum')), seenIn([choice('evening', concert('concert'))]))).toBe(false);
   });
 });
 
@@ -63,6 +74,8 @@ describe('isSamePlace', () => {
     ['a restaurant at lunch and at dinner', lunch('place'), dinner('place'), true],
     ['a church and its tower', visit('church'), visit('tower'), true],
     ['two museums far from each other', visit('museum'), visit('other', { position: away(5) }), false],
+    ['a museum and its guided tour', visit('museum'), concert('tour', { categories: ['guided-tour'] }), true],
+    ['a museum and a concert in it', visit('museum'), concert('concert'), false],
     ['a museum and the bar inside it', visit('museum'), bar('bar'), false],
     ['the bar inside a museum and the museum', bar('bar'), visit('museum'), false],
   ])('Given %s, When they are compared, Then they are the same place: %s', (_, one, other, expected) => {

@@ -1,4 +1,4 @@
-import { BACK_AGAIN, REPEATED_WEIGHT, SAME_SPOT } from '../constants.ts';
+import { BACK_AGAIN, GUIDED_TOUR, REPEATED_WEIGHT, SAME_SPOT } from '../constants.ts';
 import type { Position } from '../models/position.model.ts';
 import type { Seen } from '../models/seen.model.ts';
 import type { DayChoice, DayChoices } from '../models/trip-choices.model.ts';
@@ -14,7 +14,7 @@ export function choicesIn(days: readonly DayDraft[]): DayChoice[] {
 export function seenIn(choices: readonly DayChoice[]): Seen {
   return {
     places: countOf(choices.map(({ place }) => place.id)),
-    spots: choices.filter(({ place }) => place.type === 'visit').map(({ place }) => place.position),
+    spots: choices.filter(({ place }) => isVisit(place)).map(({ place }) => place.position),
     styles: countOf(choices.flatMap(({ styles }) => styles)),
   };
 }
@@ -29,19 +29,20 @@ export function stillFree(day: DayChoices, seen: Seen): DayChoices {
 
 /** Tells whether a place cannot be there on another day: nobody goes back to a museum, or to the same concert. */
 export function isDone({ place }: DayChoice, { places, spots }: Seen): boolean {
-  switch (place.type) {
-    case 'event':
-      return places.has(place.id);
-    case 'visit':
-      return spots.some(spot => isSameSpot(spot, place.position));
-    default:
-      return false;
-  }
+  return (
+    (place.type === 'event' && places.has(place.id)) ||
+    (isVisit(place) && spots.some(spot => isSameSpot(spot, place.position)))
+  );
 }
 
 /** Tells whether two stops are the same place, or two visits on the same spot: a church and its tower. */
 export function isSamePlace(a: TripPlace, b: TripPlace): boolean {
-  return a.id === b.id || (a.type === 'visit' && b.type === 'visit' && isSameSpot(a.position, b.position));
+  return a.id === b.id || (isVisit(a) && isVisit(b) && isSameSpot(a.position, b.position));
+}
+
+/** Tells whether people look at the place where it is: they do on their own, and on a guided tour. */
+function isVisit(place: TripPlace): boolean {
+  return place.type === 'visit' || (place.type === 'event' && place.categories.includes(GUIDED_TOUR));
 }
 
 function isSameSpot(a: Position, b: Position): boolean {

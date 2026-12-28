@@ -1,0 +1,130 @@
+{
+  "id": "bologna",
+  "name": "Bologna",
+  "country": "IT",
+  "language": "it",
+  "currency": "EUR",
+  "timeZone": "Europe/Rome",
+  "center": {
+    "latitude": 44.4938,
+    "longitude": 11.343
+  },
+  "reachKm": 7,
+  "times": {
+    "breakfast": {
+      "earliest": 480,
+      "usual": 540,
+      "latest": 570
+    },
+    "morning": {
+      "earliest": 570,
+      "usual": 600,
+      "latest": 690
+    },
+    "lunch": {
+      "earliest": 750,
+      "usual": 780,
+      "latest": 840
+    },
+    "afternoon": {
+      "earliest": 870,
+      "usual": 930,
+      "latest": 1020
+    },
+    "dinner": {
+      "earliest": 1140,
+      "usual": 1200,
+      "latest": 1260
+    },
+    "evening": {
+      "earliest": 1200,
+      "usual": 1200,
+      "latest": 1380
+    }
+  },
+  "rideFare": {
+    "amount": 2.3,
+    "estimated": false,
+    "url": "https://www.tper.it/tariffe",
+    "date": "2026-12-27"
+  },
+  "stayCharges": [
+    {
+      "name": "tourist-tax",
+      "per": "person",
+      "rates": [
+        {
+          "upTo": null,
+          "fixed": 0,
+          "share": 0.105,
+          "atMost": 7
+        }
+      ],
+      "mostNights": 5,
+      "estimated": true,
+      "url": "https://www.businessmobility.travel/tassa-soggiorno-bologna-tutto-sulle-nuove-tariffe-ed-esenzioni/37726/",
+      "date": "2026-12-27"
+    }
+  ],
+  "holidays": {
+    "dates": [
+      "01-01",
+      "01-06",
+      "04-25",
+      "05-01",
+      "06-02",
+      "08-15",
+      "10-04",
+      "11-01",
+      "12-08",
+      "12-25",
+      "12-26",
+      "2027-03-28",
+      "2027-03-29",
+      "2028-04-16",
+      "2028-04-17",
+      "2029-04-01",
+      "2029-04-02",
+      "2030-04-21",
+      "2030-04-22",
+      "2031-04-13",
+      "2031-04-14"
+    ],
+    "until": "2031-12-31",
+    "url": "https://nagerholidays.com/api/v4/Holidays/IT/2027",
+    "date": "2026-12-28"
+  },
+  "restaurantPrices": {
+    "byYear": {
+      "2013": 75.9,
+      "2014": 76.9,
+      "2015": 77.7,
+      "2016": 78.6,
+      "2017": 79.4,
+      "2018": 80.5,
+      "2019": 81.6,
+      "2020": 82.6,
+      "2021": 84.2,
+      "2022": 88.5,
+      "2023": 93.8,
+      "2024": 96.8,
+      "2025": 99.9,
+      "2026": 103.0
+    },
+    "url": "https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_minr/default/table",
+    "date": "2026-12-27"
+  },
+  "bedsArea": "italy/emilia-romagna/bologna",
+  "agenda": {
+    "table": "https://opendata.comune.bologna.it/api/explore/v2.1/catalog/datasets/eventi-bologna-agenda-cultura/exports/json",
+    "attribution": {
+      "by": "Comune di Bologna",
+      "url": "https://opendata.comune.bologna.it/explore/dataset/eventi-bologna-agenda-cultura/",
+      "licence": "CC-BY-4.0"
+    }
+  },
+  "visitorGuides": {
+    "food": ["emiliadelizia.com", "tastebologna.net", "travel365.it"],
+    "visit": ["travel365.it", "viaggiamo.it"]
+  }
+}

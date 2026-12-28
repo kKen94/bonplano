@@ -22,8 +22,13 @@ is put together.
     in a smaller one, and what a little more would change;
   - [earlier-trip-dinner.helper.ts](src/helpers/earlier-trip-dinner.helper.ts): an earlier dinner that catches an event;
   - [swap-in-trip.helper.ts](src/helpers/swap-in-trip.helper.ts): what could take the place of a stop, or of the bed.
-- `src/index.ts` does not offer the places, the evenings and the trips yet: nothing uses them until the data of the
-  first city arrive.
+- `eveningOffer` and `tripOffer`, in [src/helpers/city-offer.helper.ts](src/helpers/city-offer.helper.ts), read the
+  files of a city ([ADR 0013](../docs/adr/0013-how-the-files-of-a-city-are-made.md)) and say what it offers on some
+  days: who is open, which events there are, how much each thing costs.
+- `readOpeningHours`, in [src/helpers/opening-hours.helper.ts](src/helpers/opening-hours.helper.ts), reads the opening
+  hours as OpenStreetMap writes them. What it does not understand it calls unknown, and never open.
+- `src/index.ts` offers what the other pieces use today. The evenings and the trips are not there yet: no page asks for
+  them.
 
 ```bash
 npm test -w core

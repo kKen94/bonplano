@@ -6,6 +6,9 @@ test-results/
 playwright-report/
 *.tsbuildinfo
 
+# What sources/ has read from the network, kept for some days so as not to ask twice
+sources/.cache/
+
 # What Expo writes by itself (see also client/.gitignore), and the native projects it generates from
 # client/app.config.ts
 .expo/

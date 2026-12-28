@@ -1,0 +1,61 @@
+import { type ListedPrice, valueForMoney } from 'core';
+import { MIN_SPENDS_TO_GUESS } from '../constants.ts';
+import type { CityFacts } from '../models/city-facts.model.ts';
+import type { NotedSpend } from '../models/evidence.model.ts';
+import type { Peer, RecommendedPeer } from '../models/peer.model.ts';
+import { median, toHalves } from './statistics.helper.ts';
+
+/** The price that a page says, brought to today: as long as prices are the same, it stays as it is written. */
+export function saidPrice(
+  { amount, date, of, url }: NotedSpend,
+  { restaurantPrices }: Pick<CityFacts, 'restaurantPrices'>,
+  today: string,
+): ListedPrice {
+  const change = levelOf(today, restaurantPrices) / levelOf(date, restaurantPrices);
+  const now = change === 1 ? amount : toHalves(amount * change);
+
+  return { amount: now, estimated: false, of: of ?? null, url: url ?? null, date };
+}
+
+/**
+ * Tells what one spends in a place that somebody recommends.
+ *
+ * @param place the place, with its prices beside the usual ones.
+ * @param peers the places it is compared with, itself among them.
+ * @returns what a page says or, when none does, as much as in the place in the middle of its kind: less when what is on
+ *   its menu costs less than elsewhere. Null when too few pages say it of the others.
+ */
+export function priceOf(
+  { noted, ranked }: RecommendedPeer,
+  peers: readonly Peer[],
+  facts: Pick<CityFacts, 'restaurantPrices'>,
+  today: string,
+): ListedPrice | null {
+  if (noted.spend !== undefined) {
+    return saidPrice(noted.spend, facts, today);
+  }
+
+  const known = peers
+    // A museum is compared with the museums, and not with the parks.
+    .filter(peer => peer.noted.categories?.[0] === noted.categories?.[0])
+    .flatMap(({ noted: { spend } }) => (spend === undefined ? [] : [saidPrice(spend, facts, today).amount]));
+
+  if (known.length < MIN_SPENDS_TO_GUESS) {
+    return null;
+  }
+
+  const amount = toHalves(median(known) / valueForMoney(ranked.prices, today));
+
+  return { amount, estimated: true, of: null, url: null, date: null };
+}
+
+/** How high prices are in the year of a date. A year that nobody has written counts as the nearest one. */
+function levelOf(date: string, { byYear }: CityFacts['restaurantPrices']): number {
+  const year = Number(date.slice(0, 4));
+  // When nobody knows how prices changed, all the years are alike.
+  const [[, level] = ['', 1]] = Object.entries(byYear).sort(([one], [other]) => {
+    return Math.abs(Number(one) - year) - Math.abs(Number(other) - year);
+  });
+
+  return level;
+}

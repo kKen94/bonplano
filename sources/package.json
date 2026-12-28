@@ -1,0 +1,21 @@
+{
+  "name": "sources",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Reads the open data and what was noted from the local guides, and writes the files of a city.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "make": "node scripts/make.ts",
+    "typecheck": "tsc -p . && tsc -p __tests__",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "core": "file:../core"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@vitest/coverage-v8": "5.1.2",
+    "vitest": "5.1.2"
+  }
+}

@@ -4,8 +4,10 @@ What the pieces are, who may use whom, and where a file goes. The reasons are in
 
 ```mermaid
 flowchart LR
-  open[Open data and local guides] --> sources
-  sources[sources<br/>checks everything again every night] --> data[(data<br/>one file per city)]
+  open[Open data] --> sources
+  guides[Local guides] -- "noted by hand" --> data
+  sources[sources<br/>makes the files of a city] --> data[(data<br/>one folder per city)]
+  data --> sources
   data --> client
   core[core<br/>the rules, with no platform in them] --> client[client<br/>web, iOS and Android]
   core --> sources
@@ -15,13 +17,13 @@ flowchart LR
 
 ## The pieces
 
-| Folder    | What it does                                                                                                   | State   |
-| --------- | -------------------------------------------------------------------------------------------------------------- | ------- |
-| `core`    | Money, scores, times, and how a plan is put together. It runs on the phone, in the browser and in Node.        | started |
-| `client`  | The app: one code base for the web, iOS and Android, with Expo Router. It draws, and asks `core` for the rest. | started |
-| `sources` | Reads the open data and the local guides, on GitHub's free machines, and writes one file per city.             | planned |
-| `data`    | The city files, each fact with its source and its date.                                                        | planned |
-| `api`     | Receives the reports: a hidden gem, a place found closed. A Cloudflare Worker with a D1 database, no names.    | planned |
+| Folder    | What it does                                                                                                                    | State   |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `core`    | Money, scores, times, and how a plan is put together. It runs on the phone, in the browser and in Node.                         | started |
+| `client`  | The app: one code base for the web, iOS and Android, with Expo Router. It draws, and asks `core` for the rest.                  | started |
+| `sources` | Makes the files of a city, from the open data and from what was noted in the local guides. It runs in Node, when somebody asks. | started |
+| `data`    | One folder per city, each fact with its source and its date: [what is in it](../data/README.md).                                | started |
+| `api`     | Receives the reports: a hidden gem, a place found closed. A Cloudflare Worker with a D1 database, no names.                     | planned |
 
 ## Who may use whom
 
@@ -30,8 +32,7 @@ flowchart LR
 - `client`, `sources` and `api` may use `core`, through `core/src/index.ts` only.
 - They never use one another: they meet in `data` and in the api's contract.
 
-`dependency-cruiser.config.js` refuses an import that breaks the rules about `core`. The last one gets its check when
-`sources` and `api` arrive.
+`dependency-cruiser.config.js` refuses an import that breaks these rules. `api` joins it when it arrives.
 
 ## Where a file goes
 
@@ -46,6 +47,9 @@ In `core/src`:
 | `models`       | types, grouped by subject                                              |
 | `constants.ts` | every fixed value, also one that a single file reads, with its reason  |
 | `index.ts`     | the door: what the other pieces may use                                |
+
+`sources/src` has the same folders, without a door: nobody uses it. `sources/scripts` has what a command starts. In
+`data/<city>` there are the files of a city, and [data/README.md](../data/README.md) says which ones a program writes.
 
 In `client/src`:
 

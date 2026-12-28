@@ -1,3 +1,16 @@
 export { MAX_BUDGET, MIN_BUDGET } from './constants.ts';
 export { clampBudget, cleanBudget, readBudget, stepBudget } from './helpers/budget.helper.ts';
+export { readOpeningHours } from './helpers/opening-hours.helper.ts';
+export { valueForMoney } from './helpers/price.helper.ts';
+export { rankPlaces } from './helpers/rank.helper.ts';
+export type { Attribution } from './models/attribution.model.ts';
+export type { City } from './models/city.model.ts';
+export type { ListedEvent, ListedExhibition } from './models/listed-event.model.ts';
+export type { ListedHours, ListedPlace, ListedPrice, PlaceUse } from './models/listed-place.model.ts';
+export type { ListedStay } from './models/listed-stay.model.ts';
+export type { PlaceEvidence } from './models/place-evidence.model.ts';
+export type { Position } from './models/position.model.ts';
+export type { Price } from './models/price.model.ts';
+export type { RankedPlace } from './models/ranked-place.model.ts';
 export type { StepDirection } from './models/step-direction.model.ts';
+export type { Voice } from './models/voice.model.ts';

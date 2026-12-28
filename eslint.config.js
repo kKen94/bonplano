@@ -87,7 +87,7 @@ export default defineConfig([
       'import-x/resolver-next': [
         createTypeScriptImportResolver({
           noWarnOnMultipleProjects: true,
-          project: ['core/tsconfig.json', 'client/tsconfig.json'],
+          project: ['core/tsconfig.json', 'sources/tsconfig.json', 'client/tsconfig.json'],
         }),
       ],
     },
@@ -133,12 +133,12 @@ export default defineConfig([
   },
   // Each thing in the file of its kind (docs/architecture.md). For a file, the last entry that names it is the one.
   {
-    files: ['{core,client}/src/**/*.{ts,tsx}', 'client/scripts/helpers/**'],
+    files: ['{core,sources,client}/src/**/*.{ts,tsx}', 'client/scripts/helpers/**'],
     ignores: ['**/*.d.ts'],
     rules: { 'no-restricted-syntax': ['error', NO_DOUBLE_CAST, TYPES_IN_MODELS, VALUES_IN_CONSTANTS] },
   },
   {
-    files: ['client/scripts/*.ts'],
+    files: ['{sources,client}/scripts/*.ts'],
     rules: { 'no-restricted-syntax': ['error', NO_DOUBLE_CAST, TYPES_IN_MODELS, WRITTEN_VALUES_IN_CONSTANTS] },
   },
   {
@@ -162,11 +162,15 @@ export default defineConfig([
     },
   },
   {
-    files: ['core/src/constants.ts', 'client/{src,scripts}/{constants,styles,theme}/**', 'client/src/i18n/texts.ts'],
+    files: [
+      '{core,sources}/src/constants.ts',
+      'client/{src,scripts}/{constants,styles,theme}/**',
+      'client/src/i18n/texts.ts',
+    ],
     rules: { 'no-restricted-syntax': ['error', NO_DOUBLE_CAST, TYPES_IN_MODELS, NO_FUNCTIONS] },
   },
   {
-    files: ['{core,client}/{src,scripts}/models/**'],
+    files: ['{core,sources,client}/{src,scripts}/models/**'],
     rules: { 'no-restricted-syntax': ['error', NO_DOUBLE_CAST, ONLY_TYPES] },
   },
   {

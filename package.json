@@ -10,6 +10,7 @@
   },
   "workspaces": [
     "core",
+    "sources",
     "client"
   ],
   "scripts": {
@@ -20,7 +21,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "secrets": "secretlint --maskSecrets \"**/*\"",
-    "check:modules": "depcruise core client --config dependency-cruiser.config.js",
+    "check:modules": "depcruise core sources client --config dependency-cruiser.config.js",
     "knip": "knip",
     "check:links": "remark . --quiet --frail --ignore-path .gitignore",
     "check:licences": "licensee --production --errors-only",

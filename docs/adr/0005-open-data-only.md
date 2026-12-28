@@ -1,6 +1,6 @@
 # 0005. Open data only
 
-- **Status:** accepted, 2026-12-24
+- **Status:** accepted, 2026-12-24; [0013](0013-how-the-files-of-a-city-are-made.md) changes where the museums come from
 - **Criteria:** P2, T3, T4, W1, M2
 
 ## Context

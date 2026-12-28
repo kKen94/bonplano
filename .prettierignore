@@ -9,3 +9,7 @@ package-lock.json
 expo-env.d.ts
 client/ios/
 client/android/
+# Written by sources/, one thing on each line.
+data/*/places.json
+data/*/stays.json
+data/*/events.json
