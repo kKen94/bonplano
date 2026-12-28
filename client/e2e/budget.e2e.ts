@@ -1,7 +1,8 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { CURRENCY_SIGN } from '../src/constants/budget';
 import { allLanguages, pageAddress } from '../src/helpers/language.helper';
 import { cutOff, openFirstPage, overlapping, textsOf } from './helpers/page.helper';
+import { test } from './helpers/test.helper';
 
 for (const language of allLanguages()) {
   const { budget } = textsOf(language);
@@ -54,13 +55,14 @@ for (const language of allLanguages()) {
 
     test('Given who hears the page, When a button changes the budget, Then the new one is said', async ({ page }) => {
       await openFirstPage(page, language);
+      // One for the budget, and one for how many they are.
       const said = page.locator('[aria-live="polite"]');
-      await expect(said).toBeEmpty();
+      await expect(said).toHaveText(['', '']);
 
       await page.getByRole('button', { name: budget.more }).click();
 
-      await expect(said).toHaveText(/210/);
-      await expect(said).toHaveText(new RegExp(CURRENCY_SIGN));
+      await expect(said).toHaveText([/210/, '']);
+      await expect(said.first()).toHaveText(new RegExp(CURRENCY_SIGN));
     });
 
     // 320 is the smallest phone, or a page enlarged four times on a desk; 180 is a 360-point phone enlarged twice.

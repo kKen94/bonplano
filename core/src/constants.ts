@@ -95,9 +95,10 @@ export const SHARE_TOLERANCE = 0.1;
 
 /**
  * How many points of quality a plan loses for every hundredth of its cost that is out of balance. With half of them, one
- * evening in two gave too much to the bed although a balanced one was there (ADR 0010).
+ * evening in two gave too much to the bed although a balanced one was there (ADR 0010). For whoever asks to spend more
+ * the money left weighs more in an evening, so the balance does too: or the bed would take all of it (ADR 0016).
  */
-export const IMBALANCE_WEIGHT = 6;
+export const IMBALANCE_WEIGHTS = { usually: 6, eveningToSpendMore: 24 } as const;
 
 /** How much of the budget can be left before a plan loses points: whoever types an amount wants it to be used. */
 export const UNSPENT_TOLERANCE = 0.1;

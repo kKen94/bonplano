@@ -1,10 +1,11 @@
+import { useLocalSearchParams } from 'expo-router';
 import { act } from 'react';
 import { type Root, createRoot } from 'react-dom/client';
 import { LanguageLinks } from '@/components/language-links';
 import { BASE_LANGUAGE, LANGUAGE_NAMES } from '@/constants/languages';
 import { allLanguages, pageAddress } from '@/helpers/language.helper';
 
-jest.mock('expo-router', () => ({ usePathname: () => '/city/bologna' }));
+jest.mock('expo-router', () => ({ usePathname: () => '/city/bologna', useLocalSearchParams: jest.fn(() => ({})) }));
 
 describe('LanguageLinks in a browser', () => {
   let root: Root;
@@ -32,6 +33,8 @@ describe('LanguageLinks in a browser', () => {
       root.unmount();
     });
     window.localStorage.clear();
+    // The next page has no question.
+    jest.mocked(useLocalSearchParams).mockReturnValue({});
   });
 
   it('Given a page in English, When it is drawn, Then it leads to the same page in every other language', () => {
@@ -43,6 +46,12 @@ describe('LanguageLinks in a browser', () => {
         .filter(language => language !== BASE_LANGUAGE)
         .map(language => [pageAddress(language, '/city/bologna'), language, LANGUAGE_NAMES[language]]),
     );
+  });
+
+  it('Given a question in the address, When the other language is picked, Then it is asked there too', () => {
+    jest.mocked(useLocalSearchParams).mockReturnValue({ budget: '300', city: 'bologna', from: 'a-friend' });
+
+    expect(italian(draw())?.getAttribute('href')).toBe('/it/city/bologna?city=bologna&budget=300');
   });
 
   it('Given that page, When the other language is picked, Then the browser remembers it', () => {

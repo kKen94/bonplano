@@ -22,6 +22,13 @@ export interface Palette {
   readonly onAccent: string;
   /** Behind a suggestion. */
   readonly offer: string;
+  /** What somebody picked, the text on it and the ring around it. */
+  readonly chosen: string;
+  readonly onChosen: string;
+  readonly ring: string;
+  /** A short word that stands out on a card, and the text on it. */
+  readonly tag: string;
+  readonly onTag: string;
   /** Eating, and the text on it. */
   readonly eat: string;
   readonly onEat: string;
@@ -31,6 +38,11 @@ export interface Palette {
   /** Going out, and the text on it. */
   readonly fun: string;
   readonly onFun: string;
+  /** The same three and the rides where they are thin, as in the bar of the money: pastels would be hard to tell apart. */
+  readonly eatBar: string;
+  readonly sleepBar: string;
+  readonly funBar: string;
+  readonly ridesBar: string;
 }
 
 /** The name of a colour. */

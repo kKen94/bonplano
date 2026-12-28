@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.png" />
-    <img src="docs/images/hero-light.png" alt="Bonplano on a phone: “How much do you want to spend?”, and a field with 200 euros in it" width="100%" />
+    <img src="docs/images/hero-light.png" alt="Bonplano on two phones: the question, “How much do you want to spend?”, with 200 euros in it, and the first proposals, each with its stops and its total" width="100%" />
   </picture>
 </p>
 
@@ -9,20 +9,20 @@
 
 <p align="center">Free and open source · no ads, no commissions, no account · English and Italian</p>
 
-**It has just started.** Today there is the first page, where the budget is typed, and every check around it. This page
-says where it is going, and [where it stands](#where-it-stands) says how far it is.
+**It has just started.** Today it answers for one city, Bologna, in the browser of whoever has the code: the site is not
+online yet. This page says how it works, and [where it stands](#where-it-stands) what is still missing.
 
-## How it will work
+## How it works
 
 1. **Say how much you want to spend,** where and when: 60 euros for tonight, or 1,500 for a week.
 2. **Say what you feel like:** pizza, street food or a restaurant, a concert, a museum, a bed or no bed.
 3. **Get a plan that fits,** with one total for everything, and four more to choose from. A stop you do not like can be
    swapped.
 
-## What will make it different
+## What makes it different
 
 - **Hidden gems, not the usual names.** It looks for the places that are worth more than they cost and that few people
-  talk about, and it says why it chose each one and where it read it. Whoever lives there can report the ones that
+  talk about, and it says why it chose each one and where it read it. Whoever lives there will report the ones that
   nobody has written about.
 - **Nobody can pay to be in it.** No advertising, no commissions, no sponsored places: it is one of the
   [first decisions](docs/adr/0002-no-costs-no-earnings.md) of the project.
@@ -35,16 +35,15 @@ says where it is going, and [where it stands](#where-it-stands) says how far it 
 
 ## Where it stands
 
-| Piece                                                  | State                                                                                                                     |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| The first page, in English and Italian, light and dark | works in the browser                                                                                                      |
-| The same page as an app, on iPhone and Android         | same code, not tried on a real phone yet                                                                                  |
-| Which places come first, without star ratings          | written, and tried on two cities and on the countryside; the reports of who lives there count too                         |
-| How an evening is put together, inside the budget      | written and [checked](docs/adr/0010-how-an-evening-is-put-together.md); no page uses it yet                               |
-| Half a day, a day, or a trip of several days           | written and [checked](docs/adr/0011-how-a-trip-is-put-together.md); no page uses it yet                                   |
-| The places, the beds and the events of the first city  | [ready](data/README.md) for Bologna, with prices and, for half of the places, opening hours; no page shows them yet       |
-| The same data, always fresh                            | a [job](docs/adr/0014-the-files-are-made-every-night.md) makes them again every night; the site will take them from there |
-| Any other city                                         | the [rule](docs/idea-criteria-constraints.md#everywhere-in-the-world) is that the code knows no city                      |
+| Piece                                                           | State                                                                                                                                                 |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The pages: the question, the proposals, a plan with its reasons | work in the browser, in English and Italian, light and dark                                                                                           |
+| The same pages as an app, on iPhone and Android                 | same code, not tried on a real phone yet                                                                                                              |
+| The places, the beds and the events of the first city           | [ready](data/README.md) for Bologna; half of the places have no opening hours, and the page says so                                                   |
+| The same data, always fresh                                     | a [job](docs/adr/0014-the-files-are-made-every-night.md) makes them again every night; the site will take them from there                             |
+| Any other city                                                  | the code [knows no city](docs/idea-criteria-constraints.md#everywhere-in-the-world); what is missing is somebody, or something, that reads its guides |
+| Report a hidden gem, or a place found closed                    | the score already [counts the gems](docs/adr/0009-reported-gems-count.md); the page and the service that receive them are still to write              |
+| The site online, to open and to install                         | still to do                                                                                                                                           |
 
 ## Your data stays with you
 

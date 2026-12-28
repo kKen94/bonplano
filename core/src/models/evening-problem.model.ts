@@ -14,6 +14,8 @@ export interface EveningTerms {
   readonly worthSpending: number;
   /** How many points an evening loses for every hundredth of that cost it leaves in the purse. */
   readonly unspentWeight: number;
+  /** How many points it loses for every hundredth of what it costs that is out of balance. */
+  readonly imbalanceWeight: number;
 }
 
 /** An evening to put together, with the numbers that stay the same while it is looked for. */

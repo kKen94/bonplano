@@ -125,6 +125,18 @@ describe('proposeEvenings', () => {
     expect(propose(city, asked)[0]?.at(-1)).toBe('concert');
   });
 
+  it('Given somebody who would rather spend, When only the beds get dearer, Then the evening stays on one level', () => {
+    const city = offer({
+      stays: [stay('usual', { price: 110 }), stay('dear', { price: 145, quality: 90 }), stay('palace', { price: 480 })],
+      dinners: [dinner('dinner', { price: 45 })],
+    });
+    const [evening] = proposeEvenings(city, request({ budget: 650, spendMore: true }));
+
+    // The palace would use the budget up, and take over three quarters of it: more than anybody spends beside that dinner.
+    expect(evening?.stay?.id).toBe('dear');
+    expect(evening?.balanced).toBe(true);
+  });
+
   it('Given somebody who would rather spend, When a dearer evening is a little worse, Then it is the first', () => {
     const dinners = [dinner('good', { price: 20 }), dinner('dear', { price: 35, quality: 70 })];
     const [usual, spending] = [false, true].map(spendMore => propose(offer({ dinners }), { spendMore })[0]);

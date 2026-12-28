@@ -5,7 +5,7 @@ The app, for the web, iOS and Android from one code base, on Expo and Expo Route
 
 | Command                      | What it does                                                                                       |
 | ---------------------------- | -------------------------------------------------------------------------------------------------- |
-| `npm start -w client`        | the app while you work on it: `w` opens the web                                                    |
+| `npm start -w client`        | the app while you work on it, with the cities that are in `data`: `w` opens the web                |
 | `npm test -w client`         | the tests, on an imitation of a phone                                                              |
 | `npm run build -w client`    | the site, in `client/dist`: English at the root, the others in a folder each                       |
 | `npm run pictures -w client` | the icons, from the logo, and the picture of the README, from the built site                       |
@@ -17,6 +17,16 @@ Salmon with night-blue text by day, night blue with salmon buttons by night, as 
 [src/theme/palettes.ts](src/theme/palettes.ts), named by what they are for, and a test measures the contrast of each
 text on what is behind it. On the web they become CSS variables
 ([css-palette.helper.ts](src/helpers/css-palette.helper.ts)), so a page opens in the right scheme from the first moment.
+
+The drawings are lines of a few points in [src/constants/icons.ts](src/constants/icons.ts): the web draws them as they
+are, and a phone uses the picture that the same command of the icons makes from them.
+
+## The pages
+
+There are three: the question, the proposals and one proposal. What somebody asks is in the address, so each of them can
+be opened by itself, reloaded and sent: [ADR 0015](../docs/adr/0015-a-plan-is-in-its-address.md) says why. The files of
+a city are copied from [data](../data/README.md) into `public/cities` when the app starts or is built: correct them
+there, not in the copy.
 
 ## The texts
 

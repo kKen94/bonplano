@@ -59,7 +59,7 @@ In `client/src`:
 | `components` | the pieces of a page, one per file: they draw, and keep only what is being typed |
 | `styles`     | how a page or a component looks, one file each                                   |
 | `hooks`      | what a component needs from React or from the phone                              |
-| `helpers`    | functions that draw nothing: formats, sizes, which language to use               |
+| `helpers`    | functions that draw nothing: formats, words, the question in the address         |
 | `constants`  | fixed values, with the reason beside them; the product's name is in `product.ts` |
 | `models`     | types, those of what a component takes included                                  |
 | `theme`      | colours and fonts                                                                |
@@ -67,5 +67,15 @@ In `client/src`:
 
 A file that ends in `.web.ts` replaces its namesake on the web.
 
-In `client/scripts`, `build-site.ts` builds the site once per language, and `draw-pictures.ts` draws the icons and the
-picture of the README from the logo and from the built site.
+In `client/scripts`, `copy-cities.ts` puts the files of `data` that the app reads in `client/public/cities`, which git
+ignores; `build-site.ts` builds the site once per language; `draw-pictures.ts` draws the icons and the picture of the
+README from the logo and from the built site.
+
+## From a question to a plan
+
+1. The form writes the question in the address of the page, and every page reads it from there
+   ([0015](adr/0015-a-plan-is-in-its-address.md)): `question-address.helper.ts` is the only one that knows how.
+2. `city-data.helper.ts` downloads the files of the city, once.
+3. `search.helper.ts` asks `core` for one proposal at a time, and the page is drawn after each one.
+4. A page draws a plan from two things: the plan that `core` made, with the ids of the places, and the files of the
+   city, with their names and the reasons.

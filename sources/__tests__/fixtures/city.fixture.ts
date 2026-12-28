@@ -21,6 +21,7 @@ export function facts(changes: Partial<CityFacts> = {}): CityFacts {
   return {
     id: 'a-city',
     name: 'A city',
+    language: 'it',
     timeZone: 'Europe/Rome',
     currency: 'EUR',
     times: {

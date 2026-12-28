@@ -1,0 +1,84 @@
+import type { DayPart } from 'core';
+import type { TFunction } from 'i18next';
+import { BAR_CATEGORIES, EVENT_CATEGORIES, VISIT_CATEGORIES } from '@/constants/categories';
+import { DINNER_TIMES, PARTS_OF_SECTION } from '@/constants/question';
+import { formatTime } from '@/helpers/clock.helper';
+import { toggled } from '@/helpers/toggled.helper';
+import type { CityEntry } from '@/models/city-data.model';
+import type { Draft } from '@/models/question.model';
+import type { TasteGroup } from '@/models/taste-group.model';
+
+/** The parts of the day that a question is about, whatever way it was asked. */
+export function partsAsked({ length, parts, sections }: Draft): readonly DayPart[] {
+  switch (length) {
+    case 'day':
+      return parts;
+    case 'trip':
+      return sections.flatMap(section => PARTS_OF_SECTION[section]);
+    case 'evening':
+      return [
+        ...(sections.includes('eat') ? (['dinner'] as const) : []),
+        ...(sections.includes('fun') ? (['evening'] as const) : []),
+      ];
+  }
+}
+
+/** The tastes worth asking about: nobody picks a museum for a night out, or a cocktail for a morning. */
+export function tasteGroups(draft: Draft, t: TFunction): TasteGroup[] {
+  const parts = partsAsked(draft);
+  const byDay = parts.includes('morning') || parts.includes('afternoon');
+  const byNight = parts.includes('evening');
+
+  return [
+    ...(byDay || byNight
+      ? [
+          {
+            key: 'events' as const,
+            title: t('form.events'),
+            options: EVENT_CATEGORIES.map(value => ({ value, label: t(`event.${value}`) })),
+          },
+        ]
+      : []),
+    ...(byNight
+      ? [
+          {
+            key: 'bars' as const,
+            title: t('form.bars'),
+            options: BAR_CATEGORIES.map(value => ({ value, label: t(`bar.${value}`) })),
+          },
+        ]
+      : []),
+    ...(byDay
+      ? [
+          {
+            key: 'visits' as const,
+            title: t('form.visits'),
+            options: VISIT_CATEGORIES.map(value => ({ value, label: t(`visit.${value}`) })),
+          },
+        ]
+      : []),
+  ];
+}
+
+/** The times that dinner can start at, in minutes after midnight, from when a city begins to have it. */
+export function dinnerTimes({ times }: Pick<CityEntry, 'times'>): number[] {
+  const { after, step } = DINNER_TIMES;
+  const { earliest, latest } = times.dinner;
+
+  return Array.from(
+    { length: Math.floor((latest + after - earliest) / step) + 1 },
+    (_, index) => earliest + index * step,
+  );
+}
+
+/** A dinner time as the form writes it: the empty text is any time. */
+export function timeValue(minutes: number | null): string {
+  return minutes === null ? '' : formatTime(minutes);
+}
+
+/** Turns something on or off. The last one that is on stays: nobody asks for nothing. */
+export function toggledButOne<Value>(list: readonly Value[], value: Value, order: readonly Value[]): Value[] {
+  const next = toggled(list, value);
+
+  return order.filter(item => (next.length === 0 ? list : next).includes(item));
+}

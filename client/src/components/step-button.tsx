@@ -6,7 +6,7 @@ import type { StepButtonProps } from '@/models/step-button-props.model';
 import { styles } from '@/styles/step-button.styles';
 
 /** A round button that moves an amount by one step. */
-export function StepButton({ sign, label, disabled, onPress }: StepButtonProps): ReactElement {
+export function StepButton({ sign, label, small = false, disabled, onPress }: StepButtonProps): ReactElement {
   const palette = usePalette();
 
   return (
@@ -17,7 +17,8 @@ export function StepButton({ sign, label, disabled, onPress }: StepButtonProps):
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: palette.well },
+        small ? styles.small : styles.large,
+        { backgroundColor: small ? palette.card : palette.well },
         pressed && styles.pressed,
         disabled && styles.disabled,
       ]}

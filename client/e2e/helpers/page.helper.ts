@@ -19,13 +19,20 @@ export async function openFirstPage(page: Page, language: Language): Promise<Loc
   return field;
 }
 
+/** A phrase of the texts, with its blanks filled in. */
+export function filled(phrase: string, values: Readonly<Record<string, string | number>>): string {
+  return Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{{${name}}}`, String(value)), phrase);
+}
+
 /**
  * What cannot be read whole: it goes past the sides of the window, or its own box cuts it, with dots or without. A scroll
- * view does it without a sign: the page's own width stays right.
+ * view does it without a sign: the page's own width stays right. The card of a proposal cuts the longest names, and leads
+ * to the page that has them whole.
  */
 export async function cutOff(page: Page): Promise<string[]> {
   return page.evaluate(() =>
     [...document.querySelectorAll('main *')]
+      .filter(element => !element.closest('a[href*="/plan?"]') || getComputedStyle(element).textOverflow !== 'ellipsis')
       .filter(element => {
         const { left, right } = element.getBoundingClientRect();
         const pastTheEdge = Math.round(left) < 0 || Math.round(right) > window.innerWidth;
@@ -37,6 +44,31 @@ export async function cutOff(page: Page): Promise<string[]> {
       })
       .map(element => element.outerHTML.slice(0, 120)),
   );
+}
+
+/** The words that begin on a line and end on another: a column too narrow for them breaks them wherever it is. */
+export async function brokenWords(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const nodes = document.createTreeWalker(document.querySelector('main') ?? document.body, NodeFilter.SHOW_TEXT);
+    const broken: string[] = [];
+    while (nodes.nextNode()) {
+      const { currentNode } = nodes;
+      // What is only for a screen reader has no size.
+      if (currentNode.parentElement?.closest('[aria-live]')) {
+        continue;
+      }
+      for (const { 0: word, index } of (currentNode.textContent ?? '').matchAll(/[\p{L}\p{N}]+/gu)) {
+        const range = document.createRange();
+        range.setStart(currentNode, index);
+        range.setEnd(currentNode, index + word.length);
+        if (new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size > 1) {
+          broken.push(word);
+        }
+      }
+    }
+
+    return broken;
+  });
 }
 
 /** The pairs of elements that are drawn one over the other. */

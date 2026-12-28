@@ -2,11 +2,14 @@ import type { Palette } from '@/models/palette.model';
 import type { Scheme } from '@/models/scheme.model';
 import { PALETTES } from '@/theme/palettes';
 
-/** The least contrast WCAG 2.2 AA asks of a text. */
+type Pair = readonly [keyof Palette, keyof Palette];
+
+/** The least contrast WCAG 2.2 AA asks of a text, and of a shape that says something. */
 const TEXT_CONTRAST = 4.5;
+const SHAPE_CONTRAST = 3;
 
 /** Every text of the app, with what can be behind it. */
-const PAIRS: readonly (readonly [keyof Palette, keyof Palette])[] = [
+const TEXTS: readonly Pair[] = [
   ['ink', 'ground'],
   ['ink', 'card'],
   ['ink', 'well'],
@@ -14,6 +17,7 @@ const PAIRS: readonly (readonly [keyof Palette, keyof Palette])[] = [
   ['ink', 'offer'],
   ['soft', 'ground'],
   ['soft', 'card'],
+  ['soft', 'well'],
   ['soft', 'input'],
   ['link', 'ground'],
   ['link', 'card'],
@@ -22,6 +26,19 @@ const PAIRS: readonly (readonly [keyof Palette, keyof Palette])[] = [
   ['onEat', 'eat'],
   ['onSleep', 'sleep'],
   ['onFun', 'fun'],
+  ['onChosen', 'chosen'],
+  ['onTag', 'tag'],
+];
+
+/** The ring around what is picked, and the bar of the money, with what is around them. */
+const SHAPES: readonly Pair[] = [
+  ['ring', 'ground'],
+  ['ring', 'card'],
+  ['ring', 'well'],
+  ...(['eatBar', 'sleepBar', 'funBar', 'ridesBar'] as const).flatMap((bar): Pair[] => [
+    [bar, 'ground'],
+    [bar, 'card'],
+  ]),
 ];
 
 function luminance(color: string): number {
@@ -39,9 +56,13 @@ function contrast(one: string, other: string): number {
 }
 
 describe.each<Scheme>(['light', 'dark'])('the %s palette', scheme => {
-  it.each(PAIRS)('Given %s on %s, When it is read, Then the contrast is enough', (text, behind) => {
-    const palette = PALETTES[scheme];
+  const palette = PALETTES[scheme];
 
+  it.each(TEXTS)('Given %s on %s, When it is read, Then the contrast is enough', (text, behind) => {
     expect(contrast(palette[text], palette[behind])).toBeGreaterThanOrEqual(TEXT_CONTRAST);
+  });
+
+  it.each(SHAPES)('Given %s on %s, When it is seen, Then it stands out', (shape, behind) => {
+    expect(contrast(palette[shape], palette[behind])).toBeGreaterThanOrEqual(SHAPE_CONTRAST);
   });
 });

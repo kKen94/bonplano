@@ -15,6 +15,7 @@ const TERMS: EveningTerms = {
   rideFare: { amount: 2.3, estimated: true },
   worthSpending: 1.5,
   unspentWeight: 1,
+  imbalanceWeight: 6,
 };
 
 function best(
@@ -206,7 +207,11 @@ describe('bestEvening', () => {
       [12000, 20000, 60000].map(budget => [seed, budget] as const),
     ),
   )('Given made-up city %i and a budget of %i cents, When the best is found, Then none is better', (seed, budget) => {
-    const terms = { ...TERMS, budget, ...(seed % 2 === 0 ? {} : { worthSpending: 3, unspentWeight: 3 }) };
+    const terms = {
+      ...TERMS,
+      budget,
+      ...(seed % 2 === 0 ? {} : { worthSpending: 3, unspentWeight: 3, imbalanceWeight: 24 }),
+    };
     const pools = buildPools(madeUpCity(seed), request());
     const scores = pools.stays.flatMap(one =>
       pools.dinners.flatMap(two =>

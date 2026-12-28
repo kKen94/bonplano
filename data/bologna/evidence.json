@@ -814,7 +814,7 @@
           ],
           "prices": [
             {
-              "item": "pasto intero secondo scattidigusto.it",
+              "item": "meal:scattidigusto.it",
               "amount": 45.0,
               "url": "https://www.scattidigusto.it/migliori-trattorie-bologna-mangi-bene-spendi-poco",
               "date": "2023-03-03"
@@ -1437,7 +1437,7 @@
           ],
           "prices": [
             {
-              "item": "pasto intero secondo scattidigusto.it",
+              "item": "meal:scattidigusto.it",
               "amount": 32.5,
               "url": "https://www.scattidigusto.it/dove-mangiare-i-tortellini-in-brodo-a-bologna",
               "date": "2024-01-12"
@@ -2818,7 +2818,7 @@
           ],
           "prices": [
             {
-              "item": "pasto intero secondo scattidigusto.it",
+              "item": "meal:scattidigusto.it",
               "amount": 42.5,
               "url": "https://www.scattidigusto.it/migliori-trattorie-fuori-bologna",
               "date": "2024-03-02"
@@ -4000,7 +4000,7 @@
           ],
           "prices": [
             {
-              "item": "pasto intero secondo scattidigusto.it",
+              "item": "meal:scattidigusto.it",
               "amount": 30.0,
               "url": "https://www.scattidigusto.it/migliori-trattorie-bologna-mangi-bene-spendi-poco",
               "date": "2023-03-03"
@@ -4981,7 +4981,7 @@
           ],
           "prices": [
             {
-              "item": "pasto intero secondo scattidigusto.it",
+              "item": "meal:scattidigusto.it",
               "amount": 15,
               "url": "https://www.scattidigusto.it/dove-mangiare-i-tortellini-in-brodo-a-bologna",
               "date": "2024-01-12"
@@ -6989,7 +6989,7 @@
           ],
           "prices": [
             {
-              "item": "pasto intero secondo scattidigusto.it",
+              "item": "meal:scattidigusto.it",
               "amount": 25,
               "url": "https://www.scattidigusto.it/dove-mangiare-i-tortellini-in-brodo-a-bologna",
               "date": "2024-01-12"
@@ -7031,7 +7031,7 @@
           ],
           "prices": [
             {
-              "item": "pasto intero secondo scattidigusto.it",
+              "item": "meal:scattidigusto.it",
               "amount": 30.0,
               "url": "https://www.scattidigusto.it/migliori-trattorie-bologna-mangi-bene-spendi-poco",
               "date": "2023-03-03"
@@ -7060,7 +7060,7 @@
           ],
           "prices": [
             {
-              "item": "pasto intero secondo scattidigusto.it",
+              "item": "meal:scattidigusto.it",
               "amount": 27.5,
               "url": "https://www.scattidigusto.it/migliori-trattorie-bologna-mangi-bene-spendi-poco",
               "date": "2023-03-03"
@@ -7110,7 +7110,7 @@
           ],
           "prices": [
             {
-              "item": "pasto intero secondo scattidigusto.it",
+              "item": "meal:scattidigusto.it",
               "amount": 32.5,
               "url": "https://www.scattidigusto.it/migliori-trattorie-bologna-mangi-bene-spendi-poco",
               "date": "2023-03-03"
@@ -7174,7 +7174,7 @@
           ],
           "prices": [
             {
-              "item": "pasto intero secondo scattidigusto.it",
+              "item": "meal:scattidigusto.it",
               "amount": 20.0,
               "url": "https://www.scattidigusto.it/migliori-trattorie-bologna-mangi-bene-spendi-poco",
               "date": "2023-03-03"
@@ -7292,7 +7292,7 @@
           ],
           "prices": [
             {
-              "item": "pasto intero secondo scattidigusto.it",
+              "item": "meal:scattidigusto.it",
               "amount": 30.0,
               "url": "https://www.scattidigusto.it/migliori-trattorie-bologna-mangi-bene-spendi-poco",
               "date": "2023-03-03"
@@ -7401,7 +7401,7 @@
           ],
           "prices": [
             {
-              "item": "pasto intero secondo scattidigusto.it",
+              "item": "meal:scattidigusto.it",
               "amount": 35.0,
               "url": "https://www.scattidigusto.it/migliori-trattorie-bologna-mangi-bene-spendi-poco",
               "date": "2023-03-03"
@@ -7486,7 +7486,7 @@
           ],
           "prices": [
             {
-              "item": "pasto intero secondo scattidigusto.it",
+              "item": "meal:scattidigusto.it",
               "amount": 27.5,
               "url": "https://www.scattidigusto.it/migliori-trattorie-bologna-mangi-bene-spendi-poco",
               "date": "2023-03-03"
@@ -7539,7 +7539,7 @@
           ],
           "prices": [
             {
-              "item": "pasto intero secondo scattidigusto.it",
+              "item": "meal:scattidigusto.it",
               "amount": 35.0,
               "url": "https://www.scattidigusto.it/migliori-trattorie-fuori-bologna",
               "date": "2024-03-02"
@@ -7672,7 +7672,7 @@
           ],
           "prices": [
             {
-              "item": "pasto intero secondo scattidigusto.it",
+              "item": "meal:scattidigusto.it",
               "amount": 30.0,
               "url": "https://www.scattidigusto.it/migliori-trattorie-bologna-mangi-bene-spendi-poco",
               "date": "2023-03-03"
@@ -7700,7 +7700,7 @@
           ],
           "prices": [
             {
-              "item": "pasto intero secondo scattidigusto.it",
+              "item": "meal:scattidigusto.it",
               "amount": 30.0,
               "url": "https://www.scattidigusto.it/migliori-trattorie-bologna-mangi-bene-spendi-poco",
               "date": "2023-03-03"
@@ -7808,7 +7808,7 @@
           ],
           "prices": [
             {
-              "item": "pasto intero secondo scattidigusto.it",
+              "item": "meal:scattidigusto.it",
               "amount": 22.5,
               "url": "https://www.scattidigusto.it/migliori-trattorie-bologna-mangi-bene-spendi-poco",
               "date": "2023-03-03"

@@ -6,6 +6,8 @@ import type { RideFare } from './ride-fare.model.ts';
 export interface City {
   readonly id: string;
   readonly name: string;
+  /** The language that people speak there, as "it": what the guides praise is written in it. */
+  readonly language: string;
   /** Where its time is read, as "Europe/Rome". */
   readonly timeZone: string;
   /** As "EUR". */

@@ -1,25 +1,24 @@
 import type { PropsWithChildren, ReactElement } from 'react';
-import { ScrollView, Text } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Text } from 'react-native';
+import { Screen } from '@/components/screen';
 import { PRODUCT_NAME } from '@/constants/product';
+import { usePageFocus } from '@/hooks/use-page-focus';
 import { usePalette } from '@/hooks/use-palette';
-
 import type { PageProps } from '@/models/page-props.model';
 import { styles } from '@/styles/page.styles';
 
-/** What every page is drawn in: one column, with the name of the app and the title on top. */
-export function Page({ title, children }: PropsWithChildren<PageProps>): ReactElement {
+/** A page that somebody can start from, with the name of the app and the title on top. */
+export function Page({ title, dock, children }: PropsWithChildren<PageProps>): ReactElement {
   const palette = usePalette();
+  const titleRef = usePageFocus();
 
   return (
-    <SafeAreaView role="main" style={styles.page}>
-      <ScrollView contentContainerStyle={styles.column} keyboardShouldPersistTaps="handled">
-        <Text style={[styles.brand, { color: palette.ink }]}>{PRODUCT_NAME}</Text>
-        <Text role="heading" aria-level={1} style={[styles.title, { color: palette.ink }]}>
-          {title}
-        </Text>
-        {children}
-      </ScrollView>
-    </SafeAreaView>
+    <Screen dock={dock}>
+      <Text style={[styles.brand, { color: palette.ink }]}>{PRODUCT_NAME}</Text>
+      <Text ref={titleRef} role="heading" aria-level={1} style={[styles.title, { color: palette.ink }]}>
+        {title}
+      </Text>
+      {children}
+    </Screen>
   );
 }

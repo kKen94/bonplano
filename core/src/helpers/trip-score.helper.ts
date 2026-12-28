@@ -1,4 +1,4 @@
-import { BALANCED_WITHIN, IMBALANCE_WEIGHT, NEEDED_POINTS } from '../constants.ts';
+import { BALANCED_WITHIN, IMBALANCE_WEIGHTS, NEEDED_POINTS } from '../constants.ts';
 import type { DayPart } from '../models/day-part.model.ts';
 import type { StayChoice } from '../models/trip-choices.model.ts';
 import type { DayDraft, TripDraft } from '../models/trip-draft.model.ts';
@@ -33,7 +33,7 @@ export function isBalanced(problem: TripProblem, { days, stay }: TripDraft): boo
 
 /** What a trip loses when some cents go to a part beyond its limit, in points. */
 export function lossBeyond({ purse, weight }: TripProblem, cents: number): number {
-  return (IMBALANCE_WEIGHT * weight * 100 * Math.max(0, cents)) / Math.max(1, purse);
+  return (IMBALANCE_WEIGHTS.usually * weight * 100 * Math.max(0, cents)) / Math.max(1, purse);
 }
 
 /** How many cents go to a part beyond its limit, all together. */

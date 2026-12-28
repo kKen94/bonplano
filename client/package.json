@@ -7,7 +7,7 @@
   "license": "MIT",
   "main": "expo-router/entry",
   "scripts": {
-    "start": "expo start",
+    "start": "node scripts/copy-cities.ts && expo start",
     "typecheck": "tsc -p .",
     "test": "jest",
     "build": "node scripts/build-site.ts",

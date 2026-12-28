@@ -1,0 +1,288 @@
+import { userEvent, within } from '@testing-library/react-native';
+import { screen } from 'expo-router/testing-library';
+import { generateMetadata } from '@/app/plan';
+import { MOST_SWAPS } from '@/constants/question';
+import type { Question } from '@/models/question.model';
+import { openApp } from '../fixtures/app.fixture';
+import { CITY, EVERYTHING, ONE_EVENING, SUNDAY, TRATTORIA, away } from '../fixtures/city.fixture';
+import { addressOf } from '../fixtures/question.fixture';
+import { serve, serveNever, serveNothing } from '../fixtures/site.fixture';
+import { wordsOf } from '../fixtures/words.fixture';
+
+const user = userEvent.setup();
+
+const TRIP = { length: 'trip', nights: 1, budget: 400 } as const;
+
+let address: () => URL;
+
+async function open(changes: Partial<Question> = {}, plan: Readonly<Record<string, string>> = {}): Promise<void> {
+  address = await openApp(addressOf('/plan', changes, plan));
+}
+
+const button = (name: string | RegExp): ReturnType<typeof screen.findByRole> => screen.findByRole('button', { name });
+const title = (name: string): ReturnType<typeof screen.findByRole> => screen.findByRole('heading', { name });
+
+/** What the box of a place says, from the first line to the last. */
+async function textsOf(name: RegExp): Promise<string[]> {
+  return wordsOf(within(await button(name)).getAllByText(/./));
+}
+
+describe('the page of an evening', () => {
+  it('Given an evening, When its page opens, Then it says what it is, what it costs and where the money goes', async () => {
+    serve(ONE_EVENING);
+    await open({ budget: 210 });
+
+    expect(await title('Local cooking + concert')).toBeOnTheScreen();
+    expect(screen.getByText('Sampletown, Sat, Jan 16, for 2')).toBeOnTheScreen();
+    expect(screen.getByText('€184 for 2, all included')).toBeOnTheScreen();
+    ['Sleep €94', 'Eat €60', 'Go out €30'].forEach(part => {
+      expect(screen.getByText(part)).toBeOnTheScreen();
+    });
+    expect(screen.queryByText(/^Transport/)).toBeNull();
+    expect(screen.getByText('€26 of your budget left')).toBeOnTheScreen();
+    expect(screen.getByText('€90 of this is an estimate: open each stop to see why.')).toBeOnTheScreen();
+  });
+
+  it('Given an evening, When it is read, Then there is every stop, how to get there, and the bed', async () => {
+    serve({ ...ONE_EVENING, places: [{ ...TRATTORIA, position: away(5) }] });
+    await open();
+
+    expect(await textsOf(/Trattoria Alfa/)).toEqual(['20:00–21:30', 'Trattoria Alfa', 'Local cooking', '€60']);
+    expect(await textsOf(/The quartet/)).toEqual(['21:45–23:15', 'The quartet', 'Concert', '€30']);
+    expect(await textsOf(/Whole place/)).toEqual([
+      '1 night',
+      'Whole place, Centre',
+      '4.9 out of 5, 120 reviews on Airbnb',
+      '€94',
+      'estimate',
+    ]);
+    ['5 minutes on foot from your bed', '5 minutes on foot', 'Then your bed is next door'].forEach(way => {
+      expect(screen.getByText(way)).toBeOnTheScreen();
+    });
+    expect(screen.queryByText(/of your budget left/)).toBeNull();
+  });
+
+  it('Given a stop, When it is touched, Then why it is there opens, and closes when it is touched again', async () => {
+    serve(ONE_EVENING);
+    await open();
+
+    await user.press(await button(/Trattoria Alfa/));
+
+    expect(await button(/Trattoria Alfa/)).toBeExpanded();
+    expect(screen.getByRole('heading', { name: 'Why it is here' })).toBeOnTheScreen();
+    expect(screen.getByText('What they praise: tagliatelle, lasagne')).toBeOnTheScreen();
+    expect(screen.getByRole('link', { name: /Its website/ })).toHaveProp('href', 'https://trattoria-alfa.example');
+
+    await user.press(await button(/Trattoria Alfa/));
+
+    expect(await button(/Trattoria Alfa/)).toBeCollapsed();
+    expect(screen.queryByRole('heading', { name: 'Why it is here' })).toBeNull();
+  });
+
+  it('Given a bed with a tax, When it is touched, Then there is its bill, line by line', async () => {
+    serve(ONE_EVENING);
+    await open();
+
+    await user.press(await button(/Whole place/));
+
+    const bill = within(screen.getByLabelText('The bill')).getAllByText(/./);
+    expect(wordsOf(bill)).toEqual(['Price', '€90', 'Tourist tax', '€4']);
+    expect(screen.getByText('This is what a usual night costs: check yours on its page.')).toBeOnTheScreen();
+  });
+
+  it('Given a market, When it is in a plan, Then it is free, and not nothing', async () => {
+    serve({ ...EVERYTHING, places: [], exhibitions: [] });
+    await open({ length: 'day', date: SUNDAY, parts: ['morning'] });
+
+    expect(await textsOf(/The market/)).toEqual(['10:00–11:30', 'The market', 'Event', 'free']);
+  });
+
+  it('Given a ride whose fare nobody knows, When it is in a plan, Then the page says that it is not included', async () => {
+    serve({
+      ...ONE_EVENING,
+      city: { ...CITY, rideFare: null },
+      places: [{ ...TRATTORIA, position: away(40) }],
+      events: [],
+    });
+    await open({ sections: ['eat', 'sleep'] });
+
+    expect(await screen.findByText('Public transport is not included: I do not know the fare.')).toBeOnTheScreen();
+    expect(screen.getByText('By public transport from your bed')).toBeOnTheScreen();
+  });
+
+  it('Given the site being built, When the page is written, Then it has a title and a description', () => {
+    const { description, title: written } = generateMetadata();
+
+    expect(written).toBe('The proposal · Bonplano');
+    expect(description).toContain('how much you want to spend');
+  });
+});
+
+describe('changing a stop', () => {
+  it('Given a dinner, When another one is picked, Then the plan has it, and so does the address', async () => {
+    serve(EVERYTHING);
+    await open();
+    await user.press(await button(/Trattoria Alfa/));
+
+    await user.press(await button('Change this'));
+    expect(screen.getByText('Instead of Trattoria Alfa')).toBeOnTheScreen();
+    await user.press(await button(/Pizzeria Beta/));
+
+    expect(await title('Pizza + concert')).toBeOnTheScreen();
+    expect(screen.queryByText('Trattoria Alfa')).toBeNull();
+    // What was open stays open: it is the new one.
+    expect(await button(/Pizzeria Beta/)).toBeExpanded();
+    expect(screen.getByText('€160 for 2, all included')).toBeOnTheScreen();
+    expect(address().searchParams.get('changes')).toBe('2027-01-16.trattoria.pizzeria');
+  });
+
+  it('Given a bed, When another one is picked, Then only the bed changes, and what else was open is still open', async () => {
+    serve(EVERYTHING);
+    await open();
+    await user.press(await button(/The quartet/));
+    await user.press(await button(/Whole place, Centre/));
+    const [, change] = screen.getAllByRole('button', { name: 'Change this' });
+
+    if (change === undefined) {
+      throw new Error('Each of the two that are open can be changed.');
+    }
+
+    await user.press(change);
+    await user.press(await button(/Shared home, Centre/));
+
+    expect(await button(/The quartet/)).toBeExpanded();
+    expect(screen.getByText('€154 for 2, all included')).toBeOnTheScreen();
+    expect(address().searchParams.get('changes')).toBe('stay.flat.room');
+  });
+
+  it('Given an address with changes, When it is opened, Then the plan has them', async () => {
+    serve(EVERYTHING);
+    await open({}, { n: '1', changes: '2027-01-16.trattoria.sushi,stay.flat.attic' });
+
+    expect(await title('Japanese food + concert')).toBeOnTheScreen();
+    expect(await button(/Whole place, North/)).toBeOnTheScreen();
+  });
+
+  it('Given the only trattoria there is, When somebody wants another one, Then the page says that there is none', async () => {
+    serve(ONE_EVENING);
+    await open();
+    await user.press(await button(/Trattoria Alfa/));
+
+    await user.press(await button('Change this'));
+
+    expect(screen.getByText('Nothing else fits the times and the budget.')).toBeOnTheScreen();
+  });
+
+  it('Given a place that costs the same, When it is offered, Then the page says so', async () => {
+    const twin = { ...TRATTORIA, id: 'twin', name: 'Trattoria Alfa Due' };
+    serve({ ...ONE_EVENING, places: [TRATTORIA, twin] });
+    await open();
+    await user.press(await button(/Trattoria Alfa/));
+
+    await user.press(await button('Change this'));
+
+    expect(await textsOf(/same price/)).toEqual(['Trattoria Alfa Due', 'Local cooking, 20:00', 'same price']);
+  });
+
+  it('Given as many changes as an address can have, When a stop is open, Then it cannot be changed', async () => {
+    serve(ONE_EVENING);
+    await open({}, { changes: Array.from({ length: MOST_SWAPS }, () => 'stay.a.b').join() });
+
+    await user.press(await button(/Trattoria Alfa/));
+
+    expect(screen.getByRole('heading', { name: 'Why it is here' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Change this' })).toBeNull();
+  });
+});
+
+describe('the page of a trip', () => {
+  it('Given two days, When the other one is picked, Then the page shows it, and the address says which', async () => {
+    serve(EVERYTHING);
+    await open(TRIP);
+    expect(await title('Saturday, January 16')).toBeOnTheScreen();
+    expect(await button('16 Sat')).toBeSelected();
+    expect(await textsOf(/Whole place|Shared home/)).toContain('1 night');
+
+    await user.press(await button('17 Sun'));
+
+    expect(await title('Sunday, January 17')).toBeOnTheScreen();
+    expect(screen.queryByRole('heading', { name: 'Saturday, January 16' })).toBeNull();
+    expect(address().searchParams.get('day')).toBe('2027-01-17');
+  });
+
+  it('Given a stop of a day, When it is touched, Then its titles are one level under the title of the day', async () => {
+    serve(ONE_EVENING);
+    await open(TRIP);
+    expect(await title('Saturday, January 16')).toHaveProp('aria-level', 2);
+
+    await user.press(await button(/Trattoria Alfa/));
+
+    expect(screen.getByRole('heading', { name: 'Why it is here' })).toHaveProp('aria-level', 3);
+  });
+
+  it('Given a city with little in it, When a part of a day is empty, Then the page says that it is free', async () => {
+    serve(ONE_EVENING);
+    await open(TRIP);
+
+    expect(
+      await screen.findByText('Left free: afternoon. I find nothing good that is open and within the budget.'),
+    ).toBeOnTheScreen();
+  });
+
+  it('Given only beds, When somebody asks for those, Then there is nothing to walk back from', async () => {
+    serve({ ...ONE_EVENING, places: [], events: [] });
+    await open({ ...TRIP, sections: ['sleep'] });
+
+    expect(await title('Whole place, Centre')).toBeOnTheScreen();
+    expect(screen.queryByText(/your bed/)).toBeNull();
+  });
+});
+
+describe('from a proposal to another', () => {
+  it('Given the second of some, When the next one is picked, Then it takes its place', async () => {
+    serve(EVERYTHING);
+    await open({}, { n: '2' });
+    expect(await screen.findByRole('link', { name: 'Previous: Local cooking + concert' })).toBeOnTheScreen();
+
+    await user.press(await screen.findByRole('link', { name: /^Next: / }));
+
+    expect(address().searchParams.get('n')).toBe('3');
+    expect(await screen.findByRole('link', { name: /^Previous: / })).toBeOnTheScreen();
+  });
+
+  it('Given a proposal that is not there any more, When its page opens, Then it leads to the ones there are', async () => {
+    serve(ONE_EVENING);
+    await open({}, { n: '4' });
+    expect(await title('This proposal is no longer there')).toBeOnTheScreen();
+
+    const [, back] = screen.getAllByRole('link', { name: 'Back to the proposals' });
+    if (back === undefined) {
+      throw new Error('There is one more way back than the one on top.');
+    }
+    await user.press(back);
+
+    expect(address().pathname).toBe('/plans');
+  });
+
+  it('Given a number that is not one, When the page opens, Then it is the first proposal', async () => {
+    serve(ONE_EVENING);
+    await open({}, { n: 'first' });
+
+    expect(await title('Local cooking + concert')).toBeOnTheScreen();
+  });
+
+  it('Given a slow connection, When the page opens, Then it says what it is waiting for', async () => {
+    serveNever();
+    await open();
+
+    expect(screen.getByRole('heading', { name: 'The proposal' })).toBeOnTheScreen();
+    expect(screen.getByText('Getting the places, the beds and the events')).toBeOnTheScreen();
+  });
+
+  it('Given no connection, When the page opens, Then somebody can try again', async () => {
+    serveNothing();
+    await open();
+
+    expect(await button('Try again')).toBeOnTheScreen();
+  });
+});

@@ -1,9 +1,11 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { BASE_LANGUAGE } from '../src/constants/languages.ts';
 import { PRODUCT_NAME } from '../src/constants/product.ts';
 import { allLanguages, pageAddress } from '../src/helpers/language.helper.ts';
 import type { Language } from '../src/models/language.model.ts';
 import { PALETTES } from '../src/theme/palettes.ts';
+import { copyCities } from './helpers/copy-cities.helper.ts';
 
 /** What a phone reads when somebody installs the site: its name, its icon and the page it opens with. */
 function manifest(language: Language): string {
@@ -31,6 +33,8 @@ function manifest(language: Language): string {
   });
 }
 
+copyCities();
+
 // One build per language (ADR 0008): the base one first, at the root of the site, because each build empties its folder.
 for (const language of allLanguages()) {
   const folder = `dist${pageAddress(language, '/')}`;
@@ -41,4 +45,9 @@ for (const language of allLanguages()) {
     stdio: 'inherit',
   });
   writeFileSync(`${folder}manifest.webmanifest`, manifest(language));
+
+  if (language !== BASE_LANGUAGE) {
+    // The cities are the same in every language, and every page reads them at the root.
+    rmSync(`${folder}cities`, { recursive: true });
+  }
 }

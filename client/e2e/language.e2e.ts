@@ -1,6 +1,7 @@
 import { join } from 'node:path';
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { textsOf } from './helpers/page.helper';
+import { test } from './helpers/test.helper';
 
 test.describe('With an Italian browser', () => {
   test.use({ locale: 'it-IT' });

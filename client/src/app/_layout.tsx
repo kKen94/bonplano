@@ -2,9 +2,11 @@ import { useFonts } from 'expo-font';
 import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { hideAsync, preventAutoHideAsync } from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { type ReactElement, useEffect } from 'react';
+import { type ReactElement, useEffect, useState } from 'react';
 import '@/i18n';
+import { MemoryContext } from '@/constants/memory-context';
 import { PRODUCT_NAME } from '@/constants/product';
+import { createMemory } from '@/helpers/memory.helper';
 import { useAppLanguage } from '@/hooks/use-app-language';
 import { usePalette } from '@/hooks/use-palette';
 import { FONT_FILES } from '@/theme/fonts';
@@ -15,6 +17,7 @@ void preventAutoHideAsync();
 export default function RootLayout(): ReactElement | null {
   const [loaded, error] = useFonts(FONT_FILES);
   const palette = usePalette();
+  const [memory] = useState(createMemory);
   useAppLanguage();
   // Without its fonts the app is less pretty, and works all the same.
   const ready = loaded || error !== null;
@@ -32,7 +35,9 @@ export default function RootLayout(): ReactElement | null {
   return (
     <ThemeProvider value={{ ...DefaultTheme, colors: { ...DefaultTheme.colors, background: palette.ground } }}>
       <StatusBar style="auto" />
-      <Stack screenOptions={{ headerShown: false, title: PRODUCT_NAME }} />
+      <MemoryContext value={memory}>
+        <Stack screenOptions={{ headerShown: false, title: PRODUCT_NAME }} />
+      </MemoryContext>
     </ThemeProvider>
   );
 }

@@ -23,9 +23,15 @@ export const ICONS: readonly Icon[] = [
   { file: 'public/icon-512.png', size: 512, sweet: COLOURED, ground: NIGHT, scale: INSIDE_A_CIRCLE },
 ];
 
+/** The drawings of the app as pictures: their side in pixels, enough for the largest one on the sharpest screens. */
+export const LINE_ICON_SIZE = 216;
+
 /** What a browser wants to be told of the site's files, by how their names end. */
 export const MIME: Readonly<Record<string, string>> = {
   '.html': 'text/html',
   '.js': 'text/javascript',
   '.svg': 'image/svg+xml',
 };
+
+/** The phone in the picture of the README. */
+export const PHONE = { width: 360, height: 760 } as const;

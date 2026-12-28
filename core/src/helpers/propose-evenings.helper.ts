@@ -1,4 +1,4 @@
-import { PROPOSALS, UNSPENT_WEIGHTS, WORTH_SPENDING } from '../constants.ts';
+import { IMBALANCE_WEIGHTS, PROPOSALS, UNSPENT_WEIGHTS, WORTH_SPENDING } from '../constants.ts';
 import type { EveningOffer } from '../models/evening-offer.model.ts';
 import type { EveningPlan } from '../models/evening-plan.model.ts';
 import type { EveningTerms } from '../models/evening-problem.model.ts';
@@ -44,5 +44,6 @@ export function termsOf(
     rideFare,
     worthSpending: spendMore ? WORTH_SPENDING.more : WORTH_SPENDING.usually,
     unspentWeight: spendMore ? UNSPENT_WEIGHTS.eveningToSpendMore : UNSPENT_WEIGHTS.evening,
+    imbalanceWeight: spendMore ? IMBALANCE_WEIGHTS.eveningToSpendMore : IMBALANCE_WEIGHTS.usually,
   };
 }

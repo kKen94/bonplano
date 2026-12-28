@@ -1,4 +1,4 @@
-import { IMBALANCE_WEIGHT, MAX_MINUTES_ON_FOOT, MOST_RIDES_IN_AN_EVENING, WAITING, WALKING } from '../constants.ts';
+import { MAX_MINUTES_ON_FOOT, MOST_RIDES_IN_AN_EVENING, WAITING, WALKING } from '../constants.ts';
 import type { EveningPlan, EveningStop } from '../models/evening-plan.model.ts';
 import type { Candidate, EveningPools, NightOut } from '../models/evening-pools.model.ts';
 import type { EveningProblem, EveningTerms } from '../models/evening-problem.model.ts';
@@ -194,7 +194,7 @@ function pointsLost(evening: Evening, bill: Bill, problem: EveningProblem): numb
   const walking = Math.max(0, evening.kilometres + bill.kilometres - WALKING.free);
 
   return (
-    IMBALANCE_WEIGHT * imbalanceOf(evening, bill, problem) +
+    problem.imbalanceWeight * imbalanceOf(evening, bill, problem) +
     lossForUnspent(problem, bill.cents) +
     WALKING.weight * walking +
     WAITING.weight * evening.waiting

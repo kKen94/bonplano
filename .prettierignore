@@ -9,6 +9,8 @@ package-lock.json
 expo-env.d.ts
 client/ios/
 client/android/
+# A copy of data/, made by client/scripts/copy-cities.ts.
+client/public/cities/
 # Written by sources/, one thing on each line.
 data/*/places.json
 data/*/stays.json

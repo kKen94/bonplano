@@ -35,11 +35,31 @@ function textsOf(language: string): Map<string, string> {
   return lines;
 }
 
-/** The keys whose text is the same in another language too, on purpose. None, so far. */
-const SAME_ON_PURPOSE: readonly string[] = [];
+/** The keys whose text is the same in another language too, on purpose: words that everybody uses as they are. */
+const SAME_ON_PURPOSE: readonly string[] = [
+  'cuisine.pizza',
+  'cuisine.ramen',
+  'cuisine.sushi',
+  'dinner.pizza',
+  'dinner.street-food',
+  'event.cinema',
+  'kind.aperitivo',
+  'kind.bar',
+  'kind.cinema',
+  'kind.electronic',
+  'kind.jazz',
+  'kind.musical',
+  'kind.street-food',
+  // It has no words: only what is left to be filled in.
+  'stop.source',
+];
 
-/** What a text leaves to be filled in, for example "{{city}}". */
-const blanks = (text = ''): string[] => (text.match(/{{.*?}}/g) ?? []).sort();
+/** What a text leaves to be filled in, for example "{{city}}". When it is about one thing, a word can say how many. */
+const blanks = (key: string, text = ''): string =>
+  (text.match(/{{.*?}}/g) ?? [])
+    .filter(blank => !(key.endsWith('_one') && blank === '{{count}}'))
+    .sort()
+    .join();
 
 describe('the texts', () => {
   it('Given the languages of the app, When their files are listed, Then each has one, and there are no others', () => {
@@ -60,7 +80,7 @@ describe('the texts', () => {
 
       expect([...texts.keys()].sort()).toEqual([...base.keys()].sort());
       expect([...texts].filter(([, text]) => text.trim() === '')).toEqual([]);
-      expect([...texts].filter(([key, text]) => blanks(text).join() !== blanks(base.get(key)).join())).toEqual([]);
+      expect([...texts].filter(([key, text]) => blanks(key, text) !== blanks(key, base.get(key)))).toEqual([]);
     },
   );
 
