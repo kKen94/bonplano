@@ -1,11 +1,11 @@
-import { type ReactElement, useState } from 'react';
+import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
-import { Action } from '@/components/action';
 import { Bill } from '@/components/bill';
+import { Caution } from '@/components/caution';
 import { FactList } from '@/components/fact-list';
 import { OutLinks } from '@/components/out-links';
-import { SwapsOf } from '@/components/swaps-of';
+import { StopActions } from '@/components/stop-actions';
 import { usePalette } from '@/hooks/use-palette';
 import type { StopDetailsProps } from '@/models/stop-details-props.model';
 import { styles } from '@/styles/stop-details.styles';
@@ -14,8 +14,7 @@ import { styles } from '@/styles/stop-details.styles';
 export function StopDetails({ use, date, id, name, about, costs }: StopDetailsProps): ReactElement {
   const { t } = useTranslation();
   const palette = usePalette();
-  const [changing, setChanging] = useState(false);
-  const { facts, links, reasons, sources } = about;
+  const { caution, facts, links, reasons, sources } = about;
   const { language } = use.data.files.city;
   // Under the title of the day, when there is one.
   const level = use.question.length === 'trip' ? 3 : 2;
@@ -23,6 +22,7 @@ export function StopDetails({ use, date, id, name, about, costs }: StopDetailsPr
   return (
     <View style={styles.details}>
       <FactList facts={facts} spoken={language} />
+      {caution === null ? null : <Caution text={caution} />}
       {costs.length > 1 ? <Bill costs={costs} sunk={date === null} /> : null}
       {reasons.length > 0 ? (
         <View style={styles.why}>
@@ -39,17 +39,7 @@ export function StopDetails({ use, date, id, name, about, costs }: StopDetailsPr
         </View>
       ) : null}
       <OutLinks links={links} />
-      {use.swap === null ? null : (
-        <Action
-          look="second"
-          label={t('stop.change')}
-          open={changing}
-          onPress={() => {
-            setChanging(!changing);
-          }}
-        />
-      )}
-      {changing && use.swap !== null ? <SwapsOf use={use} swap={use.swap} date={date} id={id} name={name} /> : null}
+      <StopActions use={use} date={date} id={id} name={name} />
     </View>
   );
 }

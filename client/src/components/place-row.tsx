@@ -37,9 +37,7 @@ export function PlaceRow(props: PropsWithChildren<PlaceRowProps>): ReactElement 
           <Text style={[styles.name, { color: palette.ink }]}>
             {amount === 0 ? t('plan.free') : formatMoney(amount, i18n.language)}
           </Text>
-          {estimated && amount > 0 ? (
-            <Text style={[styles.soft, { color: palette.soft }]}>{t('plan.estimate')}</Text>
-          ) : null}
+          {estimated ? <Text style={[styles.soft, { color: palette.soft }]}>{t('plan.estimate')}</Text> : null}
           <Icon name={open ? 'shut' : 'open'} colour={palette.soft} size={20} />
         </View>
       </Pressable>

@@ -1,6 +1,5 @@
-/** A minute and a day, in milliseconds. Days are counted in UTC, where all of them last the same. */
+/** A minute, in milliseconds. */
 export const MINUTE = 60_000;
-export const DAY = 86_400_000;
 
 /** The last time that a clock tells before midnight, in minutes: 23:59. */
 export const LAST_ON_THE_CLOCK = 1439;

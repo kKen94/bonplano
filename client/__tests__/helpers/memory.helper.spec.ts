@@ -8,6 +8,8 @@ describe('what the app remembers', () => {
     expect(memory.city('sampletown')).toBe(memory.city('sampletown'));
     expect(memory.city('sampletown')).not.toBe(memory.city('elsewhere'));
     expect(memory.cities()).toBe(memory.cities());
+    expect(memory.map('sampletown')).toBe(memory.map('sampletown'));
+    expect(memory.world(3)).toBe(memory.world(3));
   });
 
   it('Given a question, When it is asked again, Then what was found is still there', () => {

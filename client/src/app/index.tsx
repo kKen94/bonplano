@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Text } from 'react-native';
 import { Action } from '@/components/action';
 import { BudgetField } from '@/components/budget-field';
+import { GemInvitation } from '@/components/gem-invitation';
 import { LanguageLinks } from '@/components/language-links';
 import { Notice } from '@/components/notice';
 import { Page } from '@/components/page';
@@ -55,6 +56,7 @@ export default function HomeScreen(): ReactElement {
           <Action look="small" label={t('loading.retry')} onPress={trouble.retry} />
         </Notice>
       )}
+      <GemInvitation draft={question ?? draft} />
       <LanguageLinks />
     </Page>
   );

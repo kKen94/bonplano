@@ -9,6 +9,7 @@ import { PRODUCT_NAME } from '@/constants/product';
 import { createMemory } from '@/helpers/memory.helper';
 import { useAppLanguage } from '@/hooks/use-app-language';
 import { usePalette } from '@/hooks/use-palette';
+import { useSentReports } from '@/hooks/use-sent-reports';
 import { FONT_FILES } from '@/theme/fonts';
 
 void preventAutoHideAsync();
@@ -19,6 +20,7 @@ export default function RootLayout(): ReactElement | null {
   const palette = usePalette();
   const [memory] = useState(createMemory);
   useAppLanguage();
+  useSentReports(memory.reports);
   // Without its fonts the app is less pretty, and works all the same.
   const ready = loaded || error !== null;
 

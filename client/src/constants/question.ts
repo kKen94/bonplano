@@ -45,6 +45,9 @@ export const LAST_MINUTE = 1560;
 /** How many changes to a plan its address can have: each one is worked out again when the page opens. */
 export const MOST_SWAPS = 20;
 
+/** How many places an address can leave out: more than anybody finds closed in a month. */
+export const MOST_WITHOUT = 20;
+
 /** What an address says while nobody has opened the page. */
 export const NO_PARAMS: AddressParams = {};
 
@@ -71,5 +74,6 @@ export const FIRST_DRAFT: Draft = {
   events: [],
   bars: [],
   visits: [],
+  without: [],
   luxury: false,
 };

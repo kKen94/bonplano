@@ -1,6 +1,7 @@
+import { addDays } from 'core';
 import { LAST_ON_THE_CLOCK } from '@/constants/clock';
 import { FIRST_WEEKDAY, LATEST_FOR_TODAY, TIME_TO_GET_THERE } from '@/constants/question';
-import { addDays, weekdayOf } from '@/helpers/calendar.helper';
+import { weekdayOf } from '@/helpers/calendar.helper';
 import { nowIn } from '@/helpers/clock.helper';
 import type { CityEntry } from '@/models/city-data.model';
 import type { Now } from '@/models/now.model';
@@ -47,9 +48,12 @@ export function toQuestion(draft: Draft, city: CityEntry, moment: number): Quest
   };
 }
 
-/** The same draft without a day that is over: whoever goes back to the form asks from now on. */
+/**
+ * The same draft without a day that is over, and without what was found closed: whoever goes back to the form asks from
+ * now on, and the proposals leave out what is closed now.
+ */
 export function withoutThePast(draft: Draft, { timeZone }: CityEntry, moment: number): Draft {
   const { date } = nowIn(timeZone, moment);
 
-  return { ...draft, date: draft.date === null || draft.date < date ? null : draft.date, since: null };
+  return { ...draft, date: draft.date === null || draft.date < date ? null : draft.date, since: null, without: [] };
 }

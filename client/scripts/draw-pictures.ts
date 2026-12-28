@@ -3,9 +3,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { extname } from 'node:path';
 import { type Browser, chromium } from '@playwright/test';
-import type { Attribution, City } from 'core';
+import type { Attribution } from 'core';
 import { ICON_PATHS } from '../src/constants/icons.ts';
 import { PRODUCT_NAME } from '../src/constants/product.ts';
+import type { CityList } from '../src/models/city-data.model.ts';
 import type { Scheme } from '../src/models/scheme.model.ts';
 import { PALETTES } from '../src/theme/palettes.ts';
 import { ICONS, LINE_ICON_SIZE, LOGO, MIME, PHONE } from './constants/pictures.ts';
@@ -69,7 +70,7 @@ function fontFace(name: string, file: string): string {
 
 async function drawHero(browser: Browser, scheme: Scheme): Promise<void> {
   const { ground, ink, line, soft } = PALETTES[scheme];
-  const [city] = readSite<readonly City[]>('index.json');
+  const [city] = readSite<CityList>('index.json').cities;
   assert(city, 'The site has no city: build it first.');
   const { attribution } = readSite<{ readonly attribution: Attribution }>(`${city.id}/events.json`);
   const phones = await Promise.all(

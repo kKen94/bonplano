@@ -11,7 +11,7 @@ export function useAsked(): Asking {
   const cities = useCities();
   // The question does not change while somebody reads its answers, whatever time it gets.
   const [openedAt] = useState(() => Date.now());
-  const city = cities.status === 'ready' ? cityOf(draft, cities.value) : undefined;
+  const city = cities.status === 'ready' ? cityOf(draft, cities.value.cities) : undefined;
   const data = useCity(city?.id);
 
   if (cities.status !== 'ready') {

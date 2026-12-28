@@ -1,7 +1,30 @@
-import type { Attribution, City, CityFiles, ListedEvent, ListedExhibition, ListedPlace, ListedStay } from 'core';
+import type {
+  Attribution,
+  City,
+  CityFiles,
+  ListedEvent,
+  ListedExhibition,
+  ListedPlace,
+  ListedStay,
+  MapEntry,
+} from 'core';
+import type { Findable } from './findable.model';
 
 /** A city in the list of the ones that the app knows, with what the form needs before the rest of it arrives. */
-export type CityEntry = Pick<City, 'id' | 'name' | 'timeZone' | 'times'>;
+export type CityEntry = Pick<City, 'id' | 'onMap' | 'name' | 'timeZone' | 'times'>;
+
+export interface CityList {
+  /** The ones that are ready, in the order they are shown. */
+  readonly cities: readonly CityEntry[];
+  /** Who publishes the list of all the others, or null when the site does not have it. */
+  readonly world: Attribution | null;
+}
+
+/** What somebody can report in a city: all that the map has there, ready to be looked for. */
+export interface CityMap {
+  readonly attribution: Attribution;
+  readonly places: readonly Findable<MapEntry>[];
+}
 
 /** Anything the files of a city list, whose name and sources are shown. */
 export type Listed = ListedPlace | ListedEvent | ListedExhibition;

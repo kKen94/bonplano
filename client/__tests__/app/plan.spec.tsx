@@ -1,12 +1,24 @@
-import { userEvent, within } from '@testing-library/react-native';
+import { act, userEvent, within } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
 import { generateMetadata } from '@/app/plan';
 import { MOST_SWAPS } from '@/constants/question';
+import { TIME_TO_TAKE_BACK } from '@/constants/reports';
 import type { Question } from '@/models/question.model';
 import { openApp } from '../fixtures/app.fixture';
-import { CITY, EVERYTHING, ONE_EVENING, SUNDAY, TRATTORIA, away } from '../fixtures/city.fixture';
+import {
+  CITY,
+  EVERYTHING,
+  ONE_EVENING,
+  QUARTET,
+  SATURDAY,
+  SUNDAY,
+  TRATTORIA,
+  WEDNESDAY,
+  away,
+} from '../fixtures/city.fixture';
 import { addressOf } from '../fixtures/question.fixture';
-import { serve, serveNever, serveNothing } from '../fixtures/site.fixture';
+import { CLOSURE, keepOnThePhone, kept } from '../fixtures/reports.fixture';
+import { reportsSent, serve, serveNever, serveNothing } from '../fixtures/site.fixture';
 import { wordsOf } from '../fixtures/words.fixture';
 
 const user = userEvent.setup();
@@ -192,6 +204,118 @@ describe('changing a stop', () => {
 
     expect(screen.getByRole('heading', { name: 'Why it is here' })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Change this' })).toBeNull();
+  });
+});
+
+describe('a place that was closed', () => {
+  const closed = /^It was closed!$/;
+
+  /** Opens the plan of tonight, and the trattoria in it. */
+  async function openTonight(files = EVERYTHING): Promise<ReturnType<typeof serve>> {
+    const site = serve(files);
+    await open({ date: WEDNESDAY, sections: ['eat'] });
+    await user.press(await button(/Trattoria Alfa/));
+
+    return site;
+  }
+
+  it('Given dinner tonight, When somebody finds it closed, Then what else there is opens, and the others are told', async () => {
+    const site = await openTonight();
+
+    await user.press(await button(closed));
+
+    expect(
+      screen.getByText('Thank you: I tell the others too. For 30 days I will not propose it to you again.'),
+    ).toBeOnTheScreen();
+    expect(screen.getByText('Instead of Trattoria Alfa')).toBeOnTheScreen();
+    expect(reportsSent(site)).toEqual([]);
+
+    await act(() => jest.advanceTimersByTimeAsync(TIME_TO_TAKE_BACK));
+
+    expect(reportsSent(site)).toEqual([
+      {
+        kind: 'closure',
+        id: '00000000-0000-0000-0000-000000000001',
+        city: 'sampletown',
+        place: 'trattoria',
+        date: WEDNESDAY,
+        at: 1200,
+      },
+    ]);
+    expect(screen.queryByRole('button', { name: closed })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'My mistake' })).toBeNull();
+  });
+
+  it('Given somebody who touched the wrong button, When they say so, Then it is as if they had not', async () => {
+    const site = await openTonight();
+    await user.press(await button(closed));
+
+    await user.press(await button('My mistake'));
+
+    expect(await button(closed)).toBeOnTheScreen();
+    expect(screen.queryByText(/^Thank you: I tell the others too/)).toBeNull();
+    expect(screen.queryByText('Instead of Trattoria Alfa')).toBeNull();
+    await act(() => jest.advanceTimersByTimeAsync(TIME_TO_TAKE_BACK));
+    expect(reportsSent(site)).toEqual([]);
+  });
+
+  it('Given another place that this phone found closed, When somebody looks for one instead, Then it is not there', async () => {
+    keepOnThePhone([kept({ ...CLOSURE, place: 'pizzeria' })]);
+    await openTonight();
+
+    await user.press(await button('Change this'));
+
+    expect(await button(/Sushi/)).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /Pizzeria Beta/ })).toBeNull();
+  });
+
+  it('Given a place that others found closed, When its box is open, Then the page says it before the reasons', async () => {
+    await openTonight({
+      ...EVERYTHING,
+      places: EVERYTHING.places.map(place =>
+        place.id === 'trattoria' ? { ...place, foundClosed: { people: 1, last: '2027-01-12' } } : place,
+      ),
+    });
+
+    expect(screen.getByText('One person found it closed on January 12: check before you go.')).toBeOnTheScreen();
+  });
+
+  it.each([
+    ['a day that has not come', SATURDAY],
+    ['a day of two weeks ago', '2026-12-30'],
+  ])('Given %s, When a stop is open, Then nobody can say that it was closed', async (_, date) => {
+    serve(ONE_EVENING);
+    await open({ date, sections: ['eat'] });
+
+    await user.press(await button(/Trattoria Alfa/));
+
+    expect(await button('Change this')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: closed })).toBeNull();
+  });
+
+  it('Given a concert and a bed tonight, When they are open, Then only the places of the city can be closed', async () => {
+    const quartet = { ...QUARTET, times: [{ date: WEDNESDAY, from: 1305, to: 1395 }] };
+    serve({ ...ONE_EVENING, events: [quartet] });
+    await open({ date: WEDNESDAY });
+
+    await user.press(await button(/The quartet/));
+    await user.press(await button(/Whole place/));
+
+    expect(screen.getAllByRole('button', { name: 'Change this' })).toHaveLength(2);
+    expect(screen.queryByRole('button', { name: closed })).toBeNull();
+  });
+});
+
+describe('from a plan to a hidden gem', () => {
+  it('Given somebody who has read a plan, When they know a better place, Then the page to report it opens', async () => {
+    serve(ONE_EVENING);
+    await open();
+    expect(await title('Do you know a hidden gem?')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('link', { name: 'Report a hidden gem' }));
+
+    expect(address().pathname).toBe('/report');
+    expect(address().searchParams.get('city')).toBe('sampletown');
   });
 });
 

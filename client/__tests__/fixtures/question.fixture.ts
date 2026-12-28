@@ -23,7 +23,7 @@ export function cityData(files: CityFiles = EVERYTHING): CityData {
 
 /** The address of a page about a question, with what only the page of a proposal has. */
 export function addressOf(
-  page: '/' | '/plans' | '/plan',
+  page: '/' | '/plans' | '/plan' | '/report',
   changes: Partial<Question> = {},
   plan: Readonly<Record<string, string>> = {},
 ): string {

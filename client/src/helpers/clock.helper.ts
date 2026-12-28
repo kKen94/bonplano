@@ -4,10 +4,10 @@ import type { Now } from '@/models/now.model';
 /**
  * Tells what day and time it is in a city, wherever the phone is.
  *
- * @param timeZone the city's, as "Europe/Rome".
+ * @param timeZone the city's, as "Europe/Rome", or undefined for the phone's own.
  * @param moment in milliseconds, as `Date.now()` gives it.
  */
-export function nowIn(timeZone: string, moment: number): Now {
+export function nowIn(timeZone: string | undefined, moment: number): Now {
   // Swedish writes it as "2026-12-27 20:30", so the numbers come in this order.
   const numbers = new Intl.DateTimeFormat('sv-SE', {
     timeZone,

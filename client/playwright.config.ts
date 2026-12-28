@@ -19,6 +19,7 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     // The Chrome that is already on the machine, and on GitHub's runners: nothing to download.
     channel: 'chrome',
+    launchOptions: { args: ['--host-resolver-rules=MAP phone.test localhost'] },
     locale: 'en-GB',
   },
   projects: [

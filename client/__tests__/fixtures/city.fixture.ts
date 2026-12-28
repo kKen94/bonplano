@@ -7,10 +7,13 @@ import type {
   ListedPlace,
   ListedPrice,
   ListedStay,
+  MapEntry,
   PlaceUse,
   Position,
   Voice,
+  WorldCity,
 } from 'core';
+import { cutWorld } from '../../scripts/helpers/cut-world.helper.ts';
 
 /*
  * An invented city, and one Wednesday at ten in the morning there. What an evening costs in it is easy to work out by
@@ -325,15 +328,42 @@ export const ATTRIBUTIONS: Readonly<Record<'places' | 'stays' | 'events', Attrib
   events: { by: 'The town', url: 'https://agenda.example', licence: 'CC-BY-4.0', date: '2027-01-13' },
 };
 
+/** What somebody can report there: the map knows the address of one, the street near another, and nothing of the others. */
+export const ON_THE_MAP: readonly MapEntry[] = [
+  { id: 'n11', name: 'Caffè Omega', address: 'Via Omega 3', near: null },
+  { id: 'n12', name: 'Osteria del Sole', address: null, near: 'Via Rho' },
+  { id: 'n13', name: 'Osteria Tau', address: null, near: null },
+  { id: 'trattoria', name: 'Trattoria Alfa', address: 'Via Alfa 1', near: null },
+  ...Array.from({ length: 8 }, (_, n) => ({ id: `n2${n}`, name: `Bar ${n}`, address: null, near: null })),
+];
+
+/** The cities of a small world. The first one is the invented city: the only one that is ready. */
+export const WORLD: readonly WorldCity[] = [
+  { id: 'n1', name: 'Sampletown', country: 'IT', people: 40_000 },
+  { id: 'n2', name: 'Lisboa', names: { en: 'Lisbon', it: 'Lisbona' }, country: 'PT', people: 545_000 },
+  { id: 'n3', name: "L'Aquila", country: 'IT', people: 69_000 },
+  { id: 'n4', name: 'Samara', country: 'RU', people: 1_163_000 },
+  { id: 'n5', name: 'San Pi', country: 'IT', near: 'Sampletown' },
+  { id: 'n6', name: 'Y', country: 'FR', people: 90 },
+];
+
 /** The files of the site for some cities, by address, as `scripts/copy-cities.ts` puts them there. */
 export function siteFiles(...cities: readonly CityFiles[]): Record<string, unknown> {
-  const list = cities.map(({ city: { id, name, timeZone, times } }) => ({ id, name, timeZone, times }));
+  const list = cities.map(({ city: { id, name, onMap, timeZone, times } }) => ({ id, onMap, name, timeZone, times }));
+  const parts = cutWorld(WORLD, ['en', 'it']).map((part, index): [string, unknown] => [
+    `/cities/world/${index}.json`,
+    part,
+  ]);
   const files = cities.flatMap(({ city, events, exhibitions, places, stays }): [string, unknown][] => [
     [`/cities/${city.id}/city.json`, city],
     [`/cities/${city.id}/places.json`, { attribution: ATTRIBUTIONS.places, places }],
     [`/cities/${city.id}/stays.json`, { attribution: ATTRIBUTIONS.stays, stays }],
     [`/cities/${city.id}/events.json`, { attribution: ATTRIBUTIONS.events, events, exhibitions }],
+    [`/cities/${city.id}/map.json`, { attribution: ATTRIBUTIONS.places, places: ON_THE_MAP }],
   ]);
 
-  return { '/cities/index.json': list, ...Object.fromEntries(files) };
+  return {
+    '/cities/index.json': { cities: list, world: ATTRIBUTIONS.places },
+    ...Object.fromEntries([...parts, ...files]),
+  };
 }

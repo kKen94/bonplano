@@ -2,7 +2,19 @@ import type { ListedPlace, PlaceUse, TripPlace } from 'core';
 import { factsOfStay, factsOfStop, ratingOf } from '@/helpers/stop-facts.helper';
 import i18n from '@/i18n';
 import type { StopFacts } from '@/models/stop-facts.model';
-import { ATTIC, BEERS, CAFE, EVERYTHING, FLAT, SUSHI, TRATTORIA, because, voice } from '../fixtures/city.fixture';
+import {
+  ATTIC,
+  BEERS,
+  CAFE,
+  EVERYTHING,
+  FLAT,
+  PARK,
+  SUSHI,
+  TRATTORIA,
+  because,
+  guess,
+  voice,
+} from '../fixtures/city.fixture';
 import { bar, breakfast, dinner, event, lunch, visit } from '../fixtures/plans.fixture';
 import { cityData } from '../fixtures/question.fixture';
 
@@ -28,6 +40,7 @@ describe('what there is to say of a place', () => {
         { text: '€30 each, from the prices of menus.example in October 2026' },
         { text: 'Open 08:00–00:00' },
       ],
+      caution: null,
       reasons: [
         { text: '2 guides recommend it' },
         { text: 'What they praise:', said: 'tagliatelle, lasagne' },
@@ -84,6 +97,22 @@ describe('what there is to say of a place', () => {
     expect(textsOf(factsOf(visit({ id: 'park', open: null })))).toEqual([
       'I do not know its hours: check before you go.',
     ]);
+  });
+
+  it('Given a church that nobody says is free, When it is explained, Then the app says that it usually is', () => {
+    const church = { ...PARK, uses: PARK.uses.map(use => ({ ...use, price: guess(0) })) } as ListedPlace;
+
+    expect(textsOf(factsOf(visit({ id: PARK.id, open: null }), church))).toEqual([
+      'No page says what it costs: places like this are usually free.',
+      'I do not know its hours: check before you go.',
+    ]);
+  });
+
+  it.each([
+    [{ people: 1, last: '2027-01-12' }, 'One person found it closed on January 12: check before you go.'],
+    [{ people: 3, last: '2027-01-12' }, '3 people found it closed, the last one on January 12: check before you go.'],
+  ])('Given a place that was found closed (%j), When it is explained, Then it says: %s', (foundClosed, expected) => {
+    expect(factsOf(bar({ id: BEERS.id }), { ...BEERS, foundClosed }).caution).toBe(expected);
   });
 
   it('Given a public holiday, When somewhere does not say what it does then, Then the reader knows it', () => {
@@ -153,6 +182,7 @@ describe('what there is to say of an event', () => {
         { text: '€15 each, from the prices of menus.example in October 2026' },
         { text: 'Nobody says when it ends: I count 23:15.' },
       ],
+      caution: null,
       reasons: [],
       sources: [{ label: 'menus.example, October 5, 2026', url: 'https://www.menus.example/prices' }],
       links: [
@@ -206,6 +236,7 @@ describe('what there is to say of a bed', () => {
   it('Given a bed, When it is explained, Then it says that the price is the usual one, and where to see the real one', () => {
     expect(factsOfStay(FLAT, t)).toEqual({
       facts: [{ text: 'This is what a usual night costs: check yours on its page.' }],
+      caution: null,
       reasons: [],
       sources: [],
       links: [

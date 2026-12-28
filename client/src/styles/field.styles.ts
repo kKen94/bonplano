@@ -19,4 +19,5 @@ export const styles = StyleSheet.create({
     rowGap: 8,
   },
   title: { fontFamily: FONTS.title, fontSize: 18, lineHeight: 24 },
+  under: { gap: 12, width: '100%' },
 });

@@ -35,6 +35,7 @@ describe('an evening, for the calculations', () => {
       dinnerKinds: ['pizza'],
       events: ['jazz'],
       bars: ['beer'],
+      without: ['trattoria'],
       luxury: true,
     });
 
@@ -43,6 +44,7 @@ describe('an evening, for the calculations', () => {
       dinnerKinds: ['pizza'],
       eventCategories: ['jazz'],
       barCategories: ['beer'],
+      without: ['trattoria'],
       spendMore: true,
     });
   });

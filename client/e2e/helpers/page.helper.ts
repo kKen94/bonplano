@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Locator, type Page, expect } from '@playwright/test';
+import { REPORTS_PATH } from 'core';
 import { pageAddress } from '../../src/helpers/language.helper';
 import type en from '../../src/i18n/en.json';
 import type { Language } from '../../src/models/language.model';
@@ -8,6 +9,13 @@ import type { Language } from '../../src/models/language.model';
 /** The texts of a language, from its file: a new language is tried here without a change. */
 export function textsOf(language: Language): typeof en {
   return JSON.parse(readFileSync(join(import.meta.dirname, `../../src/i18n/${language}.json`), 'utf8')) as typeof en;
+}
+
+/** Waits for the next thing that the app reports, and tells what it says. */
+export async function nextReport(page: Page): Promise<unknown> {
+  const request = await page.waitForRequest(`**${REPORTS_PATH}`);
+
+  return request.postDataJSON() as unknown;
 }
 
 /** Opens the first page and waits for it to be alive: it is drawn before, and until then its field is closed. */
@@ -40,7 +48,7 @@ export async function cutOff(page: Page): Promise<string[]> {
           getComputedStyle(element).overflowX !== 'visible' && element.scrollWidth > element.clientWidth + 1;
 
         // What is only for a screen reader has no size.
-        return element.ariaLive === null && (pastTheEdge || cutByItsBox);
+        return element.clientWidth !== 1 && (pastTheEdge || cutByItsBox);
       })
       .map(element => element.outerHTML.slice(0, 120)),
   );
@@ -54,7 +62,7 @@ export async function brokenWords(page: Page): Promise<string[]> {
     while (nodes.nextNode()) {
       const { currentNode } = nodes;
       // What is only for a screen reader has no size.
-      if (currentNode.parentElement?.closest('[aria-live]')) {
+      if (currentNode.parentElement?.clientWidth === 1) {
         continue;
       }
       for (const { 0: word, index } of (currentNode.textContent ?? '').matchAll(/[\p{L}\p{N}]+/gu)) {

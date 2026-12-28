@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { BASE_LANGUAGE } from '../src/constants/languages.ts';
 import { PRODUCT_NAME } from '../src/constants/product.ts';
 import { allLanguages, pageAddress } from '../src/helpers/language.helper.ts';
@@ -45,6 +45,8 @@ for (const language of allLanguages()) {
     stdio: 'inherit',
   });
   writeFileSync(`${folder}manifest.webmanifest`, manifest(language));
+  // Whoever serves the site looks for this name when there is no such page, in the folder of the language and then above.
+  cpSync(`${folder}+not-found.html`, `${folder}404.html`);
 
   if (language !== BASE_LANGUAGE) {
     // The cities are the same in every language, and every page reads them at the root.

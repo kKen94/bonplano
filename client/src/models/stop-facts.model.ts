@@ -15,6 +15,8 @@ export interface FactLink {
 export interface StopFacts {
   /** What to know before going. */
   readonly facts: readonly Fact[];
+  /** What could be a wasted trip, or null: somebody found it closed. */
+  readonly caution: string | null;
   /** Why it was chosen. */
   readonly reasons: readonly Fact[];
   /** The pages that say all this, with the day they are from. */

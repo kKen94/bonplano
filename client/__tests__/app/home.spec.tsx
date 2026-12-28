@@ -1,10 +1,10 @@
 import { userEvent, within } from '@testing-library/react-native';
-import { screen } from 'expo-router/testing-library';
+import { screen, waitFor } from 'expo-router/testing-library';
 import { generateMetadata } from '@/app';
 import { PRODUCT_NAME } from '@/constants/product';
 import { openApp } from '../fixtures/app.fixture';
 import { CITY, EVERYTHING } from '../fixtures/city.fixture';
-import { serve, serveNothing } from '../fixtures/site.fixture';
+import { reportsSent, serve, serveNever, serveNoList, serveNothing } from '../fixtures/site.fixture';
 
 const user = userEvent.setup();
 
@@ -167,6 +167,107 @@ describe('when and where', () => {
       'evening',
       'morning',
     ]);
+  });
+});
+
+describe('a city that is not ready', () => {
+  const look = async (name: string): Promise<void> => {
+    await press('Where: Sampletown');
+    await user.type(screen.getByLabelText('Look for another city'), name);
+  };
+
+  it('Given a city that nobody has prepared, When somebody asks for it, Then it is sent, and the question stays the same', async () => {
+    const site = serve(EVERYTHING);
+    await open();
+
+    await look('lisb');
+    await press(/^Lisbon/);
+    expect(screen.getByRole('heading', { name: 'Lisbon' })).toBeOnTheScreen();
+    expect(
+      screen.getByText('It is not ready yet: the more people ask for it, the sooner I prepare it.'),
+    ).toBeOnTheScreen();
+    await press('Ask for it');
+
+    expect(screen.getByText('Thank you, noted: when it is ready you find it here.')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Ask for it' })).toBeNull();
+    await waitFor(() => {
+      expect(reportsSent(site)).toEqual([{ kind: 'city', id: '00000000-0000-0000-0000-000000000001', city: 'n2' }]);
+    });
+    expect((await asked()).get('city')).toBe('sampletown');
+  });
+
+  it('Given a city that is ready, When somebody finds it, Then the question is about it', async () => {
+    serve({ ...EVERYTHING, city: { ...CITY, id: 'elsewhere', name: 'Elsewhere', onMap: 'n9' } }, EVERYTHING);
+    await open();
+    await press('Where: Elsewhere');
+    await user.type(screen.getByLabelText('Look for another city'), 'sample');
+
+    await press(/^Sampletown Italy/);
+
+    expect(await find('Where: Sampletown')).toBeCollapsed();
+    expect((await asked()).get('city')).toBe('sampletown');
+  });
+
+  it('Given somebody who changes their mind, When they go back, Then what they typed is still there', async () => {
+    await open();
+    await look('lisb');
+    await press(/^Lisbon/, 'Another city');
+
+    expect(screen.getByDisplayValue('lisb')).toBeOnTheScreen();
+    expect(button(/^Lisbon/)).toBeOnTheScreen();
+    expect(screen.getByText('1 result')).toBeOnTheScreen();
+  });
+
+  it.each([
+    ['sa', 'Type at least three letters.'],
+    ['nowhere', 'I cannot find it: the list has cities and towns, not the smallest villages.'],
+  ])('Given "%s", When nothing has this name, Then the page says: %s', async (typed, expected) => {
+    await open();
+
+    await look(typed);
+
+    expect(await screen.findByText(expected)).toBeOnTheScreen();
+  });
+
+  it('Given a list that does not arrive, When somebody tries again, Then it is there', async () => {
+    await open();
+    await find('Where: Sampletown');
+    serveNothing();
+    await look('lis');
+    expect(await screen.findByText('The data did not arrive')).toBeOnTheScreen();
+    serve(EVERYTHING);
+
+    await press('Try again');
+
+    expect(await find(/^Lisbon/)).toBeOnTheScreen();
+  });
+
+  it('Given a slow connection, When somebody types, Then the page says that it is looking', async () => {
+    await open();
+    await find('Where: Sampletown');
+    serveNever();
+
+    await look('lis');
+
+    expect(screen.getByText('Looking in the list…')).toBeOnTheScreen();
+  });
+
+  it('Given a site with one city and no list of the others, When the form is drawn, Then there is nothing to open', async () => {
+    serveNoList(EVERYTHING);
+    await open();
+
+    expect(await screen.findByText('Sampletown')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /^Where/ })).toBeNull();
+  });
+
+  it('Given two cities and no list of the others, When the field is open, Then there is nothing to look in', async () => {
+    serveNoList(EVERYTHING, { ...EVERYTHING, city: { ...CITY, id: 'elsewhere', name: 'Elsewhere' } });
+    await open();
+
+    await press('Where: Sampletown');
+
+    expect(await find('Elsewhere')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Look for another city')).toBeNull();
   });
 });
 

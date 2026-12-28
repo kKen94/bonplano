@@ -40,6 +40,8 @@ export interface Question {
   readonly events: readonly string[];
   readonly bars: readonly string[];
   readonly visits: readonly string[];
+  /** The places to leave out: whoever asks found them closed. */
+  readonly without: readonly string[];
   /** True when they would rather use all the money than have only hidden gems. */
   readonly luxury: boolean;
 }

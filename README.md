@@ -22,7 +22,7 @@ online yet. This page says how it works, and [where it stands](#where-it-stands)
 ## What makes it different
 
 - **Hidden gems, not the usual names.** It looks for the places that are worth more than they cost and that few people
-  talk about, and it says why it chose each one and where it read it. Whoever lives there will report the ones that
+  talk about, and it says why it chose each one and where it read it. Whoever lives there can report the ones that
   nobody has written about.
 - **Nobody can pay to be in it.** No advertising, no commissions, no sponsored places: it is one of the
   [first decisions](docs/adr/0002-no-costs-no-earnings.md) of the project.
@@ -35,20 +35,21 @@ online yet. This page says how it works, and [where it stands](#where-it-stands)
 
 ## Where it stands
 
-| Piece                                                           | State                                                                                                                                                 |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The pages: the question, the proposals, a plan with its reasons | work in the browser, in English and Italian, light and dark                                                                                           |
-| The same pages as an app, on iPhone and Android                 | same code, not tried on a real phone yet                                                                                                              |
-| The places, the beds and the events of the first city           | [ready](data/README.md) for Bologna; half of the places have no opening hours, and the page says so                                                   |
-| The same data, always fresh                                     | a [job](docs/adr/0014-the-files-are-made-every-night.md) makes them again every night; the site will take them from there                             |
-| Any other city                                                  | the code [knows no city](docs/idea-criteria-constraints.md#everywhere-in-the-world); what is missing is somebody, or something, that reads its guides |
-| Report a hidden gem, or a place found closed                    | the score already [counts the gems](docs/adr/0009-reported-gems-count.md); the page and the service that receive them are still to write              |
-| The site online, to open and to install                         | still to do                                                                                                                                           |
+| Piece                                                           | State                                                                                                                                                                                                |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The pages: the question, the proposals, a plan with its reasons | work in the browser, in English and Italian, light and dark                                                                                                                                          |
+| The same pages as an app, on iPhone and Android                 | same code, not tried on a real phone yet                                                                                                                                                             |
+| The places, the beds and the events of the first city           | [ready](data/README.md) for Bologna; half of the places have no opening hours, and the page says so                                                                                                  |
+| The same data, always fresh                                     | a [job](docs/adr/0014-the-files-are-made-every-night.md) makes them again every night; the site will take them from there                                                                            |
+| Any other city                                                  | the page to [ask for one](docs/adr/0023-a-city-when-somebody-asks-for-it.md) is written, and the list of the cities of the world is being made; what is missing is something that reads their guides |
+| Report a hidden gem, or a place found closed                    | the pages and the [service](api/README.md) that receives them work on a computer, and count from [the next night](docs/adr/0021-what-the-reports-change.md); they are not online yet                 |
+| The site online, to open and to install                         | still to do                                                                                                                                                                                          |
 
 ## Your data stays with you
 
 There is no account, no cookie and no analytics, and the page sends no request to anyone else: a test checks it at every
-change. If you pick a language, your browser remembers it, and nothing else.
+change. Your browser remembers the language you picked and what you reported, and nothing else. A report speaks of a
+place: [it never says who sent it](docs/adr/0020-a-report-does-not-say-who-sent-it.md), and we cannot find out.
 
 ## For developers
 

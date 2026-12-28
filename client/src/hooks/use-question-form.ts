@@ -1,3 +1,4 @@
+import { NO_CITIES } from '@/constants/cities';
 import { nowIn } from '@/helpers/clock.helper';
 import { cityOf, toQuestion, withoutThePast } from '@/helpers/draft.helper';
 import { useCities } from '@/hooks/use-cities';
@@ -9,14 +10,16 @@ import type { QuestionForm } from '@/models/question-form.model';
 /** Follows the form while somebody fills it. The files of the city arrive in the meantime: the next page finds them. */
 export function useQuestionForm(): QuestionForm {
   const [written, change] = useDraft();
-  const cities = useCities();
+  const list = useCities();
+  const { cities, world } = list.status === 'ready' ? list.value : NO_CITIES;
   const minute = useMinute();
-  const city = cities.status === 'ready' ? cityOf(written, cities.value) : undefined;
+  const city = cityOf(written, cities);
   const data = useCity(city?.id);
   const common = {
     change,
-    cities: cities.status === 'ready' ? cities.value : [],
-    trouble: [cities, data].find(loading => loading.status === 'failed') ?? null,
+    cities,
+    world,
+    trouble: [list, data].find(loading => loading.status === 'failed') ?? null,
   };
 
   if (city === undefined || minute === null) {

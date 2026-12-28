@@ -9,7 +9,7 @@ import { PRODUCT_NAME } from '@/constants/product';
 import { formatMoney } from '@/helpers/amount.helper';
 import { pageLink } from '@/helpers/page-links.helper';
 import { describeQuestion } from '@/helpers/question-words.helper';
-import { useAsked } from '@/hooks/use-asked';
+import { useAskedNow } from '@/hooks/use-asked-now';
 import { useDraft } from '@/hooks/use-draft';
 import { useHydrated } from '@/hooks/use-hydrated';
 import i18next from '@/i18n';
@@ -24,7 +24,7 @@ export function generateMetadata(): Metadata {
 /** The proposals for the question that the address asks. */
 export default function PlansScreen(): ReactElement {
   const { t, i18n } = useTranslation();
-  const asking = useAsked();
+  const asking = useAskedNow();
   const [draft] = useDraft();
   const hydrated = useHydrated();
   const change = pageLink('/', draft);

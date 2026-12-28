@@ -1,7 +1,11 @@
 import { useFonts } from 'expo-font';
 import { getLocales, useLocales } from 'expo-localization';
-import { renderRouter, screen } from 'expo-router/testing-library';
+import { renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { hideAsync } from 'expo-splash-screen';
+import { AppState } from 'react-native';
+import { EVERYTHING } from '../fixtures/city.fixture';
+import { GEM, keepOnThePhone, kept } from '../fixtures/reports.fixture';
+import { reportsSent, serve, serveNothing } from '../fixtures/site.fixture';
 
 jest.mock('expo-font', () => ({ ...jest.requireActual<object>('expo-font'), useFonts: jest.fn() }));
 jest.mock('expo-splash-screen', () => ({
@@ -47,6 +51,23 @@ describe('what every page has around it', () => {
       expect(hideAsync).toHaveBeenCalled();
     },
   );
+
+  it('Given a report that never left, When somebody opens the app, or goes away from it, Then it is sent', async () => {
+    jest.mocked(useFonts).mockReturnValue([true, null]);
+    keepOnThePhone([kept(GEM, { step: 'waiting', day: new Date().toISOString().slice(0, 10) })]);
+    const site = serveNothing();
+    const listen = jest.spyOn(AppState, 'addEventListener');
+
+    await renderRouter('src/app');
+    await waitFor(() => {
+      expect(reportsSent(site)).toHaveLength(1);
+    });
+    serve(EVERYTHING);
+    const [, changed] = listen.mock.calls.find(([what]) => what === 'change') ?? [];
+    changed?.('background');
+
+    expect(reportsSent(site)).toHaveLength(2);
+  });
 
   it('Given a phone in Italian, When a page is drawn, Then it is in Italian', async () => {
     turnThePhoneTo('it-IT');

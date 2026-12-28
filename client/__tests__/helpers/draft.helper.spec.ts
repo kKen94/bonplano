@@ -85,6 +85,10 @@ describe('going back to the form', () => {
     expect(withoutThePast({ ...FIRST_DRAFT, date: SATURDAY }, CITY, NOW).date).toBe(SATURDAY);
   });
 
+  it('Given places that were closed that day, When the form opens again, Then they are not left out for ever', () => {
+    expect(withoutThePast({ ...FIRST_DRAFT, without: ['trattoria'] }, CITY, NOW).without).toEqual([]);
+  });
+
   it('Given no day, When the form opens again, Then there is still none', () => {
     expect(withoutThePast(FIRST_DRAFT, CITY, NOW).date).toBeNull();
   });

@@ -21,6 +21,7 @@ const PICKED: Draft = {
   events: ['jazz', 'comedy'],
   bars: ['beer'],
   visits: ['museum', 'park'],
+  without: ['n3646417565', 'w17'],
   luxury: true,
 };
 
@@ -52,6 +53,7 @@ describe('the question in the address', () => {
       events: 'jazz,comedy',
       bars: 'beer',
       visits: 'museum,park',
+      without: 'n3646417565,w17',
       level: 'luxury',
     });
   });
@@ -96,6 +98,7 @@ describe('the question in the address', () => {
       events: 'toString',
       bars: ',,',
       visits: 'constructor',
+      without: '../secrets,<b>',
       level: 'high',
     };
 

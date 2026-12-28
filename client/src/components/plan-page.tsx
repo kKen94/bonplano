@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Action } from '@/components/action';
 import { DeadEnd } from '@/components/dead-end';
+import { GemInvitation } from '@/components/gem-invitation';
 import { InnerPage } from '@/components/inner-page';
 import { LanguageLinks } from '@/components/language-links';
 import { OtherProposals } from '@/components/other-proposals';
@@ -48,6 +49,7 @@ export function PlanPage({ asked }: AskedProps): ReactElement {
         <>
           <PlanView use={{ question, data, plan, opened, swap }} day={day} onShowDay={showDay} />
           <OtherProposals asked={asked} plans={plans} number={number} />
+          <GemInvitation draft={question} />
         </>
       )}
       <Sources attributions={data.attributions} files={data.files} />

@@ -1,6 +1,7 @@
+import { addDays } from 'core';
 import type { TFunction } from 'i18next';
 import { MEDIUM_DAY } from '@/constants/date-formats';
-import { addDays, formatDay } from '@/helpers/calendar.helper';
+import { formatDay } from '@/helpers/calendar.helper';
 import type { Asked } from '@/models/asked.model';
 
 /** What a question is about, in one line: "Bologna, Sat, Oct 3, for 2". */

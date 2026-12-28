@@ -10,7 +10,7 @@ import type {
   Voice,
 } from 'core';
 import type { TFunction } from 'i18next';
-import { MONTH, PAST_DAY } from '@/constants/date-formats';
+import { DAY_AND_MONTH, MONTH, PAST_DAY } from '@/constants/date-formats';
 import { WHOLE_MEAL } from '@/constants/places';
 import { formatPrice } from '@/helpers/amount.helper';
 import { formatDay } from '@/helpers/calendar.helper';
@@ -59,7 +59,8 @@ function priceFact({ amount, date, estimated, url }: ListedPrice, t: TFunction, 
   const each = { amount: formatPrice(amount, language) };
 
   if (amount === 0) {
-    return [];
+    // Most of the parks and of the churches are free, and nobody writes it.
+    return estimated ? [{ text: t('stop.freeEstimated') }] : [];
   }
 
   if (estimated) {
@@ -131,6 +132,18 @@ function reasonsOf({ reasons }: PlaceUse, t: TFunction, language: string): Fact[
   ];
 }
 
+/** What whoever goes there should know: somebody found it closed in these days. */
+function cautionOf({ foundClosed }: ListedPlace, t: TFunction, language: string): string | null {
+  if (foundClosed === null) {
+    return null;
+  }
+
+  return t('stop.foundClosed', {
+    count: foundClosed.people,
+    date: formatDay(foundClosed.last, language, DAY_AND_MONTH),
+  });
+}
+
 function factsOfPlace(listed: ListedPlace, place: TripPlace, t: TFunction, language: string): StopFacts {
   const use = purposeOf(listed, place);
   const price = use && priceOf(use, place);
@@ -142,6 +155,7 @@ function factsOfPlace(listed: ListedPlace, place: TripPlace, t: TFunction, langu
       ...(price ? priceFact(price, t, language) : []),
       ...timeFact(place, t),
     ],
+    caution: cautionOf(listed, t, language),
     reasons: use ? reasonsOf(use, t, language) : [],
     sources: pages(
       [...recommendedBy, ...criticisedBy, price, ...prices, listed.hours].filter(
@@ -167,6 +181,7 @@ function factsOfEvent(
       ...priceFact(listed.price, t, language),
       ...timeFact(place, t),
     ],
+    caution: null,
     reasons: [],
     sources: pages([listed.price, ...('hours' in listed && listed.hours ? [listed.hours] : [])], t, language),
     links: [{ label: t('stop.eventPage'), url: listed.url }, mapLink(listed.position, t)],
@@ -184,6 +199,7 @@ export function ratingOf({ rating, reviews }: ListedStay, t: TFunction, language
 export function factsOfStay({ position, url }: ListedStay, t: TFunction): StopFacts {
   return {
     facts: [{ text: t('stop.nightPrice') }],
+    caution: null,
     reasons: [],
     sources: [],
     links: [{ label: t('stop.airbnb'), url }, mapLink(position, t)],

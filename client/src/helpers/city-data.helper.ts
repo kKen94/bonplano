@@ -1,30 +1,40 @@
-import type { Attribution, City, ListedEvent, ListedExhibition, ListedPlace, ListedStay } from 'core';
-import { CITIES_FOLDER, PATIENCE } from '@/constants/fetching';
-import type { CityData, CityEntry, Listed } from '@/models/city-data.model';
+import type { Attribution, City, ListedEvent, ListedExhibition, ListedPlace, ListedStay, MapEntry } from 'core';
+import { CITIES_FOLDER } from '@/constants/fetching';
+import { toFindable, toFindableCities } from '@/helpers/find-by-name.helper';
+import { withPatience } from '@/helpers/patience.helper';
+import type { CityData, CityList, CityMap, Listed } from '@/models/city-data.model';
+import type { World, WorldPart } from '@/models/world.model';
 
 /** Reads a file of the site. Whatever goes wrong is an error: half a city would give plans that make no sense. */
 async function readFile<Content>(path: string): Promise<Content> {
-  const waiting = new AbortController();
-  const timer = setTimeout(() => {
-    waiting.abort();
-  }, PATIENCE);
-
-  try {
-    const answer = await fetch(`${CITIES_FOLDER}/${path}`, { signal: waiting.signal });
+  return withPatience(async signal => {
+    const answer = await fetch(`${CITIES_FOLDER}/${path}`, { signal });
 
     if (!answer.ok) {
       throw new Error(`"${path}" answers ${answer.status}.`);
     }
 
     return (await answer.json()) as Content;
-  } finally {
-    clearTimeout(timer);
-  }
+  });
 }
 
-/** Reads the list of the cities, in the order they are shown. */
-export function loadCities(): Promise<readonly CityEntry[]> {
-  return readFile<readonly CityEntry[]>('index.json');
+/** Reads the list of the cities that are ready. */
+export function loadCities(): Promise<CityList> {
+  return readFile<CityList>('index.json');
+}
+
+/** Reads one of the parts of the list of the cities of the world. */
+export async function loadWorld(part: number): Promise<World> {
+  const { cities, countries } = await readFile<WorldPart>(`world/${part}.json`);
+
+  return { cities: toFindableCities(cities), countries };
+}
+
+/** Reads what somebody can report in a city. */
+export async function loadMap(id: string): Promise<CityMap> {
+  const { attribution, places } = await readFile<{ attribution: Attribution; places: MapEntry[] }>(`${id}/map.json`);
+
+  return { attribution, places: toFindable(places) };
 }
 
 /** Reads everything about a city: its files are made every night, and are there together or not at all. */

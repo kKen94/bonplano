@@ -52,6 +52,8 @@ const SAME_ON_PURPOSE: readonly string[] = [
   'kind.jazz',
   'kind.musical',
   'kind.street-food',
+  'purpose.pizza',
+  'purpose.street-food',
   // These have no words: only what is left to be filled in.
   'stay.where',
   'stop.source',

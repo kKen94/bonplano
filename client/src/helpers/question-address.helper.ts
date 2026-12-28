@@ -1,4 +1,4 @@
-import { DAY_PARTS, MAX_BUDGET, MIN_BUDGET } from 'core';
+import { DAY_PARTS, MAX_BUDGET, MIN_BUDGET, isDay } from 'core';
 import { BAR_CATEGORIES, EVENT_CATEGORIES, VISIT_CATEGORIES } from '@/constants/categories';
 import {
   DINNER_KINDS,
@@ -7,11 +7,11 @@ import {
   MAX_NIGHTS,
   MAX_PEOPLE,
   MOMENTS,
+  MOST_WITHOUT,
   PLAN_PARAMS,
   SECTIONS,
   STAY_KINDS,
 } from '@/constants/question';
-import { isDay } from '@/helpers/calendar.helper';
 import { formatTime, readTime } from '@/helpers/clock.helper';
 import { asksForBed } from '@/helpers/form.helper';
 import type { AddressParams } from '@/models/address-params.model';
@@ -66,6 +66,10 @@ export function readDraft(params: AddressParams): Draft {
     events: someOf(text('events'), EVENT_CATEGORIES),
     bars: someOf(text('bars'), BAR_CATEGORIES),
     visits: someOf(text('visits'), VISIT_CATEGORIES),
+    without: text('without')
+      .split(',')
+      .filter(id => /^[a-z0-9-]{1,80}$/.test(id))
+      .slice(0, MOST_WITHOUT),
     luxury: text('level') === 'luxury',
   };
 }
@@ -77,7 +81,8 @@ export function readDraft(params: AddressParams): Draft {
  * @returns every name that an address can have: the ones with nothing to say are undefined, and are not written.
  */
 export function writeDraft(draft: Draft): Record<string, string | undefined> {
-  const { bars, budget, city, date, dinnerAt, dinnerKinds, events, length, luxury, people, since, visits } = draft;
+  const { bars, budget, city, date, dinnerAt, dinnerKinds, events, length, luxury, people, since, visits, without } =
+    draft;
   const isTrip = length === 'trip';
   /** What is not asked now is there only when somebody changed it: if they go back to it, they find it as they left it. */
   const kept = (
@@ -104,6 +109,7 @@ export function writeDraft(draft: Draft): Record<string, string | undefined> {
     events: events.join() || undefined,
     bars: bars.join() || undefined,
     visits: visits.join() || undefined,
+    without: without.join() || undefined,
     level: luxury ? 'luxury' : undefined,
   };
 }

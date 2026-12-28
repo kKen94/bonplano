@@ -1,4 +1,13 @@
-export { DAYS_CLOSED, DAY_PARTS, MAX_BUDGET, MIN_BUDGET, PURPOSES, REPORTS_PATH, REPORT_DAYS } from './constants.ts';
+export {
+  DAYS_CLOSED,
+  DAY_PARTS,
+  LONGEST_NAME,
+  MAX_BUDGET,
+  MIN_BUDGET,
+  PURPOSES,
+  REPORTS_PATH,
+  REPORT_DAYS,
+} from './constants.ts';
 export { clampBudget, cleanBudget, readBudget, stepBudget } from './helpers/budget.helper.ts';
 export { eveningOffer, tripOffer } from './helpers/city-offer.helper.ts';
 export { addDays, daysBetween, isDay } from './helpers/date.helper.ts';

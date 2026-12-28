@@ -16,6 +16,7 @@ import {
   WEDNESDAY,
 } from '../fixtures/city.fixture';
 import { addressOf } from '../fixtures/question.fixture';
+import { CLOSURE, keepOnThePhone, kept } from '../fixtures/reports.fixture';
 import { serve, serveNever, serveNothing } from '../fixtures/site.fixture';
 import { wordsOf } from '../fixtures/words.fixture';
 
@@ -99,6 +100,20 @@ describe('the proposals', () => {
   });
 });
 
+describe('a place that this phone found closed', () => {
+  it('Given somebody who said it, When they look for proposals, Then it is in none of them, and the address says so', async () => {
+    keepOnThePhone([kept(CLOSURE)]);
+    serve(EVERYTHING);
+    await open();
+    expect(await screen.findByText(/^\d proposals$/)).toBeOnTheScreen();
+
+    expect(screen.queryByText(TRATTORIA.name)).toBeNull();
+    await user.press(await link(/Recommended/));
+
+    expect(address().searchParams.get('without')).toBe('trattoria');
+  });
+});
+
 describe('while the city arrives', () => {
   it('Given a slow connection, When the page opens, Then it says what it is waiting for', async () => {
     serveNever();
@@ -123,7 +138,7 @@ describe('while the city arrives', () => {
     serve(ONE_EVENING).mockResolvedValueOnce({
       ok: true,
       status: 200,
-      json: () => Promise.resolve([{ ...ONE_EVENING.city, id: 'half' }]),
+      json: () => Promise.resolve({ cities: [{ ...ONE_EVENING.city, id: 'half' }], world: null }),
     } as Response);
     await open({ city: 'half' });
 

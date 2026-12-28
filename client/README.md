@@ -24,10 +24,14 @@ are, and a phone uses the picture that the same command of the icons makes from 
 
 ## The pages
 
-There are three: the question, the proposals and one proposal. What somebody asks is in the address, so each of them can
-be opened by itself, reloaded and sent: [ADR 0015](../docs/adr/0015-a-plan-is-in-its-address.md) says why. The files of
-a city are copied from [data](../data/README.md) into `public/cities` when the app starts or is built: correct them
-there, not in the copy.
+There are four: the question, the proposals, one proposal, and the one to report a hidden gem. What somebody asks is in
+the address, so each of them can be opened by itself, reloaded and sent:
+[ADR 0015](../docs/adr/0015-a-plan-is-in-its-address.md) says why. The files of a city are copied from
+[data](../data/README.md) into `public/cities` when the app starts or is built: correct them there, not in the copy.
+
+What people report stays on their phone until the [api](../api/README.md) has it, also when they close the app. With
+`npm start` there is no api, so nothing leaves. To see the two together, build the site and run
+`npm run preview -w api`.
 
 ## The texts
 

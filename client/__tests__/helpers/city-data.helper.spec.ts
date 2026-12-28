@@ -1,15 +1,26 @@
 import { PATIENCE } from '@/constants/fetching';
-import { loadCities, loadCity } from '@/helpers/city-data.helper';
-import { ATTRIBUTIONS, CITY, EVERYTHING, FLAT, PHOTOGRAPHS, QUARTET, TRATTORIA } from '../fixtures/city.fixture';
+import { loadCities, loadCity, loadMap, loadWorld } from '@/helpers/city-data.helper';
+import { partOf } from '@/helpers/world-part.helper';
+import {
+  ATTRIBUTIONS,
+  CITY,
+  EVERYTHING,
+  FLAT,
+  ON_THE_MAP,
+  PHOTOGRAPHS,
+  QUARTET,
+  TRATTORIA,
+} from '../fixtures/city.fixture';
 import { serve } from '../fixtures/site.fixture';
 
 describe('the cities of the site', () => {
   it('Given the list of the cities, When it is read, Then each has what the form needs', async () => {
     serve(EVERYTHING);
 
-    expect(await loadCities()).toEqual([
-      { id: 'sampletown', name: 'Sampletown', timeZone: 'Europe/Rome', times: CITY.times },
-    ]);
+    expect(await loadCities()).toEqual({
+      cities: [{ id: 'sampletown', onMap: 'n1', name: 'Sampletown', timeZone: 'Europe/Rome', times: CITY.times }],
+      world: ATTRIBUTIONS.places,
+    });
   });
 
   it('Given a city, When it is read, Then all that it lists can be found by its id', async () => {
@@ -25,6 +36,24 @@ describe('the cities of the site', () => {
       PHOTOGRAPHS,
     ]);
     expect(stays.get('flat')).toEqual(FLAT);
+  });
+
+  it('Given its map, When it is read, Then what is there can be looked for by its name', async () => {
+    serve(EVERYTHING);
+
+    const { attribution, places } = await loadMap('sampletown');
+
+    expect(attribution).toEqual(ATTRIBUTIONS.places);
+    expect(places.at(-3)).toEqual({ item: ON_THE_MAP[1], words: ['osteria', 'del', 'sole'] });
+  });
+
+  it('Given the beginning of a name, When its part of the world is read, Then each city is there with all its names', async () => {
+    serve(EVERYTHING);
+
+    const { cities, countries } = await loadWorld(partOf('lis'));
+
+    expect(cities.map(({ words }) => words.join(' '))).toEqual(['lisboa', 'lisbon', 'lisbona']);
+    expect(countries).toEqual({ PT: { en: 'Portugal', it: 'Portogallo' } });
   });
 
   it('Given its events, When it is read, Then the last day that has one is known', async () => {
