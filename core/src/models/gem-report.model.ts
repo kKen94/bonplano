@@ -5,6 +5,4 @@
 export interface GemReport {
   /** The day it was sent, as "2026-12-26". */
   readonly date: string;
-  /** What to go there for, such as a dish. Empty when the person does not say it. */
-  readonly praises: readonly string[];
 }

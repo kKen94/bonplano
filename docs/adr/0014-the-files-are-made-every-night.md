@@ -1,6 +1,7 @@
 # 0014. The files of a city are made again every night
 
-- **Status:** accepted, 2026-12-28
+- **Status:** accepted, 2026-12-28; [0024](0024-the-map-is-asked-to-an-open-server.md) changes which server of the map
+  is asked, and what is done when it does not answer
 - **Criteria:** T4, T5, W1, U2, U5, M1, M2
 
 ## Context

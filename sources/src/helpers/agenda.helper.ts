@@ -1,9 +1,9 @@
+import { addDays } from 'core';
 import { AGENDA, DAYS_KEPT } from '../constants.ts';
 import type { AgendaEvent } from '../models/agenda-event.model.ts';
 import type { EventRecord } from '../models/event-record.model.ts';
 import type { Findings } from '../models/findings.model.ts';
 import type { Reader } from '../models/reader.model.ts';
-import { addDays } from './date.helper.ts';
 import { readEventPage } from './event-page.helper.ts';
 import { toJson } from './json.helper.ts';
 

@@ -1,7 +1,7 @@
-import type { ListedPrice, PlaceUse } from 'core';
-import { EVIDENCE_KINDS, LOCAL_CUISINE, SHORTEST_VISIT_MINUTES, USUAL_BAR, USUAL_VISIT_MINUTES } from '../constants.ts';
+import { type ListedPrice, PURPOSES, type PlaceUse, type Purpose } from 'core';
+import { LOCAL_CUISINE, SHORTEST_VISIT_MINUTES, USUAL_BAR, USUAL_VISIT_MINUTES } from '../constants.ts';
 import type { CityFacts } from '../models/city-facts.model.ts';
-import type { CityEvidence, EvidenceKind, NotedEvidence } from '../models/evidence.model.ts';
+import type { CityEvidence, NotedEvidence } from '../models/evidence.model.ts';
 import type { MapPlace } from '../models/map-place.model.ts';
 import type { UseDetails } from '../models/use-details.model.ts';
 import { peersFor } from './evidence.helper.ts';
@@ -26,7 +26,7 @@ export function findUses(
 ): ReadonlyMap<string, readonly PlaceUse[]> {
   const uses = new Map<string, readonly PlaceUse[]>();
 
-  for (const kind of EVIDENCE_KINDS) {
+  for (const kind of PURPOSES) {
     const peers = peersFor(kind, evidence, facts, today);
     const priced = peers.flatMap(({ noted, ranked }) => {
       const isTooShort = (noted.minutes ?? USUAL_VISIT_MINUTES) < SHORTEST_VISIT_MINUTES;
@@ -50,7 +50,7 @@ export function findUses(
 }
 
 function detailsOf(
-  kind: EvidenceKind,
+  kind: Purpose,
   { categories, cuisine, minutes, spend }: NotedEvidence,
   { lunch, price }: { readonly price: ListedPrice; readonly lunch: ListedPrice | null },
   cuisineOnMap: string | undefined,

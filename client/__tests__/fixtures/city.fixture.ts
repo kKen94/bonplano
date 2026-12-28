@@ -32,6 +32,7 @@ export function away(minutes: number): Position {
 
 export const CITY: City = {
   id: 'sampletown',
+  onMap: 'n1',
   name: 'Sampletown',
   language: 'it',
   timeZone: 'Europe/Rome',
@@ -91,7 +92,7 @@ const REASONS: PlaceUse['reasons'] = {
   certainty: 'low',
   recommendedBy: [voice('a-guide.example')],
   criticisedBy: [],
-  gemReports: [],
+  gemReports: 0,
   prices: [],
   knownToVisitorsFrom: [],
 };
@@ -108,6 +109,7 @@ function place(id: string, name: string, uses: readonly PlaceUse[], changes: Par
     website: null,
     position: away(0),
     hours: { text: 'Mo-Su 08:00-24:00', url: 'https://hours.example/page', date: '2026-12-20' },
+    foundClosed: null,
     uses,
     ...changes,
   };

@@ -1,6 +1,6 @@
 # 0009. The gems that people report count in the score
 
-- **Status:** accepted, 2026-12-26
+- **Status:** accepted, 2026-12-26; [0021](0021-what-the-reports-change.md) changes how much a report weighs
 - **Criteria:** P14, T1, T2, T3, U1
 
 ## Context

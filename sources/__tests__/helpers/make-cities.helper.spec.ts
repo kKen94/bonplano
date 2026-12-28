@@ -6,11 +6,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeCities } from '../../src/helpers/make-cities.helper.ts';
 import { makeCity } from '../../src/helpers/make-city.helper.ts';
 import type { Reader } from '../../src/models/reader.model.ts';
+import { gem } from '../fixtures/report.fixture.ts';
 
 vi.mock('../../src/helpers/make-city.helper.ts');
 
 const NOW = new Date('2026-12-27T12:00:00Z');
 const READER: Reader = { readData: vi.fn(), readPage: vi.fn() };
+const REPORTS = [gem('n7')];
 
 describe('makeCities', () => {
   let folder = '';
@@ -22,7 +24,7 @@ describe('makeCities', () => {
     mkdirSync(join(folder, 'lisbon'));
     writeFileSync(join(folder, 'README.md'), 'One folder for each city.');
     vi.mocked(makeCity).mockImplementation(({ pathname }) =>
-      Promise.resolve(`made ${pathname.split('/').at(-2) ?? ''}`),
+      Promise.resolve({ text: `made ${pathname.split('/').at(-2) ?? ''}`, isAllRight: true }),
     );
   });
 
@@ -31,7 +33,7 @@ describe('makeCities', () => {
   });
 
   function make(...names: readonly string[]): Promise<boolean> {
-    return makeCities({ data: pathToFileURL(`${folder}/`), names }, READER, NOW, tell);
+    return makeCities({ data: pathToFileURL(`${folder}/`), names }, READER, REPORTS, NOW, tell);
   }
 
   function told(): string[] {
@@ -41,7 +43,7 @@ describe('makeCities', () => {
   it('Given no name, When the cities are made, Then all of them are, and what is not a city is left alone', async () => {
     await expect(make()).resolves.toBe(true);
     expect(told().sort()).toEqual(['made bologna', 'made lisbon']);
-    expect(makeCity).toHaveBeenCalledWith(pathToFileURL(`${folder}/bologna/`), READER, NOW);
+    expect(makeCity).toHaveBeenCalledWith(pathToFileURL(`${folder}/bologna/`), READER, REPORTS, NOW);
   });
 
   it('Given a name, When the cities are made, Then only that one is', async () => {
@@ -54,5 +56,12 @@ describe('makeCities', () => {
 
     await expect(make('bologna', 'lisbon')).resolves.toBe(false);
     expect(told()).toEqual(['## bologna was not made\n\nError: the map cannot be read.\n\n', 'made lisbon']);
+  });
+
+  it('Given a city where somebody has to look at something, When all are made, Then all are, and not all is right', async () => {
+    vi.mocked(makeCity).mockResolvedValueOnce({ text: 'made bologna, look', isAllRight: false });
+
+    await expect(make('bologna', 'lisbon')).resolves.toBe(false);
+    expect(told()).toEqual(['made bologna, look', 'made lisbon']);
   });
 });

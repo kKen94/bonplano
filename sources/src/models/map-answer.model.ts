@@ -15,6 +15,8 @@ interface MapElement extends Partial<MapPoint> {
 
 /** What the server of OpenStreetMap answers. */
 export interface MapAnswer {
+  /** Up to when the server knows what changed, as "2026-12-28T19:35:06Z". */
+  readonly osm3s: { readonly timestamp_osm_base: string };
   readonly elements: readonly MapElement[];
   /** Why it gave up before the end, as when it is too busy: then some of the places are missing, or all of them. */
   readonly remark?: string;

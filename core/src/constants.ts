@@ -1,4 +1,6 @@
 import type { DayPart } from './models/day-part.model.ts';
+import type { Purpose } from './models/purpose.model.ts';
+import type { Report } from './models/report.model.ts';
 
 /** The smallest budget the app takes, in whole units of the currency: with less nobody eats, not even street food. */
 export const MIN_BUDGET = 10;
@@ -27,8 +29,11 @@ export const CENTS_AT_THE_END = /[.,]\d{1,2}$/;
  */
 export const EVIDENCE_HALF_LIFE = 4.5;
 
+/** The milliseconds of a day in Greenwich, where none is longer or shorter. */
+export const MS_PER_DAY = 86_400_000;
+
 /** How long a year is, in milliseconds, with its share of the leap days. */
-export const MS_PER_YEAR = 365.25 * 24 * 60 * 60 * 1000;
+export const MS_PER_YEAR = 365.25 * MS_PER_DAY;
 
 /** Before anybody speaks, about one place in ten is worth the trip: one against nine. */
 export const ODDS_BEFORE_ANY_VOICE = 1 / 9;
@@ -44,17 +49,66 @@ export const GENERIC_PRAISE = 0.5;
 
 /**
  * What the first person who reports a place counts, beside a site that recommends it. As much again is added every time
- * the people are about twice as many: three count as one site, seven as one and a half, fifteen as two. If each of them
- * counted as a site, two friends of an owner would be enough to take a restaurant that nobody writes about among the
- * first three of a city (ADR 0009).
+ * the people are about twice as many: three count two fifths of a site, seven three fifths. Most of the places of a city
+ * have one site that speaks of them: with more, one owner with a phone would take theirs among the first (ADR 0021).
  */
-export const FIRST_GEM_REPORT = 0.5;
+export const FIRST_GEM_REPORT = 0.2;
 
 /**
- * The most that all the reports of a place count together: as much as two sites. The app cannot tell who sends them, so
- * with reports alone a place can go up, but it never looks certain.
+ * The most that all the reports of a place count together: as much as seven people. The app cannot tell who sends them,
+ * and a thousand can be one short program.
  */
-export const MAX_WEIGHT_OF_GEM_REPORTS = 2;
+export const MAX_WEIGHT_OF_GEM_REPORTS = 0.6;
+
+/** What somebody can go to a place for, in the order it is written everywhere. */
+export const PURPOSES: readonly Purpose[] = ['breakfast', 'restaurant', 'pizza', 'street-food', 'bar', 'visit'];
+
+/**
+ * What can be in a report. Who sends one and who receives it check it in the same way: anybody can write to an address of
+ * the network, and they can write anything.
+ */
+export const IN_A_REPORT = {
+  id: /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/,
+  /** A city that the app knows, or a place in it. The ids of the map are written like this too. */
+  known: /^[a-z0-9-]{1,80}$/,
+  /** A city that the app does not know: the id of a point of the map. */
+  onMap: /^n\d{1,15}$/,
+  /** The last minute of the day after, for an evening that goes on. */
+  latest: 2879,
+} as const;
+
+/** The longest name, or street, that somebody can write: the longest streets of a city are shorter. */
+export const LONGEST_NAME = 80;
+
+/** For how many days a place that somebody found closed is remembered: then it opened again, or the map knows better. */
+export const DAYS_CLOSED = 30;
+
+/**
+ * For how many days each report is kept, and then it is deleted. A gem as long as people remember why they went there, a
+ * city until somebody has prepared it, and the words that somebody wrote only as long as it takes to read them.
+ */
+export const REPORT_DAYS: Readonly<Record<Report['kind'], number>> = {
+  gem: 730,
+  missing: 90,
+  closure: DAYS_CLOSED,
+  city: 365,
+};
+
+/** The letters that are not one of the alphabet with an accent, and what people type when they do not have them. */
+export const PLAIN_LETTERS: Readonly<Record<string, string>> = {
+  æ: 'ae',
+  ð: 'd',
+  đ: 'd',
+  ı: 'i',
+  ł: 'l',
+  ø: 'o',
+  œ: 'oe',
+  ß: 'ss',
+  þ: 'th',
+};
+
+/** Where the api receives the reports, on the site itself. */
+export const REPORTS_PATH = '/api/reports';
 
 /** The most that a price can multiply or divide a score by: beyond that, a mistake in reading is likelier than a bargain. */
 export const MAX_PRICE_RATIO = 2;

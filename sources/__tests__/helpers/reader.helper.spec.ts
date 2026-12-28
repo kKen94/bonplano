@@ -5,7 +5,11 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createReader } from '../../src/helpers/reader.helper.ts';
 
-vi.mock('node:timers/promises', () => ({ setTimeout: vi.fn(() => Promise.resolve()) }));
+vi.mock('node:timers/promises', async () => {
+  const { waitNoTime } = await import('../fixtures/waits.fixture.ts');
+
+  return { setTimeout: waitNoTime };
+});
 
 const TABLE = 'https://data.example/table';
 const PAGE = 'https://a-site.example/events/7';
@@ -25,6 +29,7 @@ describe('createReader', () => {
 
   afterEach(async () => {
     vi.unstubAllGlobals();
+    vi.useRealTimers();
     await rm(folder, { recursive: true });
   });
 
@@ -99,6 +104,17 @@ describe('createReader', () => {
       expect(ask.mock.calls[0]?.[1]?.headers).toEqual({ 'User-Agent': 'trip-planner-prototype/0.1' });
     });
 
+    it('Given the server of the map, When it is asked, Then it knows whose program it is, and where to find who makes it', async () => {
+      const map = 'https://overpass.private.coffee/api/interpreter';
+
+      answerWith({ [map]: 'the places' });
+      await createReader(folder).readData(map, { days: 1, question: 'which places?' });
+
+      expect(ask.mock.calls[0]?.[1]?.headers).toEqual({
+        'User-Agent': 'Bonplano (+https://github.com/kKen94/bonplano)',
+      });
+    });
+
     it.each([404, 410])('Given data that is gone (%d), When it is read, Then the program stops', async status => {
       answerWith({ [TABLE]: status });
 
@@ -115,7 +131,47 @@ describe('createReader', () => {
         .mockResolvedValueOnce(new Response('a table'));
 
       await expect(createReader(folder).readData(TABLE, { days: 1 })).resolves.toEqual(Buffer.from('a table'));
-      expect(vi.mocked(wait).mock.calls).toEqual([[1000], [5000], [20_000]]);
+      expect(vi.mocked(wait).mock.calls).toEqual([[1000], [10_000], [20_000]]);
+    });
+
+    it('Given a server that does not answer, When what was read before will do, Then it is used, and asked again tomorrow', async () => {
+      answerWith({ [TABLE]: 'a table' });
+      await createReader(folder).readData(TABLE, { days: 1 });
+      await letDaysPass(3);
+      answerWith({ [TABLE]: 503 });
+
+      const reader = createReader(folder);
+
+      await expect(reader.readData(TABLE, { days: 1, daysWhenBusy: 14 })).resolves.toEqual(Buffer.from('a table'));
+      // It is as old as before: when the server is back, it is asked.
+      answerWith({ [TABLE]: 'a newer table' });
+      await expect(reader.readData(TABLE, { days: 1, daysWhenBusy: 14 })).resolves.toEqual(
+        Buffer.from('a newer table'),
+      );
+    });
+
+    it.each([
+      ['too old', 15, { days: 1, daysWhenBusy: 14 }],
+      ['of who needs it fresh', 3, { days: 1 }],
+    ])(
+      'Given a server that does not answer, When what was read is %s, Then the program stops',
+      async (_, days, options) => {
+        answerWith({ [TABLE]: 'a table' });
+        await createReader(folder).readData(TABLE, { days: 1 });
+        await letDaysPass(days);
+        answerWith({ [TABLE]: 503 });
+
+        await expect(createReader(folder).readData(TABLE, options)).rejects.toThrow('it answers 503');
+      },
+    );
+
+    it('Given a server that says no, When it is asked, Then nobody insists', async () => {
+      answerWith({ [TABLE]: 403 });
+
+      await expect(createReader(folder).readData(TABLE, { days: 1 })).rejects.toThrow(
+        `${TABLE} cannot be read: it answers 403.`,
+      );
+      expect(asked()).toEqual([TABLE]);
     });
 
     it('Given an answer that stopped halfway, When it is read, Then it is asked again and never kept', async () => {
@@ -150,7 +206,12 @@ describe('createReader', () => {
       await expect(createReader(folder).readData(TABLE, { days: 1, isWhole })).rejects.toThrow(
         `${TABLE} cannot be read: ${why}.`,
       );
-      expect(ask).toHaveBeenCalledTimes(4);
+
+      const waits = vi.mocked(wait).mock.calls.map(([milliseconds]) => Number(milliseconds));
+
+      expect(waits.slice(0, 6)).toEqual([1000, 10_000, 20_000, 30_000, 30_000, 30_000]);
+      // It gives up after a quarter of an hour: the last pause begins before, and ends just after.
+      expect(waits.reduce((sum, milliseconds) => sum + milliseconds, 0)).toBe(901_000);
       // What went wrong is not kept: tomorrow it may work.
       await expect(readdir(folder)).resolves.toEqual([]);
     });

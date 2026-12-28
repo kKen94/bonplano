@@ -5,10 +5,13 @@ import { pathToFileURL } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeCity } from '../../src/helpers/make-city.helper.ts';
 import type { CityEvidence } from '../../src/models/evidence.model.ts';
+import type { MadeCity } from '../../src/models/made-city.model.ts';
 import type { Reader } from '../../src/models/reader.model.ts';
+import type { ReceivedReport } from '../../src/models/received-report.model.ts';
 import { eventHtml, eventRecord } from '../fixtures/agenda.fixture.ts';
 import { BEDS_AREA, CENTER, evidence, facts, noted, recommended, spend, TODAY } from '../fixtures/city.fixture.ts';
 import { bedRow, bedsPage, bedsTable, TABLE_DATE } from '../fixtures/listing.fixture.ts';
+import { closure, gem, gems, missing } from '../fixtures/report.fixture.ts';
 
 const NOW = new Date(`${TODAY}T12:00:00Z`);
 const MEAL = { restaurant: recommended({ spend: spend(30) }) };
@@ -29,12 +32,16 @@ describe('makeCity', () => {
     rmSync(folder, { recursive: true });
   });
 
-  /** Makes the files of a city from what was written by hand and what the sources answer. */
-  function make(what: CityEvidence, { readData = answer, readPage = page }: Partial<Reader> = {}): Promise<string> {
+  /** Makes the files of a city from what was written by hand, what the sources answer and what people report. */
+  function make(
+    what: CityEvidence,
+    { readData = answer, readPage = page }: Partial<Reader> = {},
+    reports: readonly ReceivedReport[] = [],
+  ): Promise<MadeCity> {
     writeFileSync(join(folder, 'city.json'), JSON.stringify(facts()));
     writeFileSync(join(folder, 'evidence.json'), JSON.stringify(what));
 
-    return makeCity(pathToFileURL(`${folder}/`), { readData, readPage }, NOW);
+    return makeCity(pathToFileURL(`${folder}/`), { readData, readPage }, reports, NOW);
   }
 
   function read(name: string): unknown {
@@ -47,6 +54,13 @@ describe('makeCity', () => {
     expect(read('places.json')).toMatchObject({
       attribution: { by: 'OpenStreetMap contributors', licence: 'ODbL-1.0', date: TODAY },
       places: [{ id: 'n1', name: 'Place 1' }, { id: 'not-on-the-map' }],
+    });
+    expect(read('map.json')).toEqual({
+      attribution: expect.objectContaining({ licence: 'ODbL-1.0', date: TODAY }) as object,
+      places: [
+        { id: 'n1', name: 'Place 1', address: null, near: null },
+        { id: 'not-on-the-map', name: 'Place 3', address: 'Via Roma 1', near: null },
+      ],
     });
     expect(read('stays.json')).toMatchObject({
       // The day the table was made, and not the day it was read.
@@ -71,8 +85,9 @@ describe('makeCity', () => {
   });
 
   it('Given what a program cannot settle, When the files are made, Then a person knows what to look at', async () => {
-    await expect(make(EVIDENCE)).resolves.toBe(
-      [
+    await expect(make(EVIDENCE)).resolves.toEqual({
+      isAllRight: true,
+      text: [
         '## A city, 2026-12-27',
         '',
         '2 places, 1 stays, 1 events and 0 exhibitions.',
@@ -84,14 +99,65 @@ describe('makeCity', () => {
         '',
         '',
       ].join('\n'),
-    );
+    });
+  });
+
+  it('Given a map that nobody could ask for days, When the files are made, Then they say of which day it is', async () => {
+    const readData: Reader['readData'] = async (url, options) => {
+      const data = await answer(url, options);
+
+      return url.includes('overpass') ? Buffer.from(data.toString('utf8').replace(TODAY, '2026-12-20')) : data;
+    };
+    const { isAllRight, text } = await make(EVIDENCE, { readData });
+
+    expect(read('places.json')).toMatchObject({ attribution: { date: '2026-12-20' } });
+    expect(read('map.json')).toMatchObject({ attribution: { date: '2026-12-20' } });
+    expect(text).toContain('- the map is the one of 2026-12-20: its server has not answered since\n');
+    expect(isAllRight).toBe(true);
   });
 
   it('Given a city where all is well, When the files are made, Then there is nothing to look at', async () => {
     const readPage = (url: string): Promise<string | null> => page(url.replace('/2', '/1'));
 
-    await expect(make(evidence([noted(1, MEAL)]), { readPage })).resolves.toBe(
-      '## A city, 2026-12-27\n\n1 places, 1 stays, 2 events and 0 exhibitions.\n\n',
+    await expect(make(evidence([noted(1, MEAL)]), { readPage })).resolves.toEqual({
+      isAllRight: true,
+      text: '## A city, 2026-12-27\n\n1 places, 1 stays, 2 events and 0 exhibitions.\n\n',
+    });
+  });
+
+  it('Given what people report, When the files are made, Then it is in them, and nobody can tell when it was', async () => {
+    const reports = [gem('n1'), gem('n1', ['bar'], '2026-12-01'), closure('n1', '2026-12-26'), missing(), missing()];
+    const { isAllRight, text } = await make(EVIDENCE, {}, reports);
+
+    expect(read('places.json')).toMatchObject({
+      places: [
+        { id: 'n1', foundClosed: { people: 1, last: '2026-12-26' }, uses: [{ reasons: { gemReports: 1 } }] },
+        { id: 'not-on-the-map', foundClosed: null, uses: [{ reasons: { gemReports: 0 } }] },
+      ],
+    });
+    expect(readFileSync(join(folder, 'places.json'), 'utf8')).not.toContain('2026-12-01');
+    expect(isAllRight).toBe(true);
+    expect(text).toContain(
+      'People reported 2 gems that count, and 2 that are not on the map: somebody has to read those.\n',
+    );
+    expect(text).toContain('- Place 1: 1 of who went there found it closed, the last time on 2026-12-26\n');
+  });
+
+  it('Given what people report of another city, When the files are made, Then it changes nothing here', async () => {
+    const [{ day, report }] = [gem('n1')];
+    const { text } = await make(EVIDENCE, {}, [{ day, report: { ...report, city: 'another-city' } }]);
+
+    expect(read('places.json')).toMatchObject({ places: [{ uses: [{ reasons: { gemReports: 0 } }] }, {}] });
+    expect(text).not.toContain('People reported');
+  });
+
+  it('Given too many gems in a day, When the files are made, Then they are made without them, and somebody is told', async () => {
+    const { isAllRight, text } = await make(EVIDENCE, {}, gems(21, 'n1'));
+
+    expect(read('places.json')).toMatchObject({ places: [{ uses: [{ reasons: { gemReports: 0 } }] }, {}] });
+    expect(isAllRight).toBe(false);
+    expect(text).toContain(
+      '- 21 gems arrived on 2026-12-27, and they wait: look at them, and then write that day in "reportsChecked"\n',
     );
   });
 
@@ -134,7 +200,9 @@ function answer(...[url]: Parameters<Reader['readData']>): Promise<Buffer> {
         timestamp: '2026-05-01T10:00:00Z',
       };
 
-      return Promise.resolve(Buffer.from(JSON.stringify({ elements: [element] })));
+      const osm3s = { timestamp_osm_base: `${TODAY}T10:00:00Z` };
+
+      return Promise.resolve(Buffer.from(JSON.stringify({ osm3s, elements: [element] })));
     }
   }
 }

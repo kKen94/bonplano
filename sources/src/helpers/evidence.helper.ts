@@ -1,6 +1,6 @@
-import { type PlaceEvidence, rankPlaces } from 'core';
+import { type PlaceEvidence, type Purpose, rankPlaces } from 'core';
 import type { CityFacts } from '../models/city-facts.model.ts';
-import type { CityEvidence, EvidenceKind, NotedEvidence } from '../models/evidence.model.ts';
+import type { CityEvidence, NotedEvidence } from '../models/evidence.model.ts';
 import type { Peer } from '../models/peer.model.ts';
 
 /**
@@ -11,7 +11,7 @@ import type { Peer } from '../models/peer.model.ts';
  * @returns all of them. The ones that nobody recommends have no rank.
  */
 export function peersFor(
-  kind: EvidenceKind,
+  kind: Purpose,
   { pages, places }: CityEvidence,
   { visitorGuides }: CityFacts,
   today: string,
@@ -30,7 +30,11 @@ export function peersFor(
   return noted.map(({ id, noted: its }) => ({ noted: its, ranked: byId.get(id) ?? null }));
 }
 
-function toEvidence(id: string, { prices, voices }: NotedEvidence, pages: CityEvidence['pages']): PlaceEvidence {
+function toEvidence(
+  id: string,
+  { gemReports, prices, voices }: NotedEvidence,
+  pages: CityEvidence['pages'],
+): PlaceEvidence {
   return {
     id,
     voices: voices.map(({ by, opinion, praises, url }) => {
@@ -45,7 +49,7 @@ function toEvidence(id: string, { prices, voices }: NotedEvidence, pages: CityEv
         praises: praises ?? [],
       };
     }),
-    gemReports: [],
+    gemReports: gemReports ?? [],
     prices: prices ?? [],
   };
 }

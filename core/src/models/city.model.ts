@@ -5,6 +5,8 @@ import type { RideFare } from './ride-fare.model.ts';
 /** What holds for a whole city. */
 export interface City {
   readonly id: string;
+  /** The one it has on OpenStreetMap, as "n667350399": it is how somebody who looks for it finds that it is ready. */
+  readonly onMap: string;
   readonly name: string;
   /** The language that people speak there, as "it": what the guides praise is written in it. */
   readonly language: string;

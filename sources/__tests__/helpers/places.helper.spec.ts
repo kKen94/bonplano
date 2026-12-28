@@ -16,13 +16,14 @@ import {
 } from '../fixtures/city.fixture.ts';
 
 const MEAL = { restaurant: recommended({ spend: spend(30) }) };
+const FOUND_CLOSED = { people: 2, last: '2026-12-26' };
 
 /** What becomes of one place, noted by hand, with what the map says of it. */
 function listOne(
   place: NotedPlace,
   map: ReadonlyMap<string, MapPlace> = mapOf([place]),
 ): ReturnType<typeof listPlaces> {
-  return listPlaces(evidence([place]), map, facts(), TODAY);
+  return listPlaces(evidence([place]), map, new Map([['n9', FOUND_CLOSED]]), facts(), TODAY);
 }
 
 describe('listPlaces', () => {
@@ -38,10 +39,15 @@ describe('listPlaces', () => {
         website: null,
         position: CENTER,
         hours: { text: 'Tu-Su 19:00-23:00', url: 'https://www.openstreetmap.org/node/1', date: '2026-05-01' },
+        foundClosed: null,
         uses: [{ type: 'meal' }],
       },
     ]);
     expect(problems).toEqual([]);
+  });
+
+  it('Given a place that somebody found closed, When it is listed, Then it is there all the same, and it says so', () => {
+    expect(listOne(noted(9, MEAL)).found).toMatchObject([{ id: 'n9', foundClosed: FOUND_CLOSED }]);
   });
 
   it('Given a place that says its own hours, When it is listed, Then they count more than the map', () => {

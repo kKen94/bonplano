@@ -23,7 +23,8 @@ export function saidPrice(
  * @param place the place, with its prices beside the usual ones.
  * @param peers the places it is compared with, itself among them.
  * @returns what a page says or, when none does, as much as in the place in the middle of its kind: less when what is on
- *   its menu costs less than elsewhere. Null when too few pages say it of the others.
+ *   its menu costs less than elsewhere. When too few pages say it of its kind, such as the pubs, it is compared with all
+ *   of them, such as the bars. Null when they are still too few.
  */
 export function priceOf(
   { noted, ranked }: RecommendedPeer,
@@ -35,10 +36,11 @@ export function priceOf(
     return saidPrice(noted.spend, facts, today);
   }
 
-  const known = peers
-    // A museum is compared with the museums, and not with the parks.
-    .filter(peer => peer.noted.categories?.[0] === noted.categories?.[0])
-    .flatMap(({ noted: { spend } }) => (spend === undefined ? [] : [saidPrice(spend, facts, today).amount]));
+  const amountsOf = (some: readonly Peer[]): readonly number[] =>
+    some.flatMap(({ noted: { spend } }) => (spend === undefined ? [] : [saidPrice(spend, facts, today).amount]));
+  // A museum is compared with the museums, and not with the parks.
+  const ofItsKind = amountsOf(peers.filter(peer => peer.noted.categories?.[0] === noted.categories?.[0]));
+  const known = ofItsKind.length < MIN_SPENDS_TO_GUESS ? amountsOf(peers) : ofItsKind;
 
   if (known.length < MIN_SPENDS_TO_GUESS) {
     return null;

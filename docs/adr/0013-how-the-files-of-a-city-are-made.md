@@ -1,6 +1,7 @@
 # 0013. What the guides say is noted once, and a program makes the rest
 
-- **Status:** accepted, 2026-12-28; [0019](0019-the-kinds-of-beds.md) changes which beds are listed
+- **Status:** accepted, 2026-12-28; [0019](0019-the-kinds-of-beds.md) changes which beds are listed, and
+  [0021](0021-what-the-reports-change.md) how a price is guessed
 - **Criteria:** P2, P10, T3, T4, T5, W1, U5, M1, M2
 
 ## Context

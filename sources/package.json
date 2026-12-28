@@ -7,6 +7,7 @@
   "type": "module",
   "scripts": {
     "make": "node scripts/make.ts",
+    "world": "node scripts/list-world.ts",
     "typecheck": "tsc -p . && tsc -p __tests__",
     "test": "vitest run --coverage"
   },

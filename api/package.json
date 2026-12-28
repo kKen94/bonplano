@@ -1,0 +1,27 @@
+{
+  "name": "api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Receives what people report: a hidden gem, a place found closed, a city that they would like.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "types": "CF_SEND_TELEMETRY=false cf workers types",
+    "typecheck": "npm run -s types && tsc -p . && tsc -p __tests__",
+    "test": "vitest run --coverage",
+    "build": "CF_SEND_TELEMETRY=false cf build",
+    "tables": "CF_SEND_TELEMETRY=false cf d1 migrations apply $(node -p \"require('./databases.json').bonplano\") --local",
+    "preview": "npm run -s tables && vite preview --port 8092 --strictPort"
+  },
+  "dependencies": {
+    "core": "file:../core"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "2.2.3",
+    "@cloudflare/vitest-plugin": "1.13.2",
+    "@vitest/coverage-istanbul": "5.1.2",
+    "cf": "1.4.0",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

@@ -4,6 +4,8 @@ import type { CityFacts } from '../models/city-facts.model.ts';
 import type { CityEvidence, NotedPlace } from '../models/evidence.model.ts';
 import type { Findings } from '../models/findings.model.ts';
 import type { MapPlace } from '../models/map-place.model.ts';
+import { addressOf } from './address.helper.ts';
+import type { findClosures } from './closures.helper.ts';
 import { isSameName } from './name.helper.ts';
 import { findUses } from './uses.helper.ts';
 
@@ -12,6 +14,7 @@ import { findUses } from './uses.helper.ts';
  *
  * @param evidence what was read about the city.
  * @param map the places of the evidence, as OpenStreetMap has them today.
+ * @param closures the places that somebody found closed.
  * @param facts what holds for the whole city.
  * @param today the day of the question, as "2026-12-27".
  * @returns the places that can go in a plan, and what somebody has to look at: a place that closed or changed its name
@@ -20,6 +23,7 @@ import { findUses } from './uses.helper.ts';
 export function listPlaces(
   evidence: CityEvidence,
   map: ReadonlyMap<string, MapPlace>,
+  closures: ReturnType<typeof findClosures>,
   facts: CityFacts,
   today: string,
 ): Findings<ListedPlace> {
@@ -49,7 +53,9 @@ export function listPlaces(
       problems.push(`${name}: nobody can read its hours, "${hours.text}"`);
     }
 
-    found.push({ id, name, website, ...where, hours: isReadable ? hours : null, uses: its });
+    const foundClosed = closures.get(id) ?? null;
+
+    found.push({ id, name, website, ...where, hours: isReadable ? hours : null, foundClosed, uses: its });
   }
 
   return { found, problems };
@@ -75,11 +81,7 @@ function findOnMap(
     return `the map calls it "${now ?? ''}" now`;
   }
 
-  const street = tags['addr:street'];
-  const number = tags['addr:housenumber'];
-  const address = street === undefined ? null : [street, number].filter(part => part !== undefined).join(' ');
-
-  return { address, position };
+  return { address: addressOf(onMap), position };
 }
 
 function hoursOnMap(onMap: MapPlace | undefined): ListedHours | null {

@@ -17,8 +17,9 @@ concurrency:
 env:
   # `npm ci` runs `prepare`, which would install the git hooks: the CI commits nothing.
   HUSKY: '0'
-  # Expo's command line says nothing about its use to anybody.
+  # The command lines of Expo and of Cloudflare say nothing about their use to anybody.
   EXPO_NO_TELEMETRY: '1'
+  CF_SEND_TELEMETRY: 'false'
 
 jobs:
   verify:

@@ -31,14 +31,14 @@ export default {
       name: 'programs-apart',
       comment: 'The programs share core and the files in data/, never their own code.',
       severity: 'error',
-      from: { path: '^(client|sources)/' },
-      to: { path: '^(client|sources)/', pathNot: '^$1/' },
+      from: { path: '^(client|sources|api)/' },
+      to: { path: '^(client|sources|api)/', pathNot: '^$1/' },
     },
     {
       name: 'code-without-tests',
       comment: 'What people run never imports a test.',
       severity: 'error',
-      from: { path: '^(core|sources|client)/(src|scripts)' },
+      from: { path: '^(core|sources|client|api)/(src|scripts)' },
       to: { path: '/(__tests__|e2e)/' },
     },
     {
@@ -46,12 +46,13 @@ export default {
       comment: 'An import that leads nowhere breaks at run time.',
       severity: 'error',
       from: {},
-      to: { couldNotResolve: true },
+      // The engine of the api has some modules of its own, which are not files.
+      to: { couldNotResolve: true, pathNot: '^cloudflare:' },
     },
   ],
   options: {
     doNotFollow: { path: 'node_modules' },
-    exclude: { path: '(^|/)(dist|coverage|\\.expo|test-results|playwright-report|ios|android)/' },
+    exclude: { path: '(^|/)(dist|coverage|\\.expo|\\.cloudflare|test-results|playwright-report|ios|android)/' },
     tsConfig: { fileName: 'client/tsconfig.json' },
     // A type-only import counts too: a type from the wrong place is a dependency all the same.
     tsPreCompilationDeps: true,

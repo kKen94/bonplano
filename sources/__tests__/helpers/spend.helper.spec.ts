@@ -1,7 +1,8 @@
+import type { Purpose } from 'core';
 import { describe, expect, it } from 'vitest';
 import { peersFor } from '../../src/helpers/evidence.helper.ts';
 import { priceOf, saidPrice } from '../../src/helpers/spend.helper.ts';
-import type { EvidenceKind, NotedPlace } from '../../src/models/evidence.model.ts';
+import type { NotedPlace } from '../../src/models/evidence.model.ts';
 import type { RecommendedPeer } from '../../src/models/peer.model.ts';
 import { evidence, facts, noted, recommended, restaurantsAt, spend, TODAY } from '../fixtures/city.fixture.ts';
 
@@ -47,7 +48,7 @@ describe('saidPrice', () => {
 
 describe('priceOf', () => {
   /** The price of the first of some places, among all of them. */
-  function priceOfFirst(kind: EvidenceKind, places: readonly NotedPlace[]): ReturnType<typeof priceOf> {
+  function priceOfFirst(kind: Purpose, places: readonly NotedPlace[]): ReturnType<typeof priceOf> {
     const peers = peersFor(kind, evidence(places), facts(), TODAY);
 
     return priceOf(peers[0] as RecommendedPeer, peers, facts(), TODAY);

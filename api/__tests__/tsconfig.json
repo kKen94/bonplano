@@ -1,0 +1,8 @@
+{
+  // The specs, which run in Cloudflare's engine too: the options are the api's, with the names of the test tool.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["@cloudflare/vitest-plugin/types"]
+  },
+  "include": [".", "../.cloudflare/types"]
+}

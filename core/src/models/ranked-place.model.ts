@@ -1,4 +1,3 @@
-import type { GemReport } from './gem-report.model.ts';
 import type { ComparedPrice } from './price.model.ts';
 import type { Voice } from './voice.model.ts';
 
@@ -14,8 +13,11 @@ export interface RankedPlace {
   /** The independent voices for it, the one that counts most first. */
   readonly recommendedBy: readonly Voice[];
   readonly criticisedBy: readonly Voice[];
-  /** The people who live there and reported it. They are shown apart from the sites: the app takes their word for it. */
-  readonly gemReports: readonly GemReport[];
+  /**
+   * How many people who live there reported it. They are shown apart from the sites: the app takes their word for it.
+   * When they did is not said: two reports of the same day would look like the ones of one person (ADR 0020).
+   */
+  readonly gemReports: number;
   /** Empty when no price can be compared: then the app says that it does not know. */
   readonly prices: readonly ComparedPrice[];
   /** The guides for visitors that name it. */

@@ -1,6 +1,6 @@
+import { addDays } from 'core';
 import { AGENDA_PAGE, SHOW_TIMES } from '../constants.ts';
 import type { StartTime } from '../models/event-page.model.ts';
-import { addDays } from './date.helper.ts';
 
 /**
  * Reads from the words of a page when a show is on. The agenda lists the hours of what lasts one evening; of what is on

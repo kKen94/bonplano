@@ -49,7 +49,7 @@ describe('findUses', () => {
                 },
               ],
               criticisedBy: [],
-              gemReports: [],
+              gemReports: 0,
               prices: [],
               knownToVisitorsFrom: [],
             },

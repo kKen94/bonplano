@@ -1,10 +1,9 @@
-import type { ListedStay } from 'core';
+import { type ListedStay, daysBetween } from 'core';
 import { GOOD_STAY, PRICE_MODEL, STAYS_KEPT } from '../constants.ts';
 import type { CityFacts } from '../models/city-facts.model.ts';
 import type { Listing } from '../models/listing.model.ts';
 import type { PriceModel } from '../models/price-model.model.ts';
 import type { ScoredStay } from '../models/scored-stay.model.ts';
-import { daysBetween } from './date.helper.ts';
 import { kmBetween } from './distance.helper.ts';
 import { effectOf, fitPriceModel } from './price-model.helper.ts';
 import { qualityAmong } from './quality.helper.ts';

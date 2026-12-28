@@ -1,3 +1,4 @@
+import type { Purpose } from 'core';
 import type { EventKind } from './models/agenda-event.model.ts';
 
 /** Where the one in the middle of its kind is, from 0 to 100: something that nobody has judged is there too. */
@@ -6,13 +7,47 @@ export const USUAL_QUALITY = 50;
 /** How many places of a kind must say what one spends there, before the others can be guessed from them. */
 export const MIN_SPENDS_TO_GUESS = 5;
 
-/** The addresses that the program asks, and how it presents itself: it names nobody. */
-export const MAP_SERVER = 'https://overpass-api.de/api/interpreter';
+/**
+ * The server of the map that the program asks. This one is open to any project, and the main one only to who works on the
+ * map.
+ *
+ * @see https://wiki.openstreetmap.org/wiki/Overpass_API#Public_Overpass_API_instances
+ */
+export const MAP_SERVER = 'https://overpass.private.coffee/api/interpreter';
+
+/**
+ * What the question about a city declares that it needs, in seconds and in bytes. A server lets a question in only when
+ * that fits in half of what it has left, so when it is busy the ones that need little come first. For Bologna it takes
+ * from 10 to 16 seconds; a city several times larger may need more.
+ *
+ * @see https://dev.overpass-api.de/overpass-doc/en/preface/commons.html
+ */
+export const CITY_NEEDS = '[timeout:60][maxsize:67108864]';
+
+/** The same, for a question about a whole country: Italy takes a minute. */
+export const COUNTRY_NEEDS = '[timeout:170][maxsize:67108864]';
+
+/**
+ * Asks for the borders of the countries, with their codes. Whatever has a code counts, whether or not it is a state: who
+ * looks for Hong Kong or for Réunion does not think of China or of France.
+ */
+export const COUNTRIES_QUERY = `[out:csv(::type,::id,"ISO3166-1",::count;false)]${COUNTRY_NEEDS};area["ISO3166-1"];out;out count;`;
+
+/** How the program presents itself to whoever it asks: it names nobody. */
 export const USER_AGENT = 'trip-planner-prototype/0.1';
+
+/** The server of the map wants to know whose program it is, and where to find who makes it. */
+export const MAP_USER_AGENT = 'Bonplano (+https://github.com/kKen94/bonplano)';
 
 /** The addresses of the tables of Inside Airbnb: one every three months for each area, and after a year it is gone. */
 export const BEDS_TABLE =
   /https:\/\/data\.insideairbnb\.com\/(?<area>[^"\s]+)\/(?<date>\d{4}-\d{2}-\d{2})\/data\/listings\.csv\.gz/g;
+
+/** The list of the cities and the towns of the world, beside the folders of the ones that are ready. */
+export const WORLD_FILE = 'world.json';
+
+/** The languages of the app: the cities of the world are looked for by the name they have in each. */
+export const NAME_LANGUAGES = ['en', 'it'] as const;
 
 /** What the licence of each source asks to write beside its data. */
 export const MAP_ATTRIBUTION = {
@@ -26,6 +61,56 @@ export const BEDS_ATTRIBUTION = {
   licence: 'CC-BY-4.0',
 } as const;
 
+/**
+ * What a hidden gem can be, by the tags of the map: where people eat and drink, the shops that sell something to eat, and
+ * what there is to see.
+ */
+export const GEM_TAGS = {
+  amenity:
+    'arts_centre|bar|biergarten|cafe|fast_food|food_court|ice_cream|library|marketplace|place_of_worship|pub|restaurant',
+  shop: 'bakery|cheese|chocolate|coffee|confectionery|deli|pasta|pastry|wine',
+  // Not the fountains and the statues: they do not fill half a day (SHORTEST_VISIT_MINUTES).
+  tourism: 'attraction|gallery|museum|viewpoint',
+  leisure: 'garden|park',
+  // A tomb, a stone with a name and a small shrine are there too, by the hundred.
+  historic: 'archaeological_site|building|castle|city_gate|citywalls|fort|manor|monastery|monument|palace|ruins|tower',
+} as const;
+
+/** How the map marks a place that is one of many with the same sign: none of them is proposed. */
+export const CHAIN_TAGS = ['brand', 'brand:wikidata'] as const;
+
+/** What the map calls a place where people eat or drink, beside the shops. */
+export const EATERY = /^(bar|biergarten|cafe|fast_food|food_court|ice_cream|marketplace|pub|restaurant)$/;
+
+/** Two places with the same name are one when they are this near. */
+export const SAME_PLACE_KM = 0.05;
+
+/** The street of a place that has no address is the one of the nearest that has it, if it is this near. */
+export const SAME_STREET_KM = 0.15;
+
+/**
+ * What the map calls what people look for by kind, in our words. The first one that fits is the one: a museum in a
+ * castle is a museum. What is not here has no kind, and is proposed only to who likes everything.
+ */
+export const CATEGORIES_ON_MAP: Readonly<
+  Partial<Record<Purpose, readonly { readonly tag: string; readonly is: RegExp; readonly category: string }[]>>
+> = {
+  bar: [{ tag: 'amenity', is: /^(?:pub|biergarten)$/, category: 'beer' }],
+  visit: [
+    { tag: 'tourism', is: /^(?:museum|gallery)$/, category: 'museum' },
+    { tag: 'tourism', is: /^viewpoint$/, category: 'view' },
+    { tag: 'leisure', is: /^(?:park|garden)$/, category: 'park' },
+    { tag: 'amenity', is: /^place_of_worship$/, category: 'church' },
+    { tag: 'historic', is: /./, category: 'history' },
+  ],
+};
+
+/**
+ * How many gems can arrive for a city in one day before somebody has to look at them: more than that is a feast, or one
+ * short program (ADR 0021).
+ */
+export const GEMS_IN_A_DAY = 20;
+
 /** What the map calls the elements that a place can be, by the first letter of our ids. */
 export const MAP_ELEMENTS = { n: 'node', w: 'way', r: 'relation' } as const;
 
@@ -34,9 +119,6 @@ export const GONE = /^(?:disused|abandoned|demolished|razed|was|closed)(?::|$)/;
 
 /** The map says in two ways that a place cooks what people have always cooked there. */
 export const LOCAL_CUISINE = { is: 'regional', also: 'local' } as const;
-
-/** What a place can be recommended for, in the order the uses of a place are written. */
-export const EVIDENCE_KINDS = ['breakfast', 'restaurant', 'pizza', 'street-food', 'bar', 'visit'] as const;
 
 /** What a page can say of a place. */
 export const OPINIONS = ['for', 'neutral', 'against'] as const;
@@ -52,6 +134,31 @@ export const USUAL_VISIT_MINUTES = 60;
  * until a plan knows how to pass by one on its way.
  */
 export const SHORTEST_VISIT_MINUTES = 30;
+
+/** The settings that say where the reports are, and with which key they are read: the job of every night has them. */
+export const REPORTS_SETTINGS = {
+  account: 'REPORTS_ACCOUNT',
+  database: 'REPORTS_DATABASE',
+  key: 'REPORTS_KEY',
+} as const;
+
+/** Where the database of the api can be asked. */
+export const DATABASE_SERVER = 'https://api.cloudflare.com/client/v4/accounts';
+
+/** How many reports come with each answer. */
+export const REPORTS_PER_PAGE = 5000;
+
+/**
+ * Asks the reports that come after one, in the order they arrived. What somebody wrote in their own words stays in the
+ * database: the page of a run is public, and so is what it leaves behind (ADR 0020).
+ */
+export const REPORTS_QUERY = `
+  SELECT day, n, id, kind, city,
+    CASE kind WHEN 'missing' THEN json_replace(about, '$.name', '…', '$.street', '…') ELSE about END AS about
+  FROM reports
+  WHERE (day, n) > (?1, CAST(?2 AS INTEGER))
+  ORDER BY day, n
+  LIMIT ${REPORTS_PER_PAGE}`;
 
 /** The milliseconds of a day in Greenwich, where none is longer or shorter. */
 export const DAY_MILLISECONDS = 86_400_000;
@@ -259,15 +366,22 @@ export const EVENT_MINUTES: Readonly<Record<EventKind, number>> = {
 /** How a robots.txt calls the programs that it does not name. */
 export const ANY_ROBOT = '*';
 
-/** How a site is asked: at most once a second, waiting longer when it does not answer. */
-export const POLITENESS = { secondsBeforeEachTry: [1, 5, 20, 60], patienceSeconds: 120 } as const;
+/** What a server answers when it cannot now, and maybe it can later. Whoever says no in another way is not asked again. */
+export const NOT_NOW = [408, 425, 429] as readonly number[];
+
+/**
+ * How a site is asked: at most once a second, and when it does not answer with longer pauses, the last one again and
+ * again, until the time is over. When the server of the map is busy it refuses about three questions in four, and asks who
+ * tries again to wait ten seconds.
+ */
+export const POLITENESS = { pausesInSeconds: [1, 10, 20, 30], minutesInAll: 15, patienceInSeconds: 180 } as const;
 
 /**
  * For how many days what was read is still good. The open data are for half a day: last night's are old tonight, whatever
- * time it was. The pages of the events are hundreds, and they seldom change. After the `longest`, whatever it is, it is
- * deleted.
+ * time it was. The pages of the events are hundreds, and they seldom change. The map of two weeks ago will do, when its
+ * server does not answer: few places open or close in the meantime. After the `longest`, whatever it is, it is deleted.
  */
-export const DAYS_KEPT = { data: 0.5, pages: 7, longest: 30 } as const;
+export const DAYS_KEPT = { data: 0.5, pages: 7, mapWhenBusy: 14, longest: 30 } as const;
 
 /**
  * The least part of what a file had that the new one has to have. A night changes a few things in a hundred: when half of

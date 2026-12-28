@@ -14,24 +14,24 @@ The decisions already made, written so that they can be checked. The other docum
 
 ### The plan
 
-| Code | Criterion                                                                                                                                              |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| P1   | The budget is typed freely, from 10 to 999,999. There are no price bands to choose from.                                                               |
-| P2   | The total has everything in it: beds, tourist tax, cover charge, transport. What has no known price is listed as not included.                         |
-| P3   | A plan stays on one level: nobody sleeps in a four-star hotel and then eats a slice of pizza to make ends meet.                                        |
-| P4   | A plan uses the budget as far as good places allow: from 90% on it is as good as used. Whoever asks to spend more gets plans that use more of it.      |
-| P5   | When the budget is too small, the app says the smallest one that works. When a little more would change the evening, it says so: at most 30% more.     |
-| P6   | When money is left over, the app says so and offers the "luxury" button: a step outside the idea, and called that.                                     |
-| P7   | The first proposal comes at once. Four more follow, of different kinds.                                                                                |
-| P8   | Eating, sleeping and going out are all there from the first release, and each can be switched off.                                                     |
-| P9   | The kind of dinner is a choice: pizza, street food, or restaurant, trattorie included. Street food is never mixed with the places where you sit down.  |
-| P10  | Chains are left out.                                                                                                                                   |
-| P11  | The events of the day are in the plan, in the categories the person likes. If dinner up to an hour earlier catches one, the app says it.               |
-| P12  | A plan can be half a day, a day or several days, with breakfasts, lunches, markets, museums and exhibitions.                                           |
-| P13  | A stop can be swapped, or reported as closed. "Free today" and "Report a hidden gem" have their own pages.                                             |
-| P14  | From the first release, the gems that people report count in the order of the places ([0009](adr/0009-reported-gems-count.md)).                        |
-| P15  | In a trip nobody goes back to the same restaurant, bar or museum, unless there is no other ([0018](adr/0018-a-trip-does-not-go-back.md)).              |
-| P16  | Where to sleep is a choice: a whole place, a hotel, a B&B. A room in somebody's home only for who asks for it ([0019](adr/0019-the-kinds-of-beds.md)). |
+| Code | Criterion                                                                                                                                                                    |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P1   | The budget is typed freely, from 10 to 999,999. There are no price bands to choose from.                                                                                     |
+| P2   | The total has everything in it: beds, tourist tax, cover charge, transport. What has no known price is listed as not included.                                               |
+| P3   | A plan stays on one level: nobody sleeps in a four-star hotel and then eats a slice of pizza to make ends meet.                                                              |
+| P4   | A plan uses the budget as far as good places allow: from 90% on it is as good as used. Whoever asks to spend more gets plans that use more of it.                            |
+| P5   | When the budget is too small, the app says the smallest one that works. When a little more would change the evening, it says so: at most 30% more.                           |
+| P6   | When money is left over, the app says so and offers the "luxury" button: a step outside the idea, and called that.                                                           |
+| P7   | The first proposal comes at once. Four more follow, of different kinds.                                                                                                      |
+| P8   | Eating, sleeping and going out are all there from the first release, and each can be switched off.                                                                           |
+| P9   | The kind of dinner is a choice: pizza, street food, or restaurant, trattorie included. Street food is never mixed with the places where you sit down.                        |
+| P10  | Chains are left out.                                                                                                                                                         |
+| P11  | The events of the day are in the plan, in the categories the person likes. If dinner up to an hour earlier catches one, the app says it.                                     |
+| P12  | A plan can be half a day, a day or several days, with breakfasts, lunches, markets, museums and exhibitions.                                                                 |
+| P13  | A stop can be swapped, or reported as closed ([0021](adr/0021-what-the-reports-change.md)). "Free today" and "Report a hidden gem" have their own pages.                     |
+| P14  | From the first release, the gems that people report count in the order of the places ([0009](adr/0009-reported-gems-count.md), [0021](adr/0021-what-the-reports-change.md)). |
+| P15  | In a trip nobody goes back to the same restaurant, bar or museum, unless there is no other ([0018](adr/0018-a-trip-does-not-go-back.md)).                                    |
+| P16  | Where to sleep is a choice: a whole place, a hotel, a B&B. A room in somebody's home only for who asks for it ([0019](adr/0019-the-kinds-of-beds.md)).                       |
 
 ### Trust
 
@@ -49,16 +49,17 @@ The decisions already made, written so that they can be checked. The other docum
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | W1   | The code knows no city. Taxes, fares, cover charges, opening habits and the words for a cuisine are data, with their source and date, and are checked again regularly.          |
 | W2   | The texts are outside the code, one file per language. English is the first, and every other language has all of its texts ([0008](adr/0008-one-set-of-pages-per-language.md)). |
+| W3   | Any city can be asked for. The most wanted ones are prepared first, and a city that is ready is ready for everybody ([0023](adr/0023-a-city-when-somebody-asks-for-it.md)).     |
 
 ### People
 
-| Code | Criterion                                                                                       |
-| ---- | ----------------------------------------------------------------------------------------------- |
-| U1   | No account is needed to use the app, and the server keeps no personal data.                     |
-| U2   | The site sends no request to anyone else: fonts and files are its own.                          |
-| U3   | The app follows the phone, light or dark. Every text has a contrast of at least 4.5 to 1.       |
-| U4   | It works on a 360-pixel screen, with a screen reader and with large text.                       |
-| U5   | The plan is computed on the phone: once a city has been downloaded, it works without a network. |
+| Code | Criterion                                                                                                                           |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| U1   | No account is needed to use the app, and the server keeps no personal data ([0020](adr/0020-a-report-does-not-say-who-sent-it.md)). |
+| U2   | The site sends no request to anyone else: fonts and files are its own.                                                              |
+| U3   | The app follows the phone, light or dark. Every text has a contrast of at least 4.5 to 1.                                           |
+| U4   | It works on a 360-pixel screen, with a screen reader and with large text.                                                           |
+| U5   | The plan is computed on the phone: once a city has been downloaded, it works without a network.                                     |
 
 ### Who maintains it
 
@@ -70,27 +71,28 @@ The decisions already made, written so that they can be checked. The other docum
 
 ## The constraints, with their numbers
 
-Checked on 24 December 2026.
+Checked on 24 December 2026, and the map on the 28th.
 
-| What                         | Limit                                                                                                                                                   | What follows                                                     |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Static files on Cloudflare   | [free and unlimited](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/); 20,000 files, 25 MiB each                       | The cities are files, not rows of a database                     |
-| Requests to the api          | [100,000 a day](https://developers.cloudflare.com/workers/platform/limits/)                                                                             | Only reports go to it: the plan is computed on the phone         |
-| Rows written in the database | [100,000 a day](https://developers.cloudflare.com/d1/platform/pricing/)                                                                                 | More than the reports will ever be                               |
-| Weather, from Open-Meteo     | [fewer than 10,000 calls a day](https://open-meteo.com/en/terms), for projects without advertising                                                      | It is asked once per city and saved, never by each phone         |
-| The stores                   | App Store [99 dollars a year](https://developer.apple.com/programs/enroll/), Play Store 25 dollars once                                                 | The site comes first, and installs on the home screen            |
-| Google's data on places      | in Europe, only for [nine uses](https://cloud.google.com/terms/maps-platform/eea-places-api-permitted-uses), and ranking restaurants is not one of them | It is left out, even paying ([0005](adr/0005-open-data-only.md)) |
+| What                         | Limit                                                                                                                                                                      | What follows                                                                                                    |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Static files on Cloudflare   | [free and unlimited](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/); 20,000 files, 25 MiB each                                          | The cities are files, not rows of a database                                                                    |
+| Requests to the api          | [100,000 a day](https://developers.cloudflare.com/workers/platform/limits/)                                                                                                | Only reports go to it: the plan is computed on the phone                                                        |
+| Rows written in the database | [100,000 a day](https://developers.cloudflare.com/d1/platform/pricing/)                                                                                                    | More than the reports will ever be                                                                              |
+| Questions to the map         | the main server [is for who edits the map](https://wiki.openstreetmap.org/wiki/Overpass_API#Public_Overpass_API_instances); others are open to any project, and often busy | One question a night for each city, never from a phone ([0024](adr/0024-the-map-is-asked-to-an-open-server.md)) |
+| Weather, from Open-Meteo     | [fewer than 10,000 calls a day](https://open-meteo.com/en/terms), for projects without advertising                                                                         | It is asked once per city and saved, never by each phone                                                        |
+| The stores                   | App Store [99 dollars a year](https://developer.apple.com/programs/enroll/), Play Store 25 dollars once                                                                    | The site comes first, and installs on the home screen                                                           |
+| Google's data on places      | in Europe, only for [nine uses](https://cloud.google.com/terms/maps-platform/eea-places-api-permitted-uses), and ranking restaurants is not one of them                    | It is left out, even paying ([0005](adr/0005-open-data-only.md))                                                |
 
 ## Still open
 
 - The identifier the stores want, which can never change afterwards.
-- Whether a free AI can read the guides of a city well enough. Today every page is read once and noted by hand, and a
-  new city waits for that ([0013](adr/0013-how-the-files-of-a-city-are-made.md)).
+- Whether a free AI can read the guides of a city well enough. Today every page is read once and noted by hand, and the
+  cities that people ask for wait for that ([0013](adr/0013-how-the-files-of-a-city-are-made.md),
+  [0023](adr/0023-a-city-when-somebody-asks-for-it.md)).
 - How good the score is, place by place: [0007](adr/0007-scoring-without-stars.md) was accepted on the impression of one
   person. The app will ask the people who live there whether they would go back.
 - The live price of a room, which needs the written permission of whoever publishes it
   ([0005](adr/0005-open-data-only.md)).
-- Whether to show a report before somebody has checked it.
 - How somebody keeps a plan as it is: today its address opens the plan of that day
   ([0015](adr/0015-a-plan-is-in-its-address.md)).
 - How to plan where the places are kilometres apart: today a plan goes on foot or by public transport

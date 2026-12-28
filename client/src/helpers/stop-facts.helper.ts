@@ -100,20 +100,18 @@ function priceOf(use: PlaceUse, { type }: TripPlace): ListedPrice | null {
 }
 
 /** What some voices praise, each thing once. */
-function praisedBy(voices: readonly Pick<Voice, 'praises'>[]): string {
+function praisedBy(voices: readonly Voice[]): string {
   return [...new Set(voices.flatMap(({ praises }) => praises))].join(', ');
 }
 
 function reasonsOf({ reasons }: PlaceUse, t: TFunction, language: string): Fact[] {
   const { criticisedBy, gemReports, knownToVisitorsFrom, prices, recommendedBy } = reasons;
   const praised = praisedBy(recommendedBy);
-  const praisedByLocals = praisedBy(gemReports);
 
   return [
     ...(recommendedBy.length > 0 ? [{ text: t('stop.recommended', { count: recommendedBy.length }) }] : []),
     ...(praised === '' ? [] : [{ text: t('stop.praises'), said: praised }]),
-    ...(gemReports.length > 0 ? [{ text: t('stop.reported', { count: gemReports.length }) }] : []),
-    ...(praisedByLocals === '' ? [] : [{ text: t('stop.praisesByLocals'), said: praisedByLocals }]),
+    ...(gemReports > 0 ? [{ text: t('stop.reported', { count: gemReports }) }] : []),
     ...(criticisedBy.length > 0 ? [{ text: t('stop.criticised', { count: criticisedBy.length }) }] : []),
     ...prices.flatMap(({ amount, item, usual }) => {
       const both = { amount: formatPrice(amount, language), usual: formatPrice(usual, language) };

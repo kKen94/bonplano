@@ -1,5 +1,6 @@
-import { readdirSync } from 'node:fs';
 import type { Reader } from '../models/reader.model.ts';
+import type { ReceivedReport } from '../models/received-report.model.ts';
+import { cityFolders } from './city-folders.helper.ts';
 import { makeCity } from './make-city.helper.ts';
 
 /**
@@ -8,28 +9,29 @@ import { makeCity } from './make-city.helper.ts';
  * @param data where the folders of the cities are.
  * @param names the folders to make. When there is none, all of them.
  * @param reader whatever reads from the network.
+ * @param reports what people report, of every city.
  * @param now the time it is.
  * @param tell whatever writes what happened, one city at a time.
- * @returns whether all of them were made.
+ * @returns whether all of them were made, and nobody has to look at anything before tomorrow.
  */
 export async function makeCities(
   { data, names }: { readonly data: URL; readonly names: readonly string[] },
   reader: Reader,
+  reports: readonly ReceivedReport[],
   now: Date,
   tell: (text: string) => void,
 ): Promise<boolean> {
-  const all = readdirSync(data, { withFileTypes: true }).filter(entry => entry.isDirectory());
-  let areAllMade = true;
+  let isAllRight = true;
 
-  for (const name of names.length > 0 ? names : all.map(folder => folder.name)) {
-    const text = await makeCity(new URL(`${name}/`, data), reader, now).catch((error: unknown) => {
-      areAllMade = false;
+  for (const name of names.length > 0 ? names : cityFolders(data)) {
+    const made = await makeCity(new URL(`${name}/`, data), reader, reports, now).catch((error: unknown) => ({
+      isAllRight: false,
+      text: `## ${name} was not made\n\n${String(error)}\n\n`,
+    }));
 
-      return `## ${name} was not made\n\n${String(error)}\n\n`;
-    });
-
-    tell(text);
+    isAllRight &&= made.isAllRight;
+    tell(made.text);
   }
 
-  return areAllMade;
+  return isAllRight;
 }

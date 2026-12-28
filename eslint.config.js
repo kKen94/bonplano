@@ -64,6 +64,7 @@ export default defineConfig([
     '**/dist/',
     '**/coverage/',
     '**/.expo/',
+    '**/.cloudflare/',
     '**/expo-env.d.ts',
     '**/test-results/',
     '**/playwright-report/',
@@ -87,7 +88,7 @@ export default defineConfig([
       'import-x/resolver-next': [
         createTypeScriptImportResolver({
           noWarnOnMultipleProjects: true,
-          project: ['core/tsconfig.json', 'sources/tsconfig.json', 'client/tsconfig.json'],
+          project: ['core/tsconfig.json', 'sources/tsconfig.json', 'client/tsconfig.json', 'api/tsconfig.json'],
         }),
       ],
     },
@@ -131,9 +132,14 @@ export default defineConfig([
       'expo/no-env-var-destructuring': 'error',
     },
   },
+  {
+    // What the api writes there is its log, the only way it has to say that something broke.
+    files: ['api/src/**'],
+    rules: { 'no-console': ['error', { allow: ['error'] }] },
+  },
   // Each thing in the file of its kind (docs/architecture.md). For a file, the last entry that names it is the one.
   {
-    files: ['{core,sources,client}/src/**/*.{ts,tsx}', 'client/scripts/helpers/**'],
+    files: ['{core,sources,client,api}/src/**/*.{ts,tsx}', 'client/scripts/helpers/**'],
     ignores: ['**/*.d.ts'],
     rules: { 'no-restricted-syntax': ['error', NO_DOUBLE_CAST, TYPES_IN_MODELS, VALUES_IN_CONSTANTS] },
   },
@@ -163,7 +169,7 @@ export default defineConfig([
   },
   {
     files: [
-      '{core,sources}/src/constants.ts',
+      '{core,sources,api}/src/constants.ts',
       'client/{src,scripts}/{constants,styles,theme}/**',
       'client/src/i18n/texts.ts',
     ],

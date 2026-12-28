@@ -20,6 +20,7 @@ export function north(km: number): Position {
 export function facts(changes: Partial<CityFacts> = {}): CityFacts {
   return {
     id: 'a-city',
+    onMap: 'n1',
     name: 'A city',
     language: 'it',
     timeZone: 'Europe/Rome',

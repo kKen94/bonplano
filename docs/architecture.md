@@ -6,24 +6,25 @@ What the pieces are, who may use whom, and where a file goes. The reasons are in
 flowchart LR
   open[Open data] --> sources
   guides[Local guides] -- "noted by hand" --> data
-  sources[sources<br/>makes the files of a city] --> data[(data<br/>one folder per city)]
+  sources[sources<br/>makes the files of a city] --> data[(data<br/>one folder per city,<br/>and the list of the others)]
   data --> sources
   data --> client
   core[core<br/>the rules, with no platform in them] --> client[client<br/>web, iOS and Android]
   core --> sources
-  client -- "a hidden gem, it was closed" --> api[api<br/>receives the reports]
-  api --> sources
+  core --> api
+  client -- "a hidden gem, it was closed,<br/>a city that is not there" --> api[api<br/>receives the reports]
+  api -- "once a night" --> sources
 ```
 
 ## The pieces
 
-| Folder    | What it does                                                                                                                                              | State   |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| `core`    | Money, scores, times, and how a plan is put together. It runs on the phone, in the browser and in Node.                                                   | started |
-| `client`  | The app: one code base for the web, iOS and Android, with Expo Router. It draws, and asks `core` for the rest.                                            | started |
-| `sources` | Makes the files of a city, from the open data and from what was noted in the local guides. It runs in Node, every night on GitHub and when somebody asks. | started |
-| `data`    | One folder per city, each fact with its source and its date: [what is in it](../data/README.md).                                                          | started |
-| `api`     | Receives the reports: a hidden gem, a place found closed. A Cloudflare Worker with a D1 database, no names.                                               | planned |
+| Folder    | What it does                                                                                                                                                                                        | State                   |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| `core`    | Money, scores, times, and how a plan is put together. It runs on the phone, in the browser and in Node.                                                                                             | started                 |
+| `client`  | The app: one code base for the web, iOS and Android, with Expo Router. It draws, and asks `core` for the rest.                                                                                      | started                 |
+| `sources` | Makes the files of a city, from the open data and from what was noted in the local guides. It runs in Node, every night on GitHub and when somebody asks.                                           | started                 |
+| `data`    | One folder per city, each fact with its source and its date, and the list of the cities of the world: [what is in it](../data/README.md).                                                           | started                 |
+| `api`     | Receives the reports: a hidden gem, a place found closed, a city that somebody would like. A Cloudflare Worker with a D1 database, no names. It serves the site too: they are one thing to publish. | started, not online yet |
 
 ## Who may use whom
 
@@ -32,7 +33,7 @@ flowchart LR
 - `client`, `sources` and `api` may use `core`, through `core/src/index.ts` only.
 - They never use one another: they meet in `data` and in the api's contract.
 
-`dependency-cruiser.config.js` refuses an import that breaks these rules. `api` joins it when it arrives.
+`dependency-cruiser.config.js` refuses an import that breaks these rules.
 
 ## Where a file goes
 
@@ -48,8 +49,10 @@ In `core/src`:
 | `constants.ts` | every fixed value, also one that a single file reads, with its reason  |
 | `index.ts`     | the door: what the other pieces may use                                |
 
-`sources/src` has the same folders, without a door: nobody uses it. `sources/scripts` has what a command starts. In
-`data/<city>` there are the files of a city, and [data/README.md](../data/README.md) says which ones a program writes.
+`sources/src` and `api/src` have the same folders. Nobody uses them, so they have no door: `sources/scripts` has what a
+command starts, and `api/src/index.ts` is what Cloudflare runs. `api/migrations` has the tables of the database: one
+that has been used is never changed, a new one is added. In `data/<city>` there are the files of a city, and
+[data/README.md](../data/README.md) says which ones a program writes.
 
 In `client/src`:
 
@@ -68,8 +71,8 @@ In `client/src`:
 A file that ends in `.web.ts` replaces its namesake on the web.
 
 In `client/scripts`, `copy-cities.ts` puts the files of `data` that the app reads in `client/public/cities`, which git
-ignores; `build-site.ts` builds the site once per language; `draw-pictures.ts` draws the icons and the picture of the
-README from the logo and from the built site.
+ignores, and cuts the list of the world into small ones; `build-site.ts` builds the site once per language;
+`draw-pictures.ts` draws the icons and the picture of the README from the logo and from the built site.
 
 ## From a question to a plan
 
@@ -79,3 +82,14 @@ README from the logo and from the built site.
 3. `search.helper.ts` asks `core` for one proposal at a time, and the page is drawn after each one.
 4. A page draws a plan from two things: the plan that `core` made, with the ids of the places, and the files of the
    city, with their names and the reasons.
+
+## From a report to the next night
+
+1. Somebody touches a button. `reports.helper.ts` keeps the report on their phone, and sends it when it can: also days
+   later, if the api does not answer ([0020](adr/0020-a-report-does-not-say-who-sent-it.md)).
+2. `readReport`, in `core`, says whether it is a report: the app uses it before sending, and the api before keeping it.
+3. The api writes one row. It gives nothing back: no address of it reads the reports.
+4. At night `sources` asks the database for the rows, with a key that can only read. The gems and the places found
+   closed go into the files of their city, as how many people say it ([0021](adr/0021-what-the-reports-change.md)); the
+   cities that people would like go on the page of the run ([0023](adr/0023-a-city-when-somebody-asks-for-it.md)).
+5. The rows that are too old are deleted by the api, every night.

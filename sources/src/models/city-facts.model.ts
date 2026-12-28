@@ -17,4 +17,6 @@ export interface CityFacts extends City {
   readonly bedsArea: string;
   /** Where the table of its events is, and who publishes it. */
   readonly agenda: { readonly table: string; readonly attribution: Omit<Attribution, 'date'> };
+  /** The days on which too many gems arrived, once somebody has looked at them: only then they count (ADR 0021). */
+  readonly reportsChecked?: readonly string[];
 }

@@ -11,5 +11,6 @@ export default {
     core: { includeEntryExports: true },
     sources: { entry: ['scripts/*.ts'] },
     client: {},
+    api: {},
   },
 };

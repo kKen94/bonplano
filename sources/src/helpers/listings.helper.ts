@@ -1,7 +1,6 @@
-import type { StayKind } from 'core';
+import { type StayKind, daysBetween } from 'core';
 import { BUILDINGS } from '../constants.ts';
 import type { Listing } from '../models/listing.model.ts';
-import { daysBetween } from './date.helper.ts';
 
 /**
  * Reads a bed from the table of Inside Airbnb.

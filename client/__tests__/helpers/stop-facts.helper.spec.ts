@@ -110,10 +110,7 @@ describe('what there is to say of a place', () => {
     const beers = beersBecause({
       recommendedBy: [],
       criticisedBy: [voice('a-guide.example', { opinion: 'against' })],
-      gemReports: [
-        { date: '2027-01-02', praises: ['the terrace'] },
-        { date: '2027-01-03', praises: ['the terrace'] },
-      ],
+      gemReports: 2,
       knownToVisitorsFrom: ['visitors.example', 'tourists.example'],
     });
 
@@ -121,7 +118,6 @@ describe('what there is to say of a place', () => {
 
     expect(reasons).toEqual([
       { text: '2 people who live there recommend it' },
-      { text: 'What to go for:', said: 'the terrace' },
       { text: '1 guide advises against it' },
       { text: 'Guides for visitors name it too: visitors.example, tourists.example.' },
     ]);

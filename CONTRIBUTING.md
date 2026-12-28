@@ -33,7 +33,7 @@ link that changes language works only on the site as it is built, because there 
 | `npm run check:licences` | licensee: the licences of the packages that ship                       |
 | `npm run audit:deps`     | npm audit: serious vulnerabilities in the packages that ship           |
 | `npm test`               | Vitest and Jest, with 100% coverage                                    |
-| `npm run build`          | the site, in `client/dist`                                             |
+| `npm run build`          | the site, in `client/dist`, and the api with the site in it            |
 | `npm run test:e2e`       | the built site in Chrome, in every language: run `npm run build` first |
 
 ## How it is built
@@ -43,6 +43,7 @@ link that changes language works only on the site as it is built, because there 
 | `core/`    | the rules, with no platform in them            | [core/README.md](core/README.md)       |
 | `client/`  | the app, for the web, iOS and Android, on Expo | [client/README.md](client/README.md)   |
 | `sources/` | what makes the files of a city, on Node        | [sources/README.md](sources/README.md) |
+| `api/`     | what receives the reports, on Cloudflare       | [api/README.md](api/README.md)         |
 | `data/`    | the files of each city                         | [data/README.md](data/README.md)       |
 
 [docs/architecture.md](docs/architecture.md) says where each file goes, and [docs/adr](docs/adr/README.md) has the

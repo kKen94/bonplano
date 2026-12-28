@@ -11,7 +11,8 @@
   "workspaces": [
     "core",
     "sources",
-    "client"
+    "client",
+    "api"
   ],
   "scripts": {
     "start": "npm start -w client",
@@ -21,13 +22,13 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "secrets": "secretlint --maskSecrets \"**/*\"",
-    "check:modules": "depcruise core sources client --config dependency-cruiser.config.js",
+    "check:modules": "depcruise core sources client api --config dependency-cruiser.config.js",
     "knip": "knip",
     "check:links": "remark . --quiet --frail --ignore-path .gitignore",
     "check:licences": "licensee --production --errors-only",
     "audit:deps": "npm audit --omit=dev --audit-level=high",
     "test": "npm test --workspaces",
-    "build": "npm run build -w client",
+    "build": "npm run build -w client && npm run build -w api",
     "test:e2e": "npm run test:e2e -w client",
     "verify": "npm run typecheck && npm run lint && npm run format:check && npm run secrets && npm run check:modules && npm run knip && npm run check:links && npm run check:licences && npm run audit:deps && npm test && npm run build && npm run test:e2e",
     "prepare": "husky && npm run -s types --workspaces --if-present"
@@ -59,6 +60,8 @@
   },
   "allowScripts": {
     "@parcel/watcher": false,
-    "fsevents": false
+    "esbuild": false,
+    "fsevents": false,
+    "workerd": false
   }
 }

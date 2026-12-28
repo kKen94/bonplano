@@ -30,30 +30,59 @@ jobs:
           cache: npm
       - run: npm ci -w core -w sources --omit=dev --ignore-scripts --no-audit --no-fund
 
-      # What was read, so that nobody is asked twice for what has not changed. It is saved only when all goes well.
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      # What was read, so that nobody is asked twice for what has not changed. What people report is not in there: whoever
+      # opens a pull request can read it.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: sources/.cache
           key: read-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: read-
       # The files of the night before: when much of them is gone, a source is broken. When what is written by hand
       # changes, they start again from the ones in the repository.
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: before
         with:
           path: |
             data/*/places.json
+            data/*/map.json
             data/*/stays.json
             data/*/events.json
           key: made-${{ hashFiles('data/*/city.json', 'data/*/evidence.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: made-${{ hashFiles('data/*/city.json', 'data/*/evidence.json') }}-
 
-      # With "bash" named, the step fails when the program does, and not only when "tee" does.
+      # With "bash" named, the step fails when the program does, and not only when "tee" does: when a city was not made, or
+      # when somebody has to look at what people report. The files of the others are good all the same, so the job goes on.
       - run: npm run -s make -w sources | tee -a "$GITHUB_STEP_SUMMARY"
+        id: make
         shell: bash
+        continue-on-error: true
+        env:
+          # Where the reports are, with a key that can only read them. Without the three, the files are made without them.
+          REPORTS_ACCOUNT: ${{ secrets.REPORTS_ACCOUNT }}
+          REPORTS_DATABASE: ${{ secrets.REPORTS_DATABASE }}
+          REPORTS_KEY: ${{ secrets.REPORTS_KEY }}
 
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: sources/.cache
+          key: read-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            data/*/places.json
+            data/*/map.json
+            data/*/stays.json
+            data/*/events.json
+          key: ${{ steps.before.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: data
           path: data
           if-no-files-found: error
           retention-days: 14
+
+      # GitHub writes an email when a job fails: that is how somebody gets to know that there is something to look at.
+      - if: steps.make.outcome == 'failure'
+        run: |
+          echo '::error::The page of this run says what to look at.'
+          exit 1

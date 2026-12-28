@@ -31,6 +31,9 @@ client/android/
 .dev.vars*
 .wrangler/
 
+# What the tools of api/ write by themselves: the types, what gets published, the database of one's own machine
+.cloudflare/
+
 # Editors and operating system
 .idea/
 .vscode/

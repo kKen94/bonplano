@@ -64,6 +64,13 @@ interface VisitUse extends Use {
 /** What somebody can go to a place for. A pizzeria that is also a good trattoria has two uses. */
 export type PlaceUse = BreakfastUse | MealUse | BarUse | VisitUse;
 
+/** What people say who went to a place and found it closed. */
+interface FoundClosed {
+  readonly people: number;
+  /** The last day that it happened. */
+  readonly last: string;
+}
+
 /** A place in the file of a city. */
 export interface ListedPlace {
   readonly id: string;
@@ -73,5 +80,7 @@ export interface ListedPlace {
   readonly position: Position;
   /** Null when nobody knows them. */
   readonly hours: ListedHours | null;
+  /** Null when nobody said so in the last thirty days. It does not change its order (ADR 0021). */
+  readonly foundClosed: FoundClosed | null;
   readonly uses: readonly PlaceUse[];
 }

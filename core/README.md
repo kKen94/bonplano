@@ -27,8 +27,10 @@ is put together.
   days: who is open, which events there are, how much each thing costs.
 - `readOpeningHours`, in [src/helpers/opening-hours.helper.ts](src/helpers/opening-hours.helper.ts), reads the opening
   hours as OpenStreetMap writes them. What it does not understand it calls unknown, and never open.
-- `src/index.ts` offers what the other pieces use today. The evenings and the trips are not there yet: no page asks for
-  them.
+- `readReport`, in [src/helpers/read-report.helper.ts](src/helpers/read-report.helper.ts), says whether something is a
+  report, and takes away what does not belong in it. The app asks it before sending one, the api before keeping it
+  ([ADR 0020](../docs/adr/0020-a-report-does-not-say-who-sent-it.md)).
+- `src/index.ts` offers what the other pieces use, and only that.
 
 ```bash
 npm test -w core

@@ -21,14 +21,9 @@ export function voice(publisher: string, changes: Partial<Voice> = {}): Voice {
   };
 }
 
-/** A report that counts as a whole person: sent today, and it says what to go there for. */
-export function gemReport(changes: Partial<GemReport> = {}): GemReport {
-  return { date: TODAY, praises: ['passatelli'], ...changes };
-}
-
 /** What so many people sent today, each of them once. */
 export function gemReportsBy(people: number): GemReport[] {
-  return Array.from({ length: people }, () => gemReport());
+  return Array.from({ length: people }, () => ({ date: TODAY }));
 }
 
 export function price(amount: number, changes: Partial<Price> = {}): Price {

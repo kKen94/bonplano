@@ -51,7 +51,7 @@ function rankPlace(
     certainty: certaintyOf(praise + criticism),
     recommendedBy,
     criticisedBy,
-    gemReports,
+    gemReports: gemReports.length,
     prices,
     knownToVisitorsFrom,
   };

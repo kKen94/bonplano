@@ -1,7 +1,4 @@
-import type { ListedHours, Position, Price, Voice } from 'core';
-
-/** What a place can be recommended for. Each is compared with its own kind alone. */
-export type EvidenceKind = 'breakfast' | 'restaurant' | 'pizza' | 'street-food' | 'bar' | 'visit';
+import type { GemReport, ListedHours, Position, Price, Purpose, Voice } from 'core';
 
 /** A page that was read. */
 interface ReadPage {
@@ -34,6 +31,8 @@ export interface NotedSpend {
 
 export interface NotedEvidence {
   readonly voices: readonly NotedVoice[];
+  /** What people report. Nobody writes it by hand: the program adds it to what was noted, every night. */
+  readonly gemReports?: readonly GemReport[];
   readonly prices?: readonly Price[];
   /** Missing when nobody writes it. */
   readonly spend?: NotedSpend;
@@ -59,7 +58,7 @@ export interface NotedPlace {
   readonly website?: string;
   /** What its own site says: it counts more than the map. */
   readonly hours?: ListedHours;
-  readonly evidence: Readonly<Partial<Record<EvidenceKind, NotedEvidence>>>;
+  readonly evidence: Readonly<Partial<Record<Purpose, NotedEvidence>>>;
 }
 
 /** What was read about a city, one page at a time: opinions, prices and hours, each with the page that says it. */

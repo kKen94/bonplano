@@ -1,6 +1,6 @@
-import { EVIDENCE_KINDS, OPINIONS } from '../constants.ts';
+import { PURPOSES, isDay } from 'core';
+import { OPINIONS } from '../constants.ts';
 import type { CityEvidence, NotedEvidence, NotedPlace } from '../models/evidence.model.ts';
-import { isDay } from './date.helper.ts';
 
 /**
  * Looks for the slips of whoever wrote the evidence by hand, which a program would take for facts.
@@ -35,7 +35,7 @@ function checkPlace({ hours, id, name, where }: NotedPlace, leftOut: readonly st
 
 function checkUses({ evidence }: NotedPlace, pages: CityEvidence['pages']): readonly string[] {
   return Object.entries(evidence).flatMap(([kind, noted]) => [
-    ...(EVIDENCE_KINDS.some(known => known === kind) ? [] : [`"${kind}" is not a kind of place`]),
+    ...(PURPOSES.some(known => known === kind) ? [] : [`"${kind}" is not a kind of place`]),
     ...checkVoices(noted, pages),
     ...checkAmounts(noted),
   ]);

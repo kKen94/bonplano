@@ -1,6 +1,8 @@
 interface DataOptions {
   /** For how many days what was read is still good. */
   readonly days: number;
+  /** For how many days it will do, when nobody answers. Without this, the program stops. */
+  readonly daysWhenBusy?: number;
   readonly question?: string;
   /** Tells a whole answer from a page that says that the server is busy, or from one that stopped halfway. */
   readonly isWhole?: (answer: Buffer) => boolean;

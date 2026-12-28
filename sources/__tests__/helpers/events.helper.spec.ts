@@ -22,7 +22,7 @@ function placeWithHours(id: string, km: number, type: 'visit' | 'breakfast', tex
     certainty: 'low',
     recommendedBy: [],
     criticisedBy: [],
-    gemReports: [],
+    gemReports: 0,
     prices: [],
     knownToVisitorsFrom: [],
   } as const;
@@ -35,6 +35,7 @@ function placeWithHours(id: string, km: number, type: 'visit' | 'breakfast', tex
     website: null,
     position: north(km),
     hours: text === null ? null : { text, url: 'https://a-place.example', date: TODAY },
+    foundClosed: null,
     uses: [type === 'visit' ? { ...use, type, categories: [], minutes: 60 } : { ...use, type }],
   };
 }

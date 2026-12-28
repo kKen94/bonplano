@@ -16,7 +16,7 @@ const REASONS = {
   certainty: 'low',
   recommendedBy: [],
   criticisedBy: [],
-  gemReports: [],
+  gemReports: 0,
   prices: [],
   knownToVisitorsFrom: [],
 } as const;
@@ -24,6 +24,7 @@ const REASONS = {
 export function city(changes: Partial<City> = {}): City {
   return {
     id: 'a-city',
+    onMap: 'n1',
     name: 'A city',
     language: 'it',
     timeZone: 'Europe/Rome',
@@ -59,6 +60,7 @@ export function listedPlace(id: string, uses: readonly PlaceUse[], changes: Part
     website: null,
     position: away(0),
     hours: hours('Mo-Su 08:00-23:00'),
+    foundClosed: null,
     uses,
     ...changes,
   };
