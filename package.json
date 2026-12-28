@@ -30,7 +30,7 @@
     "build": "npm run build -w client",
     "test:e2e": "npm run test:e2e -w client",
     "verify": "npm run typecheck && npm run lint && npm run format:check && npm run secrets && npm run check:modules && npm run knip && npm run check:links && npm run check:licences && npm run audit:deps && npm test && npm run build && npm run test:e2e",
-    "prepare": "husky"
+    "prepare": "husky && npm run -s types --workspaces --if-present"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",

@@ -8,6 +8,7 @@
   "main": "expo-router/entry",
   "scripts": {
     "start": "node scripts/copy-cities.ts && expo start",
+    "types": "EXPO_NO_TELEMETRY=1 expo customize tsconfig.json",
     "typecheck": "tsc -p .",
     "test": "jest",
     "build": "node scripts/build-site.ts",

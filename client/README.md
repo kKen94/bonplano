@@ -7,6 +7,7 @@ The app, for the web, iOS and Android from one code base, on Expo and Expo Route
 | ---------------------------- | -------------------------------------------------------------------------------------------------- |
 | `npm start -w client`        | the app while you work on it, with the cities that are in `data`: `w` opens the web                |
 | `npm test -w client`         | the tests, on an imitation of a phone                                                              |
+| `npm run types -w client`    | the addresses of the pages, as types: `npm ci` and `npm start` write them too                      |
 | `npm run build -w client`    | the site, in `client/dist`: English at the root, the others in a folder each                       |
 | `npm run pictures -w client` | the icons, from the logo, and the picture of the README, from the built site                       |
 | `npm run test:e2e -w client` | the built site in Chrome, in every language: errors, width, words, accessibility; it needs a build |
