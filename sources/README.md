@@ -14,6 +14,8 @@ pages of the events that are not near. At the end it says how much there is, and
 the map any more, an event whose page is gone.
 
 When a source does not answer, or when less than half of a list is left, the files of that city stay as they were.
+[A job on GitHub](../.github/workflows/cities.yaml) runs the same command every night
+([ADR 0014](../docs/adr/0014-the-files-are-made-every-night.md)), and its page shows what it said.
 
 ## What it asks, and to whom
 

@@ -11,7 +11,9 @@ why.
 | `stays.json`    | the beds                                                               | `npm run make -w sources` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), Inside Airbnb                |
 | `events.json`   | the events of the next year, and the exhibitions                       | `npm run make -w sources` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), the city that publishes them |
 
-Each of the last three begins with its `attribution`: whoever shows its data shows that too.
+Each of the last three begins with its `attribution`: whoever shows its data shows that too. A
+[job](../docs/adr/0014-the-files-are-made-every-night.md) makes them again every night, for the site. The ones here are
+of the last time that somebody committed them.
 
 ## Something is wrong
 

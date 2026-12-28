@@ -1,0 +1,59 @@
+# Makes the files of every city again, every night (ADR 0014): what closed, what was cancelled, what is new. It writes
+# nothing in the repository. The page of each run says how much there is in each city, and what to look at.
+name: Cities
+
+on:
+  schedule:
+    # In UTC, and never on the hour, when GitHub has the most to start. In Italy it is a little after three or four.
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Two runs at once would ask the same pages twice.
+concurrency:
+  group: cities
+
+jobs:
+  make:
+    runs-on: ubuntu-24.04
+    # A whole agenda is hundreds of pages, one a second at most.
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci -w core -w sources --omit=dev --ignore-scripts --no-audit --no-fund
+
+      # What was read, so that nobody is asked twice for what has not changed. It is saved only when all goes well.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: sources/.cache
+          key: read-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: read-
+      # The files of the night before: when much of them is gone, a source is broken. When what is written by hand
+      # changes, they start again from the ones in the repository.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            data/*/places.json
+            data/*/stays.json
+            data/*/events.json
+          key: made-${{ hashFiles('data/*/city.json', 'data/*/evidence.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: made-${{ hashFiles('data/*/city.json', 'data/*/evidence.json') }}-
+
+      # With "bash" named, the step fails when the program does, and not only when "tee" does.
+      - run: npm run -s make -w sources | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: data
+          path: data
+          if-no-files-found: error
+          retention-days: 14

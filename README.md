@@ -35,15 +35,16 @@ says where it is going, and [where it stands](#where-it-stands) says how far it 
 
 ## Where it stands
 
-| Piece                                                  | State                                                                                                               |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| The first page, in English and Italian, light and dark | works in the browser                                                                                                |
-| The same page as an app, on iPhone and Android         | same code, not tried on a real phone yet                                                                            |
-| Which places come first, without star ratings          | written, and tried on two cities and on the countryside; the reports of who lives there count too                   |
-| How an evening is put together, inside the budget      | written and [checked](docs/adr/0010-how-an-evening-is-put-together.md); no page uses it yet                         |
-| Half a day, a day, or a trip of several days           | written and [checked](docs/adr/0011-how-a-trip-is-put-together.md); no page uses it yet                             |
-| The places, the beds and the events of the first city  | [ready](data/README.md) for Bologna, with prices and, for half of the places, opening hours; no page shows them yet |
-| Any other city                                         | the [rule](docs/idea-criteria-constraints.md#everywhere-in-the-world) is that the code knows no city                |
+| Piece                                                  | State                                                                                                                     |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| The first page, in English and Italian, light and dark | works in the browser                                                                                                      |
+| The same page as an app, on iPhone and Android         | same code, not tried on a real phone yet                                                                                  |
+| Which places come first, without star ratings          | written, and tried on two cities and on the countryside; the reports of who lives there count too                         |
+| How an evening is put together, inside the budget      | written and [checked](docs/adr/0010-how-an-evening-is-put-together.md); no page uses it yet                               |
+| Half a day, a day, or a trip of several days           | written and [checked](docs/adr/0011-how-a-trip-is-put-together.md); no page uses it yet                                   |
+| The places, the beds and the events of the first city  | [ready](data/README.md) for Bologna, with prices and, for half of the places, opening hours; no page shows them yet       |
+| The same data, always fresh                            | a [job](docs/adr/0014-the-files-are-made-every-night.md) makes them again every night; the site will take them from there |
+| Any other city                                         | the [rule](docs/idea-criteria-constraints.md#everywhere-in-the-world) is that the code knows no city                      |
 
 ## Your data stays with you
 

@@ -25,6 +25,7 @@ from it. It avoids reopening, or silently undoing, a choice whose reason has bee
 | [0011](0011-how-a-trip-is-put-together.md)       | A trip is put together as a whole, and a euro is worth the same on every day   | accepted, 2026-12-27               |
 | [0012](0012-the-money-of-an-evening.md)          | More money never buys a cheaper evening, and a free concert is not a cheap one | accepted, 2026-12-27               |
 | [0013](0013-how-the-files-of-a-city-are-made.md) | What the guides say is noted once, and a program makes the rest                | accepted, 2026-12-28               |
+| [0014](0014-the-files-are-made-every-night.md)   | The files of a city are made again every night                                 | accepted, 2026-12-28               |
 
 ## Template for a new ADR
 

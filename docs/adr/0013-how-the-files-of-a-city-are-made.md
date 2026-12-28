@@ -105,7 +105,7 @@ The phone downloads about 60 kilobytes for a whole city, compressed.
 
 ## Consequences
 
-- **What a program makes gets old:** somebody has to run it again.
+- **What a program makes gets old,** and has to be made again: [0014](0014-the-files-are-made-every-night.md) says how.
 - **Another city costs the reading of its pages,** and a reader for its agenda if it is written in another way. The rest
   is data.
 - **Most places rest on one opinion:** 116 of 185. The app will say how sure it is, and the reports of who lives there
