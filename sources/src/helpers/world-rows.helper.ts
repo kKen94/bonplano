@@ -1,5 +1,6 @@
 import { COUNTRY_NEEDS, NAME_LANGUAGES } from '../constants/map.ts';
 import type { MapCity } from '../models/map-city.model.ts';
+import { readTable } from './map-table.helper.ts';
 
 /**
  * Asks for the cities and the towns of a country. Only what is needed of each comes back, and not all that the
@@ -18,19 +19,11 @@ export function citiesQuery(borders: readonly string[]): string {
   );
 }
 
-/** Tells whether a table is whole: the last row says how many there are before it, and it is the first to go missing. */
-export function isWholeTable(answer: Buffer): boolean {
-  const rows = rowsOf(answer);
-  const last = rows.at(-1);
-
-  return last?.[0] === 'count' && Number(last.at(-1)) === rows.length - 1;
-}
-
 /** Reads the borders of each country, by its code. */
 export function readBorders(answer: Buffer): ReadonlyMap<string, readonly string[]> {
   const borders = new Map<string, string[]>();
 
-  for (const [, id = '', code = ''] of rowsOf(answer).slice(0, -1)) {
+  for (const [, id = '', code = ''] of readTable(answer).slice(0, -1)) {
     borders.set(code, [...(borders.get(code) ?? []), id]);
   }
 
@@ -39,7 +32,7 @@ export function readBorders(answer: Buffer): ReadonlyMap<string, readonly string
 
 /** Reads the cities and the towns of a country, without the ones whose name nobody has written. */
 export function readCities(answer: Buffer): readonly MapCity[] {
-  return rowsOf(answer)
+  return readTable(answer)
     .slice(0, -1)
     .map(readCity)
     .filter(({ name }) => name !== '');
@@ -69,13 +62,4 @@ function readPeople(text: string): number | null {
   const digits = text.replaceAll(/(?<=\d)[ .,'](?=\d{3}(?:\D|$))/g, '');
 
   return /^\d+$/.test(digits) ? Number(digits) : null;
-}
-
-/** The rows of an answer, with a tab between one thing and the next. */
-function rowsOf(answer: Buffer): readonly (readonly string[])[] {
-  return answer
-    .toString('utf8')
-    .split('\n')
-    .filter(line => line !== '')
-    .map(line => line.split('\t'));
 }

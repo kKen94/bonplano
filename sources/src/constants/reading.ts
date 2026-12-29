@@ -7,6 +7,12 @@ export const MAP_USER_AGENT = 'Bonplano (+https://github.com/kKen94/bonplano)';
 /** The milliseconds of a day in Greenwich, where none is longer or shorter. */
 export const DAY_MILLISECONDS = 86_400_000;
 
+/** A value of a table, plain or between quotes, and what comes after it: another value, the next row or the end. */
+export const TABLE_VALUE = {
+  beforeComma: /(?:"((?:[^"]|"")*)"|([^",\r\n]*))(,|\r?\n|$)/g,
+  beforeTab: /(?:"((?:[^"]|"")*)"|([^"\t\r\n]*))(\t|\r?\n|$)/g,
+} as const;
+
 /** The names that pages give to some signs: "&euro;" is "€". */
 export const ENTITIES: Readonly<Record<string, string>> = {
   amp: '&',

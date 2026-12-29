@@ -4,7 +4,8 @@ import { DAYS_KEPT } from '../constants/reading.ts';
 import type { MapCity } from '../models/map-city.model.ts';
 import type { Reader } from '../models/reader.model.ts';
 import { kmBetween } from './distance.helper.ts';
-import { citiesQuery, isWholeTable, readBorders, readCities } from './world-rows.helper.ts';
+import { isWholeTable } from './map-table.helper.ts';
+import { citiesQuery, readBorders, readCities } from './world-rows.helper.ts';
 
 /**
  * Asks OpenStreetMap for the cities and the towns of the world, one country at a time.

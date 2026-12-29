@@ -1,5 +1,7 @@
+import { TABLE_VALUE } from '../constants/reading.ts';
+
 /**
- * Reads a table with commas between its values. A value between quotes can hold commas, new lines and, twice, quotes.
+ * Reads a table with commas between its values.
  *
  * @see https://www.rfc-editor.org/rfc/rfc4180
  *
@@ -8,22 +10,31 @@
  */
 export function* readCsv(text: string): Generator<Readonly<Record<string, string>>> {
   let names: readonly string[] | null = null;
-  let values: string[] = [];
 
-  for (const [, quoted, plain = '', end] of text.matchAll(/(?:"((?:[^"]|"")*)"|([^",\r\n]*))(,|\r?\n|$)/g)) {
-    values.push(quoted?.replaceAll('""', '"') ?? plain);
-
-    if (end === ',') {
-      continue;
-    }
-
+  for (const values of readRows(text, TABLE_VALUE.beforeComma)) {
     if (names === null) {
       names = values;
     } else if (values.length === names.length) {
       yield toRow(names, values);
     }
+  }
+}
 
-    values = [];
+/**
+ * Reads the rows of a table. A value between quotes can hold new lines, whatever separates the values and, twice, quotes.
+ *
+ * @param value what a value is, and what comes after it.
+ */
+export function* readRows(text: string, value: RegExp): Generator<readonly string[]> {
+  let values: string[] = [];
+
+  for (const [, quoted, plain = '', next = ''] of text.matchAll(value)) {
+    values.push(quoted?.replaceAll('""', '"') ?? plain);
+
+    if (next === '' || next.endsWith('\n')) {
+      yield values;
+      values = [];
+    }
   }
 }
 

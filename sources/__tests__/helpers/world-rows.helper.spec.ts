@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { citiesQuery, isWholeTable, readBorders, readCities } from '../../src/helpers/world-rows.helper.ts';
+import { citiesQuery, readBorders, readCities } from '../../src/helpers/world-rows.helper.ts';
 import { borderRow, townRow, worldTable } from '../fixtures/world.fixture.ts';
 
 describe('citiesQuery', () => {
@@ -9,22 +9,6 @@ describe('citiesQuery', () => {
         '[timeout:170][maxsize:67108864];area(id:3600000001,3600000002)->.country;' +
         '(node(area.country)[place=city];node(area.country)[place=town];);out;out count;',
     );
-  });
-});
-
-describe('isWholeTable', () => {
-  const whole = worldTable(townRow('1', 'Tomar'), townRow('2', 'Horta'));
-
-  it.each([
-    ['a whole table', whole, true],
-    ['a country without cities', worldTable(), true],
-    ['a table that stopped before the end', Buffer.from(whole.toString('utf8').split('count')[0] ?? ''), false],
-    ['a table without a town', Buffer.from(whole.toString('utf8').replace(/^node.*\n/, '')), false],
-    // As when it runs out of time.
-    ['nothing', Buffer.from(''), false],
-    ['a page', Buffer.from('<html>We are busy.</html>'), false],
-  ])('Given %s, When it is checked, Then the answer is right', (_, answer, expected) => {
-    expect(isWholeTable(answer)).toBe(expected);
   });
 });
 
@@ -70,6 +54,12 @@ describe('readCities', () => {
 
   it('Given a town without a name, When it is read, Then it is not there: nobody could look for it', () => {
     expect(readCities(worldTable(townRow('1', ''), townRow('2', 'Tomar'))).map(({ id }) => id)).toEqual(['n2']);
+  });
+
+  it('Given values with a comma, When a town is read, Then it is without the quotes that the map puts around them', () => {
+    expect(readCities(worldTable(townRow('1', '"Offa, the ""old"" one"', '"12,500"')))).toMatchObject([
+      { name: 'Offa, the "old" one', people: 12_500 },
+    ]);
   });
 
   it.each([
