@@ -1,8 +1,7 @@
 # data
 
-One folder per city, `guides.json`, the guides that a program may read, and, once it is made, `world.json`, the list of
-all the other cities. [ADR 0013](../docs/adr/0013-how-the-files-of-a-city-are-made.md) says how the files are made, and
-why.
+One folder per city, `guides.json`, the guides that a program may read, and `world.json`, the list of all the other
+cities. [ADR 0013](../docs/adr/0013-how-the-files-of-a-city-are-made.md) says how the files are made, and why.
 
 | File            | What it holds                                                                                                                    | Who writes it                                            | Licence                                                                                 |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -29,8 +28,8 @@ The hours of the museums of Bologna are in
 
 `world.json` has every city and town of OpenStreetMap, with its country and how many people live there, so that anybody
 can ask for theirs ([ADR 0023](../docs/adr/0023-a-city-when-somebody-asks-for-it.md)). `npm run world -w sources` writes
-it: it takes hours, and once a year is enough. Its licence is the ODbL, as for all that comes from the map. Until it is
-there, the app offers only the cities that are ready.
+it: it takes hours, and once a year is enough. Its licence is the ODbL, as for all that comes from the map. Without it
+the app offers only the cities that are ready.
 
 ## Something is wrong
 

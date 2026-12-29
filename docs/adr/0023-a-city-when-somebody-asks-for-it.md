@@ -1,6 +1,7 @@
 # 0023. A city is prepared when somebody asks for it
 
-- **Status:** accepted, 2026-12-28
+- **Status:** accepted, 2026-12-28; [0025](0025-a-program-reads-the-guides.md) says how a city is prepared, and that a
+  large one takes days, not one
 - **Criteria:** W1, U1, U5, M1, M2
 
 ## Context
@@ -46,9 +47,9 @@ their guides read, as 0013 says.
 On 28 December 2026 OpenStreetMap had 11,806 cities and 102,717 towns with a name. Italy has 1,325 of them, and for
 1,307 the map knows how many people live there.
 
-The list of the whole world takes hours to put together, one country at a time, and was not ready when this was written.
-With the 4,166 cities of 17 countries, the largest of the 251 files had 229 of them and weighed 18.7 KB, 4.9 when it
-travels compressed. Half of the files weighed less than 2 KB.
+The list of the whole world was ready the day after, one country at a time: 114,512 cities and towns of 237 countries.
+It weighs 9 MB, and a phone downloads one of its 251 files: the largest has 3,637 cities and weighs 294 KB, 76 when it
+travels compressed, and half of them less than 20.
 
 ## Consequences
 
