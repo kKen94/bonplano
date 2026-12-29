@@ -19,19 +19,11 @@ export function writtenNames(map: ReadonlyMap<string, MapPlace>, city: readonly 
   const usualFirst = usualAmong(names.map(({ words }) => words.slice(0, 1)));
   const streets = [...map.values()].map(({ tags }) => wordsOf(tags['addr:street'] ?? ''));
   const streetKinds = new Set(streets.map(([kind]) => kind));
-  const places = new Map<string, Set<string>>();
-
-  for (const { id, words } of names) {
-    for (const written of waysToWrite(words, usual)) {
-      places.set(written, (places.get(written) ?? new Set()).add(id));
-    }
-  }
+  const ways = new Set(names.flatMap(({ words }) => waysToWrite(words, usual)));
 
   return {
     byFirstWord: Map.groupBy(
-      Array.from(places, ([written, ids]): WrittenName => ({ words: written.split(' '), places: [...ids] })).sort(
-        (one, other) => other.words.length - one.words.length,
-      ),
+      withPlaces(ways, names).sort((one, other) => other.words.length - one.words.length),
       ({ words: [first = ''] }) => first,
     ),
     kinds: new Set(
@@ -63,6 +55,31 @@ function usualAmong(lists: readonly (readonly string[])[]): ReadonlySet<string> 
   const usual = [...Map.groupBy(lists.flat(), word => word)].filter(([, times]) => times.length >= many);
 
   return new Set(usual.map(([word]) => word));
+}
+
+/**
+ * Says who can be called in each of these ways. Whoever writes "San Miniato" can mean "Biblioteca di San Miniato", but
+ * "Basilica di San Miniato" too, also in a city where few names begin with "basilica".
+ */
+function withPlaces(
+  ways: ReadonlySet<string>,
+  names: readonly { readonly id: string; readonly words: readonly string[] }[],
+): WrittenName[] {
+  const ends = names
+    .flatMap(({ id, words }) => {
+      return words.map((_, from) => ({ id, end: words.slice(from).join(' '), isWhole: from === 0 }));
+    })
+    .filter(({ end }) => ways.has(end));
+
+  return Array.from(
+    Map.groupBy(ends, ({ end }) => end),
+    ([end, its]) => {
+      const places = new Set(its.filter(({ isWhole }) => isWhole).map(({ id }) => id));
+      const longer = new Set(its.map(({ id }) => id).filter(id => !places.has(id)));
+
+      return { words: end.split(' '), places: [...places], longer: [...longer] };
+    },
+  );
 }
 
 /** The whole name, and what is left of it without the usual words at its beginning, as long as it is still a name. */

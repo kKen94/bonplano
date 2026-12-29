@@ -6,12 +6,12 @@ import { mapWith } from '../fixtures/map.fixture.ts';
 
 describe('writtenNames', () => {
   /** The ways to write the names of a place, or of those with these ids. */
-  function waysOf(places: Readonly<Record<string, MapPlace>>): readonly string[] {
-    const { byFirstWord } = writtenNames(mapWith(places), ['Ravenna']);
+  function waysOf(asked: Readonly<Record<string, MapPlace>>): readonly string[] {
+    const { byFirstWord } = writtenNames(mapWith(asked), ['Ravenna']);
 
     return [...byFirstWord.values()]
       .flat()
-      .filter(({ places: ids }) => ids.some(id => id in places))
+      .filter(({ places, longer }) => [...places, ...longer].some(id => id in asked))
       .map(({ words }) => words.join(' '))
       .sort();
   }
@@ -40,7 +40,22 @@ describe('writtenNames', () => {
   it('Given two places with the same name, When they are listed, Then the name is of both', () => {
     const { byFirstWord } = writtenNames(mapWith({ x1: onMap('Da Vito'), x2: onMap('Da Vito') }), []);
 
-    expect(byFirstWord.get('da')).toEqual([{ words: ['da', 'vito'], places: ['x1', 'x2'] }]);
+    expect(byFirstWord.get('da')).toEqual([{ words: ['da', 'vito'], places: ['x1', 'x2'], longer: [] }]);
+  });
+
+  it('Given a name that others end with, When it is listed, Then who is called just so is told from them', () => {
+    const map = mapWith({
+      x1: onMap('Osteria della Zabariona'),
+      x2: onMap('Della Zabariona', { alt_name: 'La Cantina della Zabariona' }),
+      // Few places are a "cantina": the word is a part of the name, and yet a page can leave it out.
+      x3: onMap('Cantina della Zabariona'),
+    });
+    const ways = [...writtenNames(map, []).byFirstWord.values()].flat();
+    const who = new Map(ways.map(({ words, places, longer }) => [words.join(' '), { places, longer }]));
+
+    expect(who.get('cantina della zabariona')).toEqual({ places: ['x3'], longer: ['x2'] });
+    expect(who.get('della zabariona')).toEqual({ places: ['x2'], longer: ['x1', 'x3'] });
+    expect(who.get('zabariona')).toEqual({ places: [], longer: ['x1', 'x2', 'x3'] });
   });
 
   it('Given names that begin with the same word, When they are listed, Then the longest is the first', () => {

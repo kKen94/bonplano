@@ -25,15 +25,15 @@ export function findMentions(
 
   return pages.flatMap(({ article: { text, ...article }, found }) => {
     const title = ` ${lettersOf(article.title)} `;
+    const written = found.filter(({ isCapital }) => isCapital);
+    const inFull = new Set(written.flatMap(({ name }) => name.places));
     const places = new Map<string, FoundNames>();
 
-    for (const one of found.filter(({ isCapital }) => isCapital)) {
+    for (const one of written) {
+      const all = [...one.name.places, ...one.name.longer];
       const isDoubtful = one.name.words.length === 1 || names.streets.has(nameOf(one)) || words.has(nameOf(one));
-      const isOneOfMany = one.name.places.length > 1;
-      const near = isDoubtful || isOneOfMany ? one.name.places.filter(id => isStreetNear(text, one, map.get(id))) : [];
-      // Of two places with the same name, the page speaks of the one whose street it writes.
-      const [place] = near.length > 0 ? near : one.name.places;
-
+      const near = isDoubtful || all.length > 1 ? all.filter(id => isStreetNear(text, one, map.get(id))) : [];
+      const place = near[0] ?? whichPlace(one, inFull, map);
       const isPlace = !isDoubtful || near.length > 0 || (one.isIntroduced && !others.has(nameOf(one)));
 
       if (place !== undefined && isPlace) {
@@ -55,6 +55,21 @@ export function findMentions(
 
 function nameOf({ name: { words } }: FoundName): string {
   return words.join(' ');
+}
+
+/**
+ * Of the places that can be called like that, a page that does not write their streets means the one that has just that
+ * name or, after it, the one that it calls elsewhere by its whole name. When there is none nobody can tell, unless they
+ * are all called the same.
+ */
+function whichPlace(
+  { name: { places, longer } }: FoundName,
+  inFull: ReadonlySet<string>,
+  map: ReadonlyMap<string, MapPlace>,
+): string | undefined {
+  const called = new Set(longer.map(id => lettersOf(map.get(id)?.tags['name'] ?? '')));
+
+  return places[0] ?? longer.find(id => inFull.has(id)) ?? (called.size === 1 ? longer[0] : undefined);
 }
 
 /** The places of a list have a line each, often after a number. */

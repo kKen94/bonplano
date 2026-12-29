@@ -1,8 +1,10 @@
 /** A way to write the name of some places, in plain words: "trattoria da vito", or only "da vito". */
 export interface WrittenName {
   readonly words: readonly string[];
-  /** The ids of the places that are called like that. */
+  /** The ids of the places that are called just like that. */
   readonly places: readonly string[];
+  /** The ids of the ones that have a longer name, which ends like that. */
+  readonly longer: readonly string[];
 }
 
 /** The names on the map of a city, and what a reader has to know to recognise them in a page. */

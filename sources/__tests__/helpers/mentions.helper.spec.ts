@@ -14,7 +14,7 @@ const MAP = mapWith({
   x5: onMap('Il Ponte', { 'addr:street': 'Via Larga' }),
   x7: onMap('Dante', { 'addr:street': 'Via Larga' }),
   // Nobody can look for a place without a name.
-  x6: { ...onMap(''), tags: { alt_name: 'Da Nessuno' } },
+  x6: { ...onMap(''), tags: { alt_name: 'Osteria da Nessuno' } },
 });
 
 describe('findMentions', () => {
@@ -114,6 +114,39 @@ describe('findMentions', () => {
   it('Given two places with the same name, When a page writes the street of one, Then it is that one', () => {
     expect(mentionsIn('Si mangia bene a Il Ponte (via Larga 3)').map(({ place }) => place)).toEqual(['x5']);
     expect(mentionsIn('Si mangia bene a Il Ponte stasera').map(({ place }) => place)).toEqual(['x4']);
+  });
+
+  describe('of a name that more than one place can be called by', () => {
+    const OTHERS = mapWith({
+      x1: onMap('Osteria della Zabariona', { 'addr:street': 'Via Larga' }),
+      x2: onMap('Caffè della Zabariona'),
+      x3: onMap('Della Zabariona'),
+      y1: onMap('Osteria della Fortuna'),
+      y2: onMap('Caffè della Fortuna'),
+      z1: onMap("Osteria dell'Orsa Maggiore"),
+      z2: onMap('Osteria dell’Orsa maggiore'),
+    });
+
+    it.each([
+      ['is called just so', 'Si mangia bene Dalla Zabariona, o Della Zabariona.', ['x3']],
+      ['is in the street that it writes', 'Si mangia bene Della Zabariona, in via Larga 3.', ['x1']],
+      ['is called just so, and not the one in full', "L'Osteria della Zabariona e Della Zabariona.", ['x1', 'x3']],
+      ['nobody can tell from the others', 'Si mangia bene Della Fortuna.', []],
+      ['the map has twice', "Si mangia bene Dell'Orsa Maggiore.", ['z1']],
+    ])('Given the place that %s, When a page is read, Then the places are %o', (_, text, expected) => {
+      const found = findMentions([article(text)], writtenNames(OTHERS, []), OTHERS);
+
+      expect(found.map(({ place }) => place)).toEqual(expected);
+    });
+
+    it('Given a page that names one of them in full, When it goes back to it with less words, Then it is that one', () => {
+      const text = "L'Osteria della Fortuna è antica. Si mangia bene Della Fortuna.";
+
+      // It is there twice.
+      expect(findMentions([article(text)], writtenNames(OTHERS, []), OTHERS)).toMatchObject([
+        { place: 'y1', isAbout: true },
+      ]);
+    });
   });
 
   it('Given a place that the map calls only in another way, When a page names it, Then it has no name to show', () => {
