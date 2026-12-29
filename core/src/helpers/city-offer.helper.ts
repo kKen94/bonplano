@@ -123,13 +123,13 @@ function toEvents(
     });
 }
 
-function staysFor({ city, stays }: CityFiles, nights: number): readonly Stay[] {
-  return stays.filter(({ minNights }) => minNights <= nights).map(stay => toStay(stay, city));
+function staysFor({ stayCharges, stays }: CityFiles, nights: number): readonly Stay[] {
+  return stays.filter(({ minNights }) => minNights <= nights).map(stay => toStay(stay, stayCharges));
 }
 
-function toStay({ id, kind, position, price, quality, sleeps }: ListedStay, { stayCharges }: City): Stay {
+function toStay({ id, kind, position, price, quality, sleeps }: ListedStay, charges: Stay['charges']): Stay {
   // Nobody knows what that night costs: it is what a usual one does.
-  return { type: 'stay', kind, id, position, quality, sleeps, price, priceEstimated: true, charges: stayCharges };
+  return { type: 'stay', kind, id, position, quality, sleeps, price, priceEstimated: true, charges };
 }
 
 function priced({ amount, estimated }: ListedPrice): Pick<Breakfast, 'price' | 'priceEstimated' | 'charges'> {

@@ -1,5 +1,5 @@
 {
-"attribution": {"by":"OpenStreetMap contributors","url":"https://www.openstreetmap.org/copyright","licence":"ODbL-1.0","date":"2026-12-28"},
+"attribution": {"by":"OpenStreetMap contributors","url":"https://www.openstreetmap.org/copyright","licence":"ODbL-1.0","date":"2026-12-29"},
 "places": [
 {"id":"atlas","name":"Atlas","address":"Via Emilia Levante 35/d","near":null},
 {"id":"babilonia","name":"Babilonia","address":"Via del Pratello 17/a","near":null},
@@ -91,7 +91,7 @@
 {"id":"n10961373205","name":"Glamour Cafè","address":null,"near":"Via Giovanni Amendola"},
 {"id":"n10979127603","name":"Mercato Ritrovato","address":null,"near":"Via Azzo Gardino"},
 {"id":"n10980628394","name":"Nettuno","address":"Via Fossalta 4h","near":null},
-{"id":"n10983543106","name":"Bar Pasticceria Millevoglie","address":"Via Ferrarese 48b","near":null},
+{"id":"n10983543106","name":"Bar Pasticceria Millevoglie","address":"Via Ferrarese 48","near":null},
 {"id":"n10996893706","name":"Green Poké Bologna","address":"Via Ugo Bassi 31e","near":null},
 {"id":"n11004093405","name":"Trattoria Castellinaria","address":null,"near":"Via Bazzanese"},
 {"id":"n11019784910","name":"Trattoria Il Paradisino","address":null,"near":null},
@@ -2026,7 +2026,7 @@
 {"id":"n882558092","name":"Cafè Belmeloro","address":"Via Belmeloro 1c","near":null},
 {"id":"n8846365911","name":"Basilico Food","address":null,"near":"Via Castiglione"},
 {"id":"n8915946779","name":"Dolina della Spipola","address":null,"near":null},
-{"id":"n8943953301","name":"Dolceria Chantilly","address":"Via di Saliceto 9e","near":null},
+{"id":"n8943953301","name":"Dolceria Chantilly","address":"Via di Saliceto 9","near":null},
 {"id":"n8947028979","name":"La Capriata","address":null,"near":"Strada Maggiore"},
 {"id":"n8948767923","name":"Bruscè","address":null,"near":"Vicolo Ranocchi"},
 {"id":"n8956888837","name":"Mensa Aziendale A.U.S.L.","address":null,"near":null},

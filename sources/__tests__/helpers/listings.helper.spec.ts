@@ -17,6 +17,7 @@ describe('readListing', () => {
       lastReview: '2026-09-10',
       licence: 'IT0001',
       price: 1234,
+      taxes: 0,
       from: '2026-09-29',
       nights: 3,
     });
@@ -42,6 +43,19 @@ describe('readListing', () => {
     ['Private room', '', 'room'],
   ])('Given a "%s" that is a "%s", When it is read, Then where one would sleep is a %s', (room, property, kind) => {
     expect(readListing(bedRow({ property_type: property, room_type: room }))?.kind).toBe(kind);
+  });
+
+  it.each([
+    ['its site has added the taxes', '{"quote":{"taxes":"42.00"}}', 14],
+    ['it says that there are none', '{"quote":{"taxes":"0.00"}}', 0],
+    ['it says nothing of them', '{"quote":{}}', 0],
+    ['they are more than the price', '{"quote":{"taxes":"4000.00"}}', 0],
+    ['they are not a number', '{"quote":{"taxes":"included"}}', 0],
+    ['it has no quote', '{}', 0],
+    ['its quote cannot be read', 'n/a', 0],
+    ['its quote is missing', '', 0],
+  ])('Given a price for three nights, When %s, Then of each night %s is %i of taxes', (_, quote, taxes) => {
+    expect(readListing(bedRow({ price_quote_raw: quote }))).toMatchObject({ price: 1234, taxes });
   });
 
   it('Given a bed in a room with strangers, When it is read, Then it is left out', () => {

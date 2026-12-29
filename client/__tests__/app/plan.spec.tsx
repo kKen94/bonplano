@@ -109,6 +109,22 @@ describe('the page of an evening', () => {
     expect(await textsOf(/The market/)).toEqual(['10:00–11:30', 'The market', 'Event', 'free']);
   });
 
+  it.each([
+    ['they sleep there', ['eat', 'sleep', 'fun'], '€180 for 2, but not all included', 1],
+    ['they go home', ['eat', 'fun'], '€90 for 2, all included', 0],
+  ] as const)(
+    'Given a city whose tourist tax nobody knows, When %s, Then what the page says of it is there or not',
+    async (_, sections, total, times) => {
+      serve({ ...ONE_EVENING, stayCharges: null });
+      await open({ sections });
+
+      expect(await screen.findByText(total)).toBeOnTheScreen();
+      expect(
+        screen.queryAllByText('If there is a tourist tax, it is not included: I do not know how much it is.'),
+      ).toHaveLength(times);
+    },
+  );
+
   it('Given a ride whose fare nobody knows, When it is in a plan, Then the page says that it is not included', async () => {
     serve({
       ...ONE_EVENING,
@@ -120,6 +136,7 @@ describe('the page of an evening', () => {
 
     expect(await screen.findByText('Public transport is not included: I do not know the fare.')).toBeOnTheScreen();
     expect(screen.getByText('By public transport from your bed')).toBeOnTheScreen();
+    expect(screen.getByText(/ for 2, but not all included$/)).toBeOnTheScreen();
   });
 
   it('Given the site being built, When the page is written, Then it has a title and a description', () => {

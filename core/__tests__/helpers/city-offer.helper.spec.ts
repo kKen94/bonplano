@@ -117,7 +117,7 @@ describe('eveningOffer', () => {
     const stayCharges = [charge({ rates: [] })];
     const stays = [listedStay('room', { kind: 'room' }), listedStay('for-a-weekend', { minNights: 2 })];
 
-    expect(eveningOffer(cityFiles({ city: city({ stayCharges }), stays }), SATURDAY).stays).toEqual([
+    expect(eveningOffer(cityFiles({ stayCharges, stays }), SATURDAY).stays).toEqual([
       {
         type: 'stay',
         kind: 'room',

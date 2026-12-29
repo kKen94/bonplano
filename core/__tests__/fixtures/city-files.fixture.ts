@@ -38,7 +38,6 @@ export function city(changes: Partial<City> = {}): City {
       evening: { earliest: 1200, usual: 1200, latest: 1380 },
     },
     rideFare: null,
-    stayCharges: [charge()],
     holidays: { dates: ['01-06'], until: '2031-12-31', url: 'https://a-city.example/holidays', date: '2026-12-27' },
     ...changes,
   };
@@ -147,5 +146,5 @@ export function listedExhibition(id: string, changes: Partial<ListedExhibition> 
 }
 
 export function cityFiles(changes: Partial<CityFiles> = {}): CityFiles {
-  return { city: city(), places: [], stays: [], events: [], exhibitions: [], ...changes };
+  return { city: city(), places: [], stays: [], stayCharges: [charge()], events: [], exhibitions: [], ...changes };
 }

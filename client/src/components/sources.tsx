@@ -16,7 +16,7 @@ export function Sources({ attributions, files }: SourcesProps): ReactElement {
   const palette = usePalette();
   const minute = useMinute();
   // The events are the ones that change from one day to the next: the beds have a table every three months.
-  const { date } = attributions.events;
+  const { date } = attributions.events ?? attributions.places;
   const age = minute === null ? 0 : daysBetween(date, nowIn(files.city.timeZone, minute).date);
 
   return (
@@ -25,9 +25,18 @@ export function Sources({ attributions, files }: SourcesProps): ReactElement {
         <Text style={[styles.text, { color: palette.ink }]}>{t('sources.old', { count: age })}</Text>
       )}
       <Text style={[styles.text, { color: palette.soft }]}>{t('sources.made')}</Text>
-      {(['places', 'stays', 'events'] as const).map(what => (
-        <Credit key={what} title={t(`sources.${what}`)} attribution={attributions[what]} />
-      ))}
+      {(['places', 'stays', 'events'] as const).map(what => {
+        const title = t(`sources.${what}`);
+        const attribution = attributions[what];
+
+        return attribution === null ? (
+          <Text key={what} style={[styles.text, { color: palette.soft }]}>
+            {t('sources.none', { what: title })}
+          </Text>
+        ) : (
+          <Credit key={what} title={title} attribution={attribution} />
+        );
+      })}
     </View>
   );
 }

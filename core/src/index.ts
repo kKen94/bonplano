@@ -9,6 +9,7 @@ export {
   REPORT_DAYS,
 } from './constants.ts';
 export { clampBudget, cleanBudget, readBudget, stepBudget } from './helpers/budget.helper.ts';
+export { chargeCents } from './helpers/charge.helper.ts';
 export { eveningOffer, tripOffer } from './helpers/city-offer.helper.ts';
 export { addDays, daysBetween, isDay } from './helpers/date.helper.ts';
 export { leftover } from './helpers/leftover.helper.ts';
@@ -24,6 +25,7 @@ export { nightsThatFit, smallestTripBudget, suggestBiggerTripBudget } from './he
 export { swapStay, swapStop } from './helpers/swap-in-trip.helper.ts';
 export { swapPlace } from './helpers/swap-place.helper.ts';
 export type { Attribution } from './models/attribution.model.ts';
+export type { Charge } from './models/charge.model.ts';
 export type { CityFiles } from './models/city-files.model.ts';
 export type { City } from './models/city.model.ts';
 export type { DayPart } from './models/day-part.model.ts';

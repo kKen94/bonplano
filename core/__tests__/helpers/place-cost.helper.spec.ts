@@ -29,6 +29,12 @@ describe('placeCosts', () => {
     expect(costs.map(({ amount }) => amount)).toEqual([90 * nights, tax]);
   });
 
+  it('Given a city whose taxes nobody knows, When the bill of a stay is made, Then it has only the price', () => {
+    expect(placeCosts(stay('rooms', { price: 90, charges: null }), 2)).toEqual([
+      { name: 'price', placeId: 'rooms', amount: 90, estimated: false },
+    ]);
+  });
+
   it('Given a charge that asks nothing here, When the bill is made, Then it has no line', () => {
     const onlyCheapRooms = charge({ rates: [rate({ upTo: 20, fixed: 1 })] });
 

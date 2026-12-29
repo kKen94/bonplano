@@ -46,6 +46,36 @@ export const BUILDINGS = {
   hotel: /^room in |hotel|hostel|resort/i,
 } as const;
 
+/**
+ * How the tourist tax of a city is found in what its beds ask, each for one person and some nights. One bed in ten has a
+ * site that adds it to the price, and says how much it is.
+ *
+ * - `shortStay`: until how many nights a stay is short. In some cities the longer ones pay only the first nights.
+ * - `leastBeds` and `leastShare`: how many have to add something, and one in how many. Where nobody asks a tax a few beds
+ *   in a thousand add the VAT.
+ * - `near`: two sums, or two parts of the price, are the same when they are this near. `nearUnder` is for the ones under
+ *   a sum that may be only the most that is asked.
+ * - `leastAgreed` and `timesTheNext`: how many of them have to agree, and how many times the ones that agree on
+ *   something else.
+ * - `leastUnder`: how many have to ask the same part of the price, for the sum to be only the most.
+ * - `leastLong` and `wholeNights`: how many longer stays have to pay the same number of nights, and how near to a whole
+ *   number it is.
+ * - `changed`: by how much what was written by hand can be wrong before somebody has to look at it.
+ */
+export const TOURIST_TAX = {
+  shortStay: 3,
+  leastBeds: 50,
+  leastShare: 0.01,
+  near: 0.03,
+  nearUnder: 0.01,
+  leastAgreed: 1 / 3,
+  timesTheNext: 2,
+  leastUnder: 5,
+  leastLong: 3,
+  wholeNights: 0.02,
+  changed: 0.1,
+} as const;
+
 /** How many beds a city keeps: the best of ten bands of price, for each kind and each size of group. */
 export const STAYS_KEPT = {
   kinds: ['home', 'hotel', 'guesthouse', 'room'],

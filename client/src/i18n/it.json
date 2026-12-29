@@ -277,8 +277,11 @@
     "page": "La proposta",
     "previous": "Precedente: {{title}}",
     "ridesNotIncluded": "I mezzi non sono compresi: non so quanto costa il biglietto.",
+    "taxNotIncluded": "Se c’è una tassa di soggiorno, non è compresa: non so quanto costa.",
     "total_one": "per uno, tutto compreso",
-    "total_other": "in {{count}}, tutto compreso"
+    "total_other": "in {{count}}, tutto compreso",
+    "totalNotAll_one": "per uno, ma non è tutto compreso",
+    "totalNotAll_other": "in {{count}}, ma non è tutto compreso"
   },
   "plans": {
     "back": "Torna alla domanda",
@@ -339,6 +342,7 @@
     "events": "Eventi",
     "licence": "Licenza {{licence}}",
     "made": "Scelgo e confronto dati aperti, pubblicati da:",
+    "none": "{{what}}: qui nessuno li pubblica liberamente, quindi non ne conosco.",
     "old_one": "Questi dati hanno {{count}} giorno: controlla orari ed eventi.",
     "old_other": "Questi dati hanno {{count}} giorni: controlla orari ed eventi.",
     "places": "Posti",

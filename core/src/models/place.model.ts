@@ -30,8 +30,10 @@ interface Meal extends PlaceWithHours {
   readonly cuisine: string;
 }
 
-export interface Stay extends PricedPlace {
+export interface Stay extends Omit<PricedPlace, 'charges'> {
   readonly type: 'stay';
+  /** The tourist tax of its city. Null when nobody knows whether there is one: then the bill is without it. */
+  readonly charges: readonly Charge[] | null;
   readonly kind: StayKind;
   /** How many people can sleep there. */
   readonly sleeps: number;

@@ -16,16 +16,21 @@ export function PlanMoney({ question, plan, bill }: PlanMoneyProps): ReactElemen
   const { budget, people } = question;
   const { estimated, spent, total } = bill;
   const money = (amount: number): string => formatMoney(amount, i18n.language);
+  const missing = [
+    ...(plan.ridesNotIncluded ? [t('plan.ridesNotIncluded')] : []),
+    ...(plan.stay?.charges === null ? [t('plan.taxNotIncluded')] : []),
+  ];
   const notes = [
     ...(leftover(budget, total) === 'none' ? [] : [t('plan.left', { left: money(budget - total) })]),
     ...(estimated === 0 ? [] : [t('plan.estimated', { amount: money(estimated) })]),
-    ...(plan.ridesNotIncluded ? [t('plan.ridesNotIncluded')] : []),
+    ...missing,
   ];
 
   return (
     <View style={styles.money}>
       <Text style={[styles.words, { color: palette.soft }]}>
-        <Text style={[styles.total, { color: palette.ink }]}>{money(total)}</Text> {t('plan.total', { count: people })}
+        <Text style={[styles.total, { color: palette.ink }]}>{money(total)}</Text>{' '}
+        {t(missing.length === 0 ? 'plan.total' : 'plan.totalNotAll', { count: people })}
       </Text>
       <MoneyBar spent={spent} />
       <MoneyLegend spent={spent} />

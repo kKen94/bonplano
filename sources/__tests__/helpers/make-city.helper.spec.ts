@@ -4,13 +4,14 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeCity } from '../../src/helpers/make-city.helper.ts';
+import type { CityFacts } from '../../src/models/city-facts.model.ts';
 import type { CityEvidence } from '../../src/models/evidence.model.ts';
 import type { MadeCity } from '../../src/models/made-city.model.ts';
 import type { Reader } from '../../src/models/reader.model.ts';
 import type { ReceivedReport } from '../../src/models/received-report.model.ts';
 import { eventHtml, eventRecord } from '../fixtures/agenda.fixture.ts';
 import { BEDS_AREA, CENTER, evidence, facts, noted, recommended, spend, TODAY } from '../fixtures/city.fixture.ts';
-import { bedRow, bedsPage, bedsTable, TABLE_DATE } from '../fixtures/listing.fixture.ts';
+import { bedRow, bedsPage, bedsTable, TABLE_DATE, tax } from '../fixtures/listing.fixture.ts';
 import { closure, gem, gems, missing } from '../fixtures/report.fixture.ts';
 
 const NOW = new Date(`${TODAY}T12:00:00Z`);
@@ -37,8 +38,9 @@ describe('makeCity', () => {
     what: CityEvidence,
     { readData = answer, readPage = page }: Partial<Reader> = {},
     reports: readonly ReceivedReport[] = [],
+    changes: Partial<CityFacts> = {},
   ): Promise<MadeCity> {
-    writeFileSync(join(folder, 'city.json'), JSON.stringify(facts()));
+    writeFileSync(join(folder, 'city.json'), JSON.stringify(facts(changes)));
     writeFileSync(join(folder, 'evidence.json'), JSON.stringify(what));
 
     return makeCity(pathToFileURL(`${folder}/`), { readData, readPage }, reports, NOW);
@@ -72,6 +74,27 @@ describe('makeCity', () => {
       events: [{ id: 'agenda-1', price: { amount: 12 } }],
       exhibitions: [],
     });
+  });
+
+  it('Given a bed whose price has the tourist tax in it, When the files are made, Then nobody pays it twice', async () => {
+    // Three nights at 1,234, of which 14 are for the city: the app adds them for each person.
+    const bed = bedRow({ latitude: '45', longitude: '9', price_quote_raw: '{"quote":{"taxes":"42.00"}}' });
+    const readData: Reader['readData'] = (url, options) => {
+      return url.includes('insideairbnb') ? Promise.resolve(bedsTable(bed)) : answer(url, options);
+    };
+    const stayCharges = [tax({ fixed: 14 })];
+
+    await make(EVIDENCE, { readData }, [], { stayCharges });
+
+    expect(read('stays.json')).toMatchObject({ charges: stayCharges, stays: [{ price: 1220 }] });
+  });
+
+  it('Given a city without open beds or events, When its files are made, Then they say that nobody publishes them', async () => {
+    const { text } = await make(evidence([noted(1, MEAL)]), {}, [], { agenda: null, bedsArea: null });
+
+    expect(read('stays.json')).toEqual({ attribution: null, charges: null, stays: [] });
+    expect(read('events.json')).toEqual({ attribution: null, events: [], exhibitions: [] });
+    expect(text).toBe('## A city, 2026-12-27\n\n1 places, 0 stays, 0 events and 0 exhibitions.\n\n');
   });
 
   it('Given an agenda, When the files are made, Then it is asked for a whole year', async () => {

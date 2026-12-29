@@ -19,8 +19,8 @@ export function writeCity(folder: URL, files: readonly CityFile[]): void {
     );
   }
 
-  for (const { attribution, lists, name } of files) {
-    writeFileSync(new URL(name, folder), toCityFile(attribution, lists));
+  for (const file of files) {
+    writeFileSync(new URL(file.name, folder), toCityFile(file));
   }
 }
 

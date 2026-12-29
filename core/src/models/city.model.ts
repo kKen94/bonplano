@@ -1,4 +1,3 @@
-import type { Charge } from './charge.model.ts';
 import type { DayPart, PartTime } from './day-part.model.ts';
 import type { RideFare } from './ride-fare.model.ts';
 
@@ -17,8 +16,6 @@ export interface City {
   readonly times: Readonly<Record<DayPart, PartTime>>;
   /** Null when nobody knows it. */
   readonly rideFare: RideFare | null;
-  /** What is asked on top of the price of every stay. */
-  readonly stayCharges: readonly Charge[];
   readonly holidays: PublicHolidays;
 }
 

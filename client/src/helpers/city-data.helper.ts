@@ -1,4 +1,4 @@
-import type { Attribution, City, ListedEvent, ListedExhibition, ListedPlace, ListedStay, MapEntry } from 'core';
+import type { Attribution, City, CityFiles, ListedPlace, MapEntry } from 'core';
 import { CITIES_FOLDER } from '@/constants/fetching';
 import { toFindable, toFindableCities } from '@/helpers/find-by-name.helper';
 import { withPatience } from '@/helpers/patience.helper';
@@ -42,8 +42,10 @@ export async function loadCity(id: string): Promise<CityData> {
   const [city, places, stays, events] = await Promise.all([
     readFile<City>(`${id}/city.json`),
     readFile<{ attribution: Attribution; places: ListedPlace[] }>(`${id}/places.json`),
-    readFile<{ attribution: Attribution; stays: ListedStay[] }>(`${id}/stays.json`),
-    readFile<{ attribution: Attribution; events: ListedEvent[]; exhibitions: ListedExhibition[] }>(`${id}/events.json`),
+    readFile<{ attribution: Attribution | null; charges: CityFiles['stayCharges'] } & Pick<CityFiles, 'stays'>>(
+      `${id}/stays.json`,
+    ),
+    readFile<{ attribution: Attribution | null } & Pick<CityFiles, 'events' | 'exhibitions'>>(`${id}/events.json`),
   ]);
   const listed: Listed[] = [...places.places, ...events.events, ...events.exhibitions];
 
@@ -52,6 +54,7 @@ export async function loadCity(id: string): Promise<CityData> {
       city,
       places: places.places,
       stays: stays.stays,
+      stayCharges: stays.charges,
       events: events.events,
       exhibitions: events.exhibitions,
     },

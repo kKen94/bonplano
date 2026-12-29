@@ -1,4 +1,4 @@
-import type { Attribution, City, Position } from 'core';
+import type { Attribution, Charge, City, Position } from 'core';
 
 /** What is known about a city, and only the program needs. */
 export interface CityFacts extends City {
@@ -17,10 +17,12 @@ export interface CityFacts extends City {
   };
   /** The publishers that write for who visits the city, among the ones read about each thing. */
   readonly visitorGuides: { readonly food: readonly string[]; readonly visit: readonly string[] };
-  /** How Inside Airbnb calls it, as "italy/emilia-romagna/bologna". */
-  readonly bedsArea: string;
-  /** Where the table of its events is, and who publishes it. */
-  readonly agenda: { readonly table: string; readonly attribution: Omit<Attribution, 'date'> };
+  /** What is asked on top of a stay, when somebody has read it: it wins over what the prices of the beds say. */
+  readonly stayCharges?: readonly Charge[];
+  /** How Inside Airbnb calls it, as "italy/emilia-romagna/bologna". Null when it has no table for it. */
+  readonly bedsArea: string | null;
+  /** Where the table of its events is, and who publishes it. Null when nobody does. */
+  readonly agenda: { readonly table: string; readonly attribution: Omit<Attribution, 'date'> } | null;
   /** The days on which too many gems arrived, once somebody has looked at them: only then they count (ADR 0021). */
   readonly reportsChecked?: readonly string[];
 }

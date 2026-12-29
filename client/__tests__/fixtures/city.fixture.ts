@@ -49,19 +49,21 @@ export const CITY: City = {
     evening: { earliest: 1200, usual: 1200, latest: 1380 },
   },
   rideFare: { amount: 2, estimated: false, url: 'https://rides.example/fares', date: '2026-12-27' },
-  stayCharges: [
-    {
-      name: 'tourist-tax',
-      per: 'person',
-      rates: [{ upTo: null, fixed: 2, share: 0, atMost: null }],
-      mostNights: 5,
-      estimated: false,
-      url: 'https://sampletown.example/tax',
-      date: '2026-12-27',
-    },
-  ],
   holidays: { dates: ['01-06'], until: '2031-12-31', url: 'https://days.example/holidays', date: '2026-12-27' },
 };
+
+/** The tourist tax of the invented city: two for each person, for the first five nights. */
+const STAY_CHARGES: CityFiles['stayCharges'] = [
+  {
+    name: 'tourist-tax',
+    per: 'person',
+    rates: [{ upTo: null, fixed: 2, share: 0, atMost: null }],
+    mostNights: 5,
+    estimated: false,
+    url: 'https://sampletown.example/tax',
+    date: '2026-12-27',
+  },
+];
 
 export function price(amount: number, changes: Partial<ListedPrice> = {}): ListedPrice {
   return {
@@ -309,6 +311,7 @@ export const EVERYTHING: CityFiles = {
   city: CITY,
   places: [TRATTORIA, PIZZERIA, SUSHI, OSTERIA, PIADINA, CAFE, BAKERY, COCKTAILS, BEERS, WINES, MUSEUM, PARK],
   stays: [FLAT, GUESTHOUSE, ATTIC, ROOM],
+  stayCharges: STAY_CHARGES,
   events: [QUARTET, COMEDY, MARKET],
   exhibitions: [PHOTOGRAPHS],
 };
@@ -318,6 +321,7 @@ export const ONE_EVENING: CityFiles = {
   city: CITY,
   places: [TRATTORIA],
   stays: [FLAT],
+  stayCharges: STAY_CHARGES,
   events: [QUARTET],
   exhibitions: [],
 };
@@ -354,10 +358,10 @@ export function siteFiles(...cities: readonly CityFiles[]): Record<string, unkno
     `/cities/world/${index}.json`,
     part,
   ]);
-  const files = cities.flatMap(({ city, events, exhibitions, places, stays }): [string, unknown][] => [
+  const files = cities.flatMap(({ city, events, exhibitions, places, stayCharges, stays }): [string, unknown][] => [
     [`/cities/${city.id}/city.json`, city],
     [`/cities/${city.id}/places.json`, { attribution: ATTRIBUTIONS.places, places }],
-    [`/cities/${city.id}/stays.json`, { attribution: ATTRIBUTIONS.stays, stays }],
+    [`/cities/${city.id}/stays.json`, { attribution: ATTRIBUTIONS.stays, charges: stayCharges, stays }],
     [`/cities/${city.id}/events.json`, { attribution: ATTRIBUTIONS.events, events, exhibitions }],
     [`/cities/${city.id}/map.json`, { attribution: ATTRIBUTIONS.places, places: ON_THE_MAP }],
   ]);

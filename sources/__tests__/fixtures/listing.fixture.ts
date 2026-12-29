@@ -1,4 +1,5 @@
 import { gzipSync } from 'node:zlib';
+import type { Charge } from 'core';
 import type { Listing } from '../../src/models/listing.model.ts';
 import { CENTER } from './city.fixture.ts';
 
@@ -31,9 +32,24 @@ export function listing(id: string, changes: Partial<Listing> = {}): Listing {
     lastReview: '2026-09-01',
     licence: 'IT0001',
     price: 100,
+    taxes: 0,
     // A Tuesday.
     from: '2026-09-22',
     nights: 2,
+    ...changes,
+  };
+}
+
+/** A tourist tax that asks something to each person for each night. */
+export function tax(rate: Partial<Charge['rates'][number]>, changes: Partial<Charge> = {}): Charge {
+  return {
+    name: 'tourist-tax',
+    per: 'person',
+    rates: [{ upTo: null, fixed: 0, share: 0, atMost: null, ...rate }],
+    mostNights: null,
+    estimated: false,
+    url: 'https://a-city.example/tax',
+    date: TABLE_DATE,
     ...changes,
   };
 }
@@ -62,6 +78,7 @@ export function bedRow(changes: Readonly<Record<string, string>> = {}): Record<s
     price: '$1,234.00',
     price_quote_checkin_date: '2026-09-29',
     price_quote_checkout_date: '2026-10-02',
+    price_quote_raw: '{"quote":{"taxes":null,"total_price":"3702"}}',
     ...changes,
   };
 }
@@ -70,5 +87,5 @@ export function bedRow(changes: Readonly<Record<string, string>> = {}): Record<s
 export function bedsTable(...rows: readonly Readonly<Record<string, string>>[]): Buffer {
   const lines = [Object.keys(bedRow()), ...rows.map(row => Object.values(row))];
 
-  return gzipSync(lines.map(line => line.map(value => `"${value}"`).join()).join('\n'));
+  return gzipSync(lines.map(line => line.map(value => `"${value.replaceAll('"', '""')}"`).join()).join('\n'));
 }

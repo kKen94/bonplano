@@ -1,25 +1,22 @@
 import { readFileSync } from 'node:fs';
 import { addDays } from 'core';
 import { AGENDA } from '../constants/agenda.ts';
-import { BEDS_ATTRIBUTION } from '../constants/beds.ts';
 import { MAP_ATTRIBUTION } from '../constants/map.ts';
 import type { CityFacts } from '../models/city-facts.model.ts';
 import type { CityEvidence } from '../models/evidence.model.ts';
 import type { MadeCity } from '../models/made-city.model.ts';
 import type { Reader } from '../models/reader.model.ts';
 import type { ReceivedReport } from '../models/received-report.model.ts';
-import { readAgenda } from './agenda.helper.ts';
 import { listAround, whatCanBeGem } from './around.helper.ts';
-import { askBeds } from './beds.helper.ts';
 import { checkEvidence } from './check-evidence.helper.ts';
 import { checkFacts } from './check-facts.helper.ts';
 import { reportsOf, tellReports } from './city-reports.helper.ts';
 import { dayIn } from './date.helper.ts';
-import { listEvents } from './events.helper.ts';
 import { withGems } from './gems.helper.ts';
+import { makeEvents } from './make-events.helper.ts';
+import { makeStays } from './make-stays.helper.ts';
 import { askMap, checkMapDate } from './map.helper.ts';
 import { listPlaces } from './places.helper.ts';
-import { listStays } from './stays.helper.ts';
 import { writeCity } from './write-city.helper.ts';
 
 /**
@@ -51,21 +48,21 @@ export async function makeCity(
   const gems = whatCanBeGem(map.places, noted.leftOut);
   const evidence = withGems(noted, reported.gems.counted, gems);
   const places = listPlaces(evidence, map.places, reported.closures, facts, today);
-  const beds = await askBeds(reader, facts.bedsArea);
-  const stays = listStays(beds.listings, facts, beds.date);
-  const agenda = await readAgenda(reader, facts.agenda.table, days);
-  const { events, exhibitions } = listEvents(agenda.found, places.found, facts, days);
+  const beds = await makeStays(reader, facts);
+  const agenda = await makeEvents(reader, facts, places.found, days);
+  const { events, exhibitions } = agenda;
   const onMap = { ...MAP_ATTRIBUTION, date: map.date };
 
   writeCity(folder, [
     { name: 'places.json', attribution: onMap, lists: { places: places.found } },
     { name: 'map.json', attribution: onMap, lists: { places: listAround(gems, places.found) } },
-    { name: 'stays.json', attribution: { ...BEDS_ATTRIBUTION, date: beds.date }, lists: { stays } },
     {
-      name: 'events.json',
-      attribution: { ...facts.agenda.attribution, date: today },
-      lists: { events, exhibitions },
+      name: 'stays.json',
+      attribution: beds.attribution,
+      facts: { charges: beds.charges },
+      lists: { stays: beds.stays },
     },
+    { name: 'events.json', attribution: agenda.attribution, lists: { events, exhibitions } },
   ]);
 
   const { problems, summary } = tellReports(reported, evidence);
@@ -74,6 +71,7 @@ export async function makeCity(
     ...checkFacts(facts, days.last),
     ...checkMapDate(map.date, today),
     ...places.problems,
+    ...beds.problems,
     ...agenda.problems,
   ];
 
@@ -81,7 +79,7 @@ export async function makeCity(
     isAllRight: reported.gems.waiting.length === 0,
     text: [
       `## ${facts.name}, ${today}\n`,
-      `${places.found.length} places, ${stays.length} stays, ${events.length} events and ${exhibitions.length} exhibitions.\n`,
+      `${places.found.length} places, ${beds.stays.length} stays, ${events.length} events and ${exhibitions.length} exhibitions.\n`,
       ...summary,
       ...(toLookAt.length === 0 ? [] : ['To look at:\n', ...toLookAt.map(line => `- ${line}`), '']),
       '',

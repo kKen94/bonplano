@@ -277,8 +277,11 @@
     "page": "The proposal",
     "previous": "Previous: {{title}}",
     "ridesNotIncluded": "Public transport is not included: I do not know the fare.",
+    "taxNotIncluded": "If there is a tourist tax, it is not included: I do not know how much it is.",
     "total_one": "for one, all included",
-    "total_other": "for {{count}}, all included"
+    "total_other": "for {{count}}, all included",
+    "totalNotAll_one": "for one, but not all included",
+    "totalNotAll_other": "for {{count}}, but not all included"
   },
   "plans": {
     "back": "Back to the question",
@@ -339,6 +342,7 @@
     "events": "Events",
     "licence": "Licence {{licence}}",
     "made": "I pick and compare open data, published by:",
+    "none": "{{what}}: nobody publishes them openly here, so I know none.",
     "old_one": "These data are {{count}} day old: check hours and events.",
     "old_other": "These data are {{count}} days old: check hours and events.",
     "places": "Places",

@@ -1,17 +1,6 @@
 import { searchFor } from '@/helpers/search.helper';
 import type { Search } from '@/models/search.model';
-import {
-  BEERS,
-  CITY,
-  COMEDY,
-  FLAT,
-  ONE_EVENING,
-  PIADINA,
-  QUARTET,
-  ROOM,
-  SUNDAY,
-  TRATTORIA,
-} from '../fixtures/city.fixture';
+import { BEERS, COMEDY, FLAT, ONE_EVENING, PIADINA, ROOM, SUNDAY, TRATTORIA } from '../fixtures/city.fixture';
 import { found } from '../fixtures/plans.fixture';
 import { cityData, question } from '../fixtures/question.fixture';
 
@@ -139,7 +128,7 @@ describe('looking for a day, or more', () => {
   });
 
   it('Given a city with the quartet alone, When a trip is only to sleep there, Then it is all there is', () => {
-    const files = { city: CITY, places: [], stays: [FLAT], events: [QUARTET], exhibitions: [] };
+    const files = { ...ONE_EVENING, places: [] };
 
     const { plans } = found({ length: 'trip', nights: 1, sections: ['sleep'] }, files);
 

@@ -16,7 +16,7 @@ export function placeCosts(place: Stay | TripPlace, people: number, nights = 1):
   // For a stay, the bill and its charges are for one night.
   const bill = toCents(place.price) * (isStay ? 1 : people);
   const times = isStay ? nights : 1;
-  const charges = place.charges.map(charge => ({
+  const charges = (place.charges ?? []).map(charge => ({
     name: charge.name,
     placeId: place.id,
     amount: fromCents(chargeCents(charge, bill, people) * Math.min(times, charge.mostNights ?? times)),

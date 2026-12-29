@@ -35,7 +35,6 @@ export function facts(changes: Partial<CityFacts> = {}): CityFacts {
       evening: { earliest: 1200, usual: 1200, latest: 1380 },
     },
     rideFare: null,
-    stayCharges: [],
     holidays: { dates: ['12-25', '01-06'], until: '2031-12-31', url: 'https://a-city.example/holidays', date: TODAY },
     center: CENTER,
     reachKm: 7,
