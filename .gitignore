@@ -9,6 +9,9 @@ playwright-report/
 # What sources/ has read from the network, kept for some days so as not to ask twice
 sources/.cache/
 
+# What the AI has answered about the pages of the guides, so as not to ask twice
+sources/.answers/
+
 # The copy of data/ that the site serves
 client/public/cities/
 

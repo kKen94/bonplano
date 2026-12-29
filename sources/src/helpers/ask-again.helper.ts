@@ -13,9 +13,14 @@ function pauseAfter(failures: number): number {
  *
  * @param what what is being asked for, to say it when nobody answers.
  * @param askOnce asks. What it throws is a problem like the others, such as a connection that breaks.
+ * @param minutes for how long.
  */
-export async function askAgain<T>(what: string, askOnce: () => Promise<Attempt<T>>): Promise<T> {
-  const end = Date.now() + POLITENESS.minutesInAll * 60_000;
+export async function askAgain<T>(
+  what: string,
+  askOnce: () => Promise<Attempt<T>>,
+  minutes: number = POLITENESS.minutesInAll,
+): Promise<T> {
+  const end = Date.now() + minutes * 60_000;
   let problem = '';
 
   for (let failures = 0; Date.now() < end; failures += 1) {

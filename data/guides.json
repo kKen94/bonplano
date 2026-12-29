@@ -1,0 +1,411 @@
+{
+  "guides": [
+    {
+      "site": "2night.it",
+      "home": "https://2night.it",
+      "country": "IT",
+      "city": null,
+      "forVisitors": [],
+      "conditions": {
+        "url": "https://2night.it/o/disclaimer.html",
+        "date": "2026-12-29"
+      }
+    },
+    {
+      "site": "bestfreetour.com",
+      "home": "https://bestfreetour.com",
+      "country": "IT",
+      "city": null,
+      "forVisitors": ["food", "visit"],
+      "conditions": {
+        "url": "https://bestfreetour.com/terms-and-conditions/",
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "blog.italotreno.com",
+      "home": "https://blog.italotreno.com",
+      "country": "IT",
+      "city": null,
+      "forVisitors": ["food", "visit"],
+      "conditions": {
+        "url": "https://www.italotreno.com/it/copyright-note-legali",
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "blueblazer.it",
+      "home": "https://www.blueblazer.it",
+      "country": "IT",
+      "city": null,
+      "forVisitors": [],
+      "conditions": {
+        "url": null,
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "bologna.bo",
+      "home": "https://www.bologna.bo",
+      "country": "IT",
+      "city": "n667350399",
+      "forVisitors": [],
+      "conditions": {
+        "url": "https://www.bologna.bo/note-legali",
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "coqtail.com",
+      "home": "https://www.coqtail.com",
+      "country": "IT",
+      "city": null,
+      "forVisitors": [],
+      "conditions": {
+        "url": null,
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "cronachedigusto.it",
+      "home": "https://www.cronachedigusto.it",
+      "country": "IT",
+      "city": null,
+      "forVisitors": [],
+      "conditions": {
+        "url": null,
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "cucchiaio.it",
+      "home": "https://www.cucchiaio.it",
+      "country": "IT",
+      "city": null,
+      "forVisitors": [],
+      "conditions": {
+        "url": "http://www.edidomus.it/policy/disclaimer.html",
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "dissapore.com",
+      "home": "https://www.dissapore.com",
+      "country": "IT",
+      "city": null,
+      "forVisitors": [],
+      "conditions": {
+        "url": null,
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "emiliadelizia.com",
+      "home": "https://www.emiliadelizia.com",
+      "country": "IT",
+      "city": null,
+      "forVisitors": ["food", "visit"],
+      "conditions": {
+        "url": null,
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "finedininglovers.it",
+      "home": "https://www.finedininglovers.it",
+      "country": "IT",
+      "city": null,
+      "forVisitors": [],
+      "conditions": {
+        "url": "https://www.finedininglovers.it/note-legali",
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "flawless.life",
+      "home": "https://flawless.life",
+      "country": "IT",
+      "city": null,
+      "forVisitors": [],
+      "conditions": {
+        "url": "https://flawless.life/it/termini-condizioni/",
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "foodclub.it",
+      "home": "https://www.foodclub.it",
+      "country": "IT",
+      "city": null,
+      "forVisitors": [],
+      "conditions": {
+        "url": null,
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "gazzettadelgusto.it",
+      "home": "https://www.gazzettadelgusto.it",
+      "country": "IT",
+      "city": null,
+      "forVisitors": [],
+      "conditions": {
+        "url": "https://www.gazzettadelgusto.it/note-legali/",
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "greatitalianchefs.com",
+      "home": "https://www.greatitalianchefs.com",
+      "country": "IT",
+      "city": null,
+      "forVisitors": ["food", "visit"],
+      "conditions": {
+        "url": "https://www.greatbritishchefs.com/terms-and-conditions",
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "identitagolose.it",
+      "home": "https://www.identitagolose.it",
+      "country": "IT",
+      "city": null,
+      "forVisitors": [],
+      "conditions": {
+        "url": null,
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "informacibo.it",
+      "home": "https://www.informacibo.it",
+      "country": "IT",
+      "city": null,
+      "forVisitors": [],
+      "conditions": {
+        "url": null,
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "italia.it",
+      "home": "https://www.italia.it",
+      "country": "IT",
+      "city": null,
+      "forVisitors": ["food"],
+      "conditions": {
+        "url": "https://www.italia.it/it/termini-e-condizioni",
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "italiaatavola.net",
+      "home": "https://www.italiaatavola.net",
+      "country": "IT",
+      "city": null,
+      "forVisitors": [],
+      "conditions": {
+        "url": null,
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "lucianopignataro.it",
+      "home": "https://www.lucianopignataro.it",
+      "country": "IT",
+      "city": null,
+      "forVisitors": [],
+      "conditions": {
+        "url": null,
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "magazine.bernabei.it",
+      "home": "https://magazine.bernabei.it",
+      "country": "IT",
+      "city": null,
+      "forVisitors": [],
+      "conditions": {
+        "url": null,
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "mentelocale.it",
+      "home": "https://www.mentelocale.it",
+      "country": "IT",
+      "city": null,
+      "forVisitors": [],
+      "conditions": {
+        "url": null,
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "nomadicmatt.com",
+      "home": "https://www.nomadicmatt.com",
+      "country": "IT",
+      "city": null,
+      "forVisitors": ["food", "visit"],
+      "conditions": {
+        "url": "https://www.nomadicmatt.com/copyright/",
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "nonsprecare.it",
+      "home": "https://www.nonsprecare.it",
+      "country": "IT",
+      "city": null,
+      "forVisitors": [],
+      "conditions": {
+        "url": null,
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "passionegourmet.it",
+      "home": "https://passionegourmet.it",
+      "country": "IT",
+      "city": null,
+      "forVisitors": [],
+      "conditions": {
+        "url": null,
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "puntarellarossa.it",
+      "home": "https://www.puntarellarossa.it",
+      "country": "IT",
+      "city": null,
+      "forVisitors": [],
+      "conditions": {
+        "url": null,
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "reportergourmet.com",
+      "home": "https://reportergourmet.com",
+      "country": "IT",
+      "city": null,
+      "forVisitors": [],
+      "conditions": {
+        "url": null,
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "scattidigusto.it",
+      "home": "https://www.scattidigusto.it",
+      "country": "IT",
+      "city": null,
+      "forVisitors": [],
+      "conditions": {
+        "url": null,
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "tastebologna.net",
+      "home": "https://www.tastebologna.net",
+      "country": "IT",
+      "city": "n667350399",
+      "forVisitors": ["food", "visit"],
+      "conditions": {
+        "url": "https://www.tastebologna.net/uploads/2/1/6/4/21643804/Taste-Bologna-Terms-and-Conditions_2026_1.pdf",
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "thecrazytourist.com",
+      "home": "https://www.thecrazytourist.com",
+      "country": "IT",
+      "city": null,
+      "forVisitors": ["food", "visit"],
+      "conditions": {
+        "url": null,
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "travel365.it",
+      "home": "https://www.travel365.it",
+      "country": "IT",
+      "city": null,
+      "forVisitors": ["food", "visit"],
+      "conditions": {
+        "url": "https://www.travel365.it/privacy.htm",
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "untolditaly.com",
+      "home": "https://untolditaly.com",
+      "country": "IT",
+      "city": null,
+      "forVisitors": ["food", "visit"],
+      "conditions": {
+        "url": "https://untolditaly.com/terms-of-use/",
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "viaggiamo.it",
+      "home": "https://www.viaggiamo.it",
+      "country": "IT",
+      "city": null,
+      "forVisitors": ["food", "visit"],
+      "conditions": {
+        "url": "https://www.adhubmedia.com/note-legali/",
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "viaggiando-italia.it",
+      "home": "https://www.viaggiando-italia.it",
+      "country": "IT",
+      "city": null,
+      "forVisitors": ["food", "visit"],
+      "conditions": {
+        "url": null,
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "visitemiliaromagna.com",
+      "home": "https://www.visitemiliaromagna.com",
+      "country": "IT",
+      "city": null,
+      "forVisitors": ["food"],
+      "conditions": {
+        "url": "https://www.visitemiliaromagna.com/it/note-legali-termini-e-condizioni",
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "voloscontato.it",
+      "home": "https://www.voloscontato.it",
+      "country": "IT",
+      "city": null,
+      "forVisitors": ["food", "visit"],
+      "conditions": {
+        "url": null,
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "site": "zero.eu",
+      "home": "https://zero.eu",
+      "country": "IT",
+      "city": null,
+      "forVisitors": [],
+      "conditions": {
+        "url": "https://zero.eu/it/corporate/termini-e-condizioni-duso/",
+        "date": "2026-12-28"
+      }
+    }
+  ]
+}

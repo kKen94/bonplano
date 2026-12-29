@@ -1,20 +1,27 @@
 # data
 
-One folder per city and, once it is made, `world.json`, the list of all the others.
-[ADR 0013](../docs/adr/0013-how-the-files-of-a-city-are-made.md) says how the files are made, and why.
+One folder per city, `guides.json`, the guides that a program may read, and, once it is made, `world.json`, the list of
+all the other cities. [ADR 0013](../docs/adr/0013-how-the-files-of-a-city-are-made.md) says how the files are made, and
+why.
 
-| File            | What it holds                                                                                                                    | Who writes it             | Licence                                                                                 |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | --------------------------------------------------------------------------------------- |
-| `city.json`     | its language, taxes, fares, eating times, public holidays, where its open data are, and `onMap`: which one of `world.json` it is | by hand                   | [MIT](../LICENSE), as the code                                                          |
-| `evidence.json` | what each page that was read says of a place, with its address and day                                                           | by hand                   | [MIT](../LICENSE), as the code                                                          |
-| `places.json`   | the places worth proposing, with the reasons                                                                                     | `npm run make -w sources` | [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), © OpenStreetMap contributors    |
-| `map.json`      | what the map has around the city, for whoever looks for the place to report                                                      | `npm run make -w sources` | [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), © OpenStreetMap contributors    |
-| `stays.json`    | the beds                                                                                                                         | `npm run make -w sources` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), Inside Airbnb                |
-| `events.json`   | the events of the next year, and the exhibitions                                                                                 | `npm run make -w sources` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), the city that publishes them |
+| File            | What it holds                                                                                                                    | Who writes it                                            | Licence                                                                                 |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `city.json`     | its language, taxes, fares, eating times, public holidays, where its open data are, and `onMap`: which one of `world.json` it is | by hand                                                  | [MIT](../LICENSE), as the code                                                          |
+| `evidence.json` | what each page that was read says of a place, with its address and day                                                           | by hand, or `npm run evidence -w sources` for a new city | [MIT](../LICENSE), as the code                                                          |
+| `places.json`   | the places worth proposing, with the reasons                                                                                     | `npm run make -w sources`                                | [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), © OpenStreetMap contributors    |
+| `map.json`      | what the map has around the city, for whoever looks for the place to report                                                      | `npm run make -w sources`                                | [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), © OpenStreetMap contributors    |
+| `stays.json`    | the beds                                                                                                                         | `npm run make -w sources`                                | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), Inside Airbnb                |
+| `events.json`   | the events of the next year, and the exhibitions                                                                                 | `npm run make -w sources`                                | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), the city that publishes them |
 
 Each file that a program writes begins with its `attribution`: whoever shows its data shows that too. A
 [job](../docs/adr/0014-the-files-are-made-every-night.md) makes them again every night, for the site, with what people
 report. The ones here are of the last time that somebody committed them.
+
+`guides.json` says of each guide where it is, which country it writes about, or which city all of its pages are about,
+and on what it writes `forVisitors`: there it says how well known a place is, and not how good. `conditions` is the page
+where it says what programs may do, and the day it was read: null when the site has none. A site gets in when it lets
+the programs of the AIs in, when it does not reserve its pages, and when its pages are not a selection of places to be
+taken whole.
 
 `world.json` has every city and town of OpenStreetMap, with its country and how many people live there, so that anybody
 can ask for theirs ([ADR 0023](../docs/adr/0023-a-city-when-somebody-asks-for-it.md)). `npm run world -w sources` writes

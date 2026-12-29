@@ -38,7 +38,6 @@ export const MAP_ATTRIBUTION = {
   url: 'https://www.openstreetmap.org/copyright',
   licence: 'ODbL-1.0',
 } as const;
-
 /**
  * What a hidden gem can be, by the tags of the map: where people eat and drink, the shops that sell something to eat, and
  * what there is to see.

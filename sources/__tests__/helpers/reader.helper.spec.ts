@@ -215,6 +215,18 @@ describe('createReader', () => {
       // What went wrong is not kept: tomorrow it may work.
       await expect(readdir(folder)).resolves.toEqual([]);
     });
+
+    it('Given open data that has moved, When it is read, Then it is followed', async () => {
+      ask.mockResolvedValueOnce(
+        Object.defineProperties(new Response('a table'), {
+          redirected: { value: true },
+          url: { value: 'https://files.example/table' },
+        }),
+      );
+
+      await expect(createReader(folder).readData(TABLE, { days: 1 })).resolves.toEqual(Buffer.from('a table'));
+      expect(asked()).toEqual([TABLE]);
+    });
   });
 
   describe('readPage', () => {
@@ -233,6 +245,88 @@ describe('createReader', () => {
 
       await expect(createReader(folder).readPage(PAGE, { days: 7 })).resolves.toBeNull();
       expect(asked()).toEqual([ROBOTS]);
+    });
+
+    it('Given a site that shuts out the programs of the AIs, When one of them wants a page, Then it stays out', async () => {
+      answerWith({ [ROBOTS]: 'User-agent: *\nAllow: /\n\nUser-agent: an-ai\nDisallow: /', [PAGE]: 'a concert' });
+
+      await expect(createReader(folder, ['*', 'an-ai']).readPage(PAGE, { days: 7 })).resolves.toBeNull();
+      await expect(createReader(folder).readPage(PAGE, { days: 7 })).resolves.toBe('a concert');
+    });
+
+    it('Given a site that wants a minute between its pages, When one is read, Then it is left alone', async () => {
+      answerWith({ [ROBOTS]: 'User-agent: *\nCrawl-delay: 60', [PAGE]: 'a concert' });
+
+      await expect(createReader(folder).readPage(PAGE, { days: 1 })).resolves.toBeNull();
+      expect(asked()).toEqual([ROBOTS]);
+    });
+
+    it.each([
+      ['1', null],
+      ['0', 'a concert'],
+    ])(
+      'Given a page whose header says %s to who reserves it, When it is read, Then there is %s',
+      async (value, expected) => {
+        ask.mockImplementation(() => {
+          return Promise.resolve(new Response('a concert', { headers: { 'TDM-Reservation': value } }));
+        });
+
+        await expect(createReader(folder).readPage(PAGE, { days: 1 })).resolves.toBe(expected);
+      },
+    );
+
+    it('Given a site that asks for a pause between two pages, When they are read, Then it has it', async () => {
+      answerWith({ [ROBOTS]: 'User-agent: *\nCrawl-delay: 10', [PAGE]: 'a concert' });
+
+      const reader = createReader(folder);
+
+      await reader.readPage(PAGE, { days: 7 });
+      // It is on the disk: nobody waits for it.
+      await reader.readPage(PAGE, { days: 7 });
+      expect(vi.mocked(wait).mock.calls).toEqual([[1000], [9000], [1000]]);
+    });
+
+    it('Given a reader with little patience, When a page does not answer, Then it gives up sooner', async () => {
+      answerWith({ [ROBOTS]: '', [PAGE]: 503 });
+
+      await expect(createReader(folder, ['*'], 1).readPage(PAGE, { days: 7 })).rejects.toThrow('it answers 503');
+      // The rules, and four times the page: after 1, 10, 20 and 30 seconds.
+      expect(asked()).toEqual([ROBOTS, PAGE, PAGE, PAGE, PAGE]);
+    });
+
+    describe('of a page that has moved to another site', () => {
+      const MOVED = 'https://another-site.example/a-page';
+
+      function moveWith(robots: string): void {
+        ask.mockImplementation(url => {
+          const page = new Response(addressOf(url).endsWith('/robots.txt') ? robots : 'a concert');
+
+          return Promise.resolve(
+            addressOf(url) === PAGE
+              ? Object.defineProperties(page, { redirected: { value: true }, url: { value: MOVED } })
+              : page,
+          );
+        });
+      }
+
+      it.each([
+        ['User-agent: *\nDisallow: /a-', null],
+        ['User-agent: *\nDisallow: /b-', 'a concert'],
+      ])('Given the rules %j of that one, When it is read, Then there is %j', async (robots, expected) => {
+        moveWith(robots);
+
+        await expect(createReader(folder).readPage(PAGE, { days: 1 })).resolves.toBe(expected);
+        expect(asked()).toEqual([ROBOTS, PAGE, 'https://another-site.example/robots.txt']);
+      });
+
+      it.each([
+        ['a-site.example', null],
+        ['another-site.example', 'a concert'],
+      ])('Given that it has to be of %s, When it is read, Then there is %j', async (publisher, expected) => {
+        moveWith('');
+
+        await expect(createReader(folder).readPage(PAGE, { days: 1, publisher })).resolves.toBe(expected);
+      });
     });
 
     it('Given a site without rules, When a page is read, Then it is open to everybody', async () => {

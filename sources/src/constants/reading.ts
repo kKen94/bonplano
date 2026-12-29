@@ -48,15 +48,48 @@ export const ENTITY_ACCENTS: Readonly<Record<string, string>> = {
 /** How a robots.txt calls the programs that it does not name. */
 export const ANY_ROBOT = '*';
 
+/**
+ * The names of the programs that read for an AI. Ours asks an AI what a page says, so a site that shuts one of them out
+ * does not want ours either.
+ */
+export const AI_ROBOTS = [
+  ANY_ROBOT,
+  'GPTBot',
+  'ClaudeBot',
+  'anthropic-ai',
+  'CCBot',
+  'Google-Extended',
+  'PerplexityBot',
+  'Applebot-Extended',
+] as const;
+
 /** What a server answers when it cannot now, and maybe it can later. Whoever says no in another way is not asked again. */
 export const NOT_NOW = [408, 425, 429] as readonly number[];
 
 /**
  * How a site is asked: at most once a second, and when it does not answer with longer pauses, the last one again and
  * again, until the time is over. When the server of the map is busy it refuses about three questions in four, and asks who
- * tries again to wait ten seconds.
+ * tries again to wait ten seconds. A site can ask for longer pauses between its pages: when they are longer than
+ * `longestDelay`, in seconds, it does not want to be read by programs.
  */
-export const POLITENESS = { pausesInSeconds: [1, 10, 20, 30], minutesInAll: 15, patienceInSeconds: 180 } as const;
+export const POLITENESS = {
+  pausesInSeconds: [1, 10, 20, 30],
+  minutesInAll: 15,
+  patienceInSeconds: 180,
+  longestDelay: 30,
+} as const;
+
+/**
+ * How a site says that who owns its pages reserves them from the programs that take something out of them, beside its
+ * robots.txt and what is written in a page: in a header, or in a file for the whole site.
+ *
+ * @see https://www.w3.org/community/reports/tdmrep/CG-FINAL-tdmrep-20240510/
+ */
+export const RESERVED = {
+  header: 'tdm-reservation',
+  file: '/.well-known/tdmrep.json',
+  inFile: /"tdm-reservation"\s*:\s*1\b/,
+} as const;
 
 /**
  * For how many days what was read is still good. The open data are for half a day: last night's are old tonight, whatever

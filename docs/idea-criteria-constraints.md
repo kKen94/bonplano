@@ -71,7 +71,7 @@ The decisions already made, written so that they can be checked. The other docum
 
 ## The constraints, with their numbers
 
-Checked on 24 December 2026, and the map on the 28th.
+Checked on 24 December 2026, the map and the AI on the 28th.
 
 | What                         | Limit                                                                                                                                                                      | What follows                                                                                                    |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -79,6 +79,7 @@ Checked on 24 December 2026, and the map on the 28th.
 | Requests to the api          | [100,000 a day](https://developers.cloudflare.com/workers/platform/limits/)                                                                                                | Only reports go to it: the plan is computed on the phone                                                        |
 | Rows written in the database | [100,000 a day](https://developers.cloudflare.com/d1/platform/pricing/)                                                                                                    | More than the reports will ever be                                                                              |
 | Questions to the map         | the main server [is for who edits the map](https://wiki.openstreetmap.org/wiki/Overpass_API#Public_Overpass_API_instances); others are open to any project, and often busy | One question a night for each city, never from a phone ([0024](adr/0024-the-map-is-asked-to-an-open-server.md)) |
+| The AI that reads the guides | [10,000 neurons a day](https://developers.cloudflare.com/workers-ai/platform/pricing/), and then it stops                                                                  | A small city is read in one night, a large one in a week ([0025](adr/0025-a-program-reads-the-guides.md))       |
 | Weather, from Open-Meteo     | [fewer than 10,000 calls a day](https://open-meteo.com/en/terms), for projects without advertising                                                                         | It is asked once per city and saved, never by each phone                                                        |
 | The stores                   | App Store [99 dollars a year](https://developer.apple.com/programs/enroll/), Play Store 25 dollars once                                                                    | The site comes first, and installs on the home screen                                                           |
 | Google's data on places      | in Europe, only for [nine uses](https://cloud.google.com/terms/maps-platform/eea-places-api-permitted-uses), and ranking restaurants is not one of them                    | It is left out, even paying ([0005](adr/0005-open-data-only.md))                                                |
@@ -86,9 +87,10 @@ Checked on 24 December 2026, and the map on the 28th.
 ## Still open
 
 - The identifier the stores want, which can never change afterwards.
-- Whether a free AI can read the guides of a city well enough. Today every page is read once and noted by hand, and the
-  cities that people ask for wait for that ([0013](adr/0013-how-the-files-of-a-city-are-made.md),
-  [0023](adr/0023-a-city-when-somebody-asks-for-it.md)).
+- How a city prepares itself from beginning to end ([0023](adr/0023-a-city-when-somebody-asks-for-it.md)). A program
+  reads its guides ([0025](adr/0025-a-program-reads-the-guides.md)), but a large one takes a week of what the AI gives
+  for free, and a small one has few guides that may be read. Its fares, its taxes and its eating times are still written
+  by hand, and the pages want a city that has open data on its beds and its events.
 - How good the score is, place by place: [0007](adr/0007-scoring-without-stars.md) was accepted on the impression of one
   person. The app will ask the people who live there whether they would go back.
 - The live price of a room, which needs the written permission of whoever publishes it

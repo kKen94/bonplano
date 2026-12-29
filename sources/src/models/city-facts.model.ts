@@ -2,6 +2,10 @@ import type { Attribution, City, Position } from 'core';
 
 /** What is known about a city, and only the program needs. */
 export interface CityFacts extends City {
+  /** The country it is in, by its code: "IT". Its guides are the ones that write about that country. */
+  readonly country: string;
+  /** What it is called in the other languages of the guides: Florence, for Firenze. */
+  readonly alsoCalled?: readonly string[];
   readonly center: Position;
   /** How far from the center a bed or an event can be. */
   readonly reachKm: number;

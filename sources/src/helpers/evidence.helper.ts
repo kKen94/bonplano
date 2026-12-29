@@ -2,6 +2,7 @@ import { type PlaceEvidence, type Purpose, rankPlaces } from 'core';
 import type { CityFacts } from '../models/city-facts.model.ts';
 import type { CityEvidence, NotedEvidence } from '../models/evidence.model.ts';
 import type { Peer } from '../models/peer.model.ts';
+import { publisherOf } from './publisher.helper.ts';
 
 /**
  * Compares the places that were read about for one thing.
@@ -52,9 +53,4 @@ function toEvidence(
     gemReports: gemReports ?? [],
     prices: prices ?? [],
   };
-}
-
-/** Who publishes a page: "https://www.dissapore.com/trattorie/…" is of dissapore.com. */
-function publisherOf(url: string): string {
-  return new URL(url).hostname.replace(/^www\./, '');
 }

@@ -24,7 +24,7 @@ from it. It avoids reopening, or silently undoing, a choice whose reason has bee
 | [0010](0010-how-an-evening-is-put-together.md)     | The best evening is searched for, and the rules of a city are data             | accepted, 2026-12-27; in part 0012, 0016 and 0017 |
 | [0011](0011-how-a-trip-is-put-together.md)         | A trip is put together as a whole, and a euro is worth the same on every day   | accepted, 2026-12-27; in part 0018                |
 | [0012](0012-the-money-of-an-evening.md)            | More money never buys a cheaper evening, and a free concert is not a cheap one | accepted, 2026-12-27                              |
-| [0013](0013-how-the-files-of-a-city-are-made.md)   | What the guides say is noted once, and a program makes the rest                | accepted, 2026-12-28; in part 0019 and 0021       |
+| [0013](0013-how-the-files-of-a-city-are-made.md)   | What the guides say is noted once, and a program makes the rest                | accepted, 2026-12-28; in part 0019, 0021 and 0025 |
 | [0014](0014-the-files-are-made-every-night.md)     | The files of a city are made again every night                                 | accepted, 2026-12-28; in part 0024                |
 | [0015](0015-a-plan-is-in-its-address.md)           | A question is in its address, and the phone works out the plan                 | accepted, 2026-12-28                              |
 | [0016](0016-luxury-goes-up-all-together.md)        | Luxury goes up a level all together                                            | accepted, 2026-12-28                              |
@@ -34,8 +34,9 @@ from it. It avoids reopening, or silently undoing, a choice whose reason has bee
 | [0020](0020-a-report-does-not-say-who-sent-it.md)  | A report speaks of a place, and never says who sent it                         | accepted, 2026-12-28                              |
 | [0021](0021-what-the-reports-change.md)            | What the reports of people change                                              | accepted, 2026-12-28                              |
 | [0022](0022-the-tools-of-the-api.md)               | The api is a small Worker with no framework                                    | accepted, 2026-12-28                              |
-| [0023](0023-a-city-when-somebody-asks-for-it.md)   | A city is prepared when somebody asks for it                                   | accepted, 2026-12-28                              |
+| [0023](0023-a-city-when-somebody-asks-for-it.md)   | A city is prepared when somebody asks for it                                   | accepted, 2026-12-28; in part 0025                |
 | [0024](0024-the-map-is-asked-to-an-open-server.md) | The map is asked to a server that is open to any project                       | accepted, 2026-12-28                              |
+| [0025](0025-a-program-reads-the-guides.md)         | A program reads the guides of a new city, and an AI says what they think       | accepted, 2026-12-29                              |
 
 ## Template for a new ADR
 

@@ -1,10 +1,10 @@
 import type { Purpose } from 'core';
-import { CATEGORIES_ON_MAP } from '../constants/map.ts';
 import { GEMS_IN_A_DAY } from '../constants/reports.ts';
 import type { CountedGem, SortedGems } from '../models/counted-gem.model.ts';
 import type { CityEvidence, NotedEvidence, NotedPlace } from '../models/evidence.model.ts';
 import type { MapPlace } from '../models/map-place.model.ts';
 import type { ReceivedReport } from '../models/received-report.model.ts';
+import { categoriesOf } from './categories.helper.ts';
 
 /**
  * Tells the gems that count from the ones that arrived on an odd day, which somebody has to look at first (ADR 0021).
@@ -67,11 +67,4 @@ function addReport(
   const its = noted ?? { voices: [], ...categoriesOf(purpose, onMap) };
 
   return { ...its, gemReports: [...(its.gemReports ?? []), { date: day }] };
-}
-
-/** What the map says that it is, for the bars and the things to see, which people choose by their kind. */
-function categoriesOf(purpose: Purpose, onMap: MapPlace | undefined): Pick<NotedEvidence, 'categories'> {
-  const known = CATEGORIES_ON_MAP[purpose]?.find(({ is, tag }) => is.test(onMap?.tags[tag] ?? ''));
-
-  return known === undefined ? {} : { categories: [known.category] };
 }
