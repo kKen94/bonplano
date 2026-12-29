@@ -14,6 +14,10 @@ export interface EventPage {
   readonly starts: readonly StartTime[];
   /** The full price for a grown-up. Zero when it is free, null when nobody writes it. */
   readonly price: number | null;
+  /** The same for who only goes in, without a guided tour or a workshop: what an exhibition costs. */
+  readonly entry: number | null;
+  /** True when the ticket of the museum has to be paid too, and the page does not say how much it is. */
+  readonly isTicketApart: boolean;
   /** True when the page says that there is a ticket, even if it does not say how much it is. */
   readonly isPaid: boolean;
   readonly venue: string | null;
@@ -21,4 +25,12 @@ export interface EventPage {
   readonly labels: readonly string[];
   readonly series: readonly string[];
   readonly text: string;
+}
+
+/** A price that everybody pays, as a line of a page writes it. */
+export interface WrittenPrice {
+  readonly amount: number;
+  /** False when it is for a guided tour or a workshop. */
+  readonly isEntry: boolean;
+  readonly isTicketApart: boolean;
 }

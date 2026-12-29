@@ -1,5 +1,6 @@
 import { AGENDA_PAGE } from '../constants/agenda.ts';
-import type { EventPage, StartTime } from '../models/event-page.model.ts';
+import type { EventPage, StartTime, WrittenPrice } from '../models/event-page.model.ts';
+import { readEntities } from './entities.helper.ts';
 
 /**
  * Reads the page of an event of the agenda of Bologna: the table that the city publishes has the days and the place,
@@ -14,7 +15,7 @@ export function readEventPage(html: string): EventPage {
   return {
     isOff: AGENDA_PAGE.off.test(AGENDA_PAGE.heading.exec(html)?.[1] ?? ''),
     starts: readStarts(text),
-    price: readPrice(text),
+    ...readPrices(text),
     isPaid: isPaid(text),
     venue: sections.get(AGENDA_PAGE.sections.where)?.[0]?.replace(/^@\s*/, '') ?? null,
     labels: sections.get(AGENDA_PAGE.sections.labels) ?? [],
@@ -25,23 +26,16 @@ export function readEventPage(html: string): EventPage {
 
 /** The words of a page, with every block on a line of its own. The day and the hour are in its header: it stays. */
 function toText(html: string): string {
-  return html
+  const words = html
     .replaceAll(/<(script|style|svg|head)\b.*?<\/\1>/gis, ' ')
     .replaceAll(/<\/?(?:p|div|li|h\d|br|tr|td|section|ul|dt|dd|header|span)\b[^>]*>/gi, '\n')
-    .replaceAll(/<[^>]+>/g, ' ')
-    .replaceAll(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (entity, name: string) => readEntity(name.toLowerCase()) ?? entity)
+    .replaceAll(/<[^>]+>/g, ' ');
+
+  return readEntities(words)
     .split('\n')
     .map(line => line.replaceAll(/\s+/g, ' ').trim())
     .filter(line => line !== '')
     .join('\n');
-}
-
-function readEntity(name: string): string | undefined {
-  if (name.startsWith('#')) {
-    return String.fromCodePoint(name.startsWith('#x') ? parseInt(name.slice(2), 16) : Number(name.slice(1)));
-  }
-
-  return AGENDA_PAGE.entities[name];
 }
 
 /** The lines under each title. */
@@ -77,22 +71,33 @@ function isPaid(text: string): boolean {
   return text.split('\n').includes(AGENDA_PAGE.paid);
 }
 
-function readPrice(text: string): number | null {
+function readPrices(text: string): Pick<EventPage, 'entry' | 'isTicketApart' | 'price'> {
   const lines = text.split('\n');
 
   if (lines.includes(AGENDA_PAGE.free) && !isPaid(text)) {
-    return 0;
+    return { entry: 0, isTicketApart: false, price: 0 };
   }
 
   const full = lines.flatMap(readFullPrices);
+  const least = leastOf(full);
 
-  // A theatre writes a price for each kind of seat: the plan is for the cheapest one that anybody can buy.
-  return full.length === 0 ? null : Math.min(...full);
+  return {
+    entry: leastOf(full.filter(({ isEntry }) => isEntry))?.amount ?? null,
+    isTicketApart: least?.isTicketApart ?? false,
+    price: least?.amount ?? null,
+  };
+}
+
+/** A theatre writes a price for each kind of seat: the plan is for the cheapest one that anybody can buy. */
+function leastOf(prices: readonly WrittenPrice[]): WrittenPrice | undefined {
+  return [...prices].sort((a, b) => a.amount - b.amount)[0];
 }
 
 /** The prices of a line that are for everybody: not the one of who has a card, or is under 26. */
-function readFullPrices(line: string): readonly number[] {
-  const prices: number[] = [];
+function readFullPrices(line: string): readonly WrittenPrice[] {
+  const isTicketOnTop = AGENDA_PAGE.onTop.test(line);
+  const prices: WrittenPrice[] = [];
+  let ticket: number | null = null;
   let before = '';
   let last = 0;
 
@@ -104,14 +109,26 @@ function readFullPrices(line: string): readonly number[] {
     before = AGENDA_PAGE.word.test(between) ? between : before;
     last = match.index + written.length;
 
-    const [after = ''] = line.slice(last).split(AGENDA_PAGE.nextPrice, 1);
+    const rest = line.slice(last);
+    const [after = ''] = rest.split(AGENDA_PAGE.nextPrice, 1);
+    const said = `${before} ${after}`;
     const amount = Number((afterSign ?? beforeSign).replace(',', '.'));
-    const isForAll = !AGENDA_PAGE.notForAll.test(before) && !AGENDA_PAGE.notForAll.test(after);
+    const isForAll = !AGENDA_PAGE.reducedAfter.test(rest) && !AGENDA_PAGE.notForAll.test(said);
 
-    if (isForAll && amount >= AGENDA_PAGE.prices.from && amount <= AGENDA_PAGE.prices.to) {
-      prices.push(amount);
+    if (!isForAll || amount < AGENDA_PAGE.prices.from || amount > AGENDA_PAGE.prices.to) {
+      continue;
+    }
+
+    if (AGENDA_PAGE.onTop.test(before)) {
+      ticket ??= amount;
+    } else {
+      prices.push({ amount, isEntry: !isTicketOnTop && !AGENDA_PAGE.notEntry.test(said), isTicketApart: false });
     }
   }
 
-  return prices;
+  return prices.map(price => ({
+    ...price,
+    amount: price.amount + (ticket ?? 0),
+    isTicketApart: isTicketOnTop && ticket === null,
+  }));
 }

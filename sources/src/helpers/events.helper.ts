@@ -1,9 +1,18 @@
-import { type ListedEvent, type ListedExhibition, type ListedPlace, type ListedPrice, valueForMoney } from 'core';
+import {
+  type ListedEvent,
+  type ListedExhibition,
+  type ListedPlace,
+  type ListedPrice,
+  type Position,
+  valueForMoney,
+} from 'core';
 import { AGENDA, EVENT_MINUTES, EVENT_WORDS, FINER_KINDS } from '../constants/agenda.ts';
 import { MIN_SPENDS_TO_GUESS, USUAL_QUALITY } from '../constants/places.ts';
 import type { AgendaEvent, EventKind, EventsFound, NearEvent } from '../models/agenda-event.model.ts';
 import type { CityFacts } from '../models/city-facts.model.ts';
+import type { EventPage } from '../models/event-page.model.ts';
 import { kmBetween } from './distance.helper.ts';
+import { isPartOfName } from './name.helper.ts';
 import { readShowTimes } from './show-times.helper.ts';
 import { median } from './statistics.helper.ts';
 
@@ -24,12 +33,7 @@ export function listEvents(
   { first, last }: { readonly first: string; readonly last: string },
 ): EventsFound {
   const near = agenda
-    .map(event => {
-      const { end, start } = event.record;
-      const lastDay = end ?? start;
-
-      return { ...event, position: positionOf(event), lastDay, kind: kindOf(event, lastDay) };
-    })
+    .map(event => toNear(event, places))
     .filter(event => {
       return kmBetween(event.position, center) <= reachKm && !event.page.isOff && !isForChildren(event);
     });
@@ -38,8 +42,8 @@ export function listEvents(
   const exhibitions: ListedExhibition[] = [];
 
   for (const event of near) {
-    const { kind, lastDay, page, position, record } = event;
-    const usual = usualFor(event);
+    const { hours, kind, lastDay, page, position, price, record, ticket } = event;
+    const usual = usualFor(event) ?? ticket;
 
     // Nobody says what it costs, nor what any other one does.
     if (usual === null) {
@@ -53,14 +57,13 @@ export function listEvents(
       address: [page.venue, record.address].filter(part => part !== null).join(', '),
       position,
       categories: [kind],
-      price: toPrice(page.price, usual, record.url, first),
-      quality: qualityOf(page.price, usual, first),
+      // An exhibition without a price of its own is in the ticket of the museum around it.
+      price: toPrice(price, kind === 'exhibition' ? (ticket ?? usual) : usual, record.url, first),
+      quality: qualityOf(price, usual, first),
     };
     const minutes = EVENT_MINUTES[kind];
 
     if (kind === 'exhibition') {
-      const hours = hoursAround(position, places);
-
       exhibitions.push({ ...listed, from: record.start, to: lastDay, hours, minutes });
     } else {
       const starts =
@@ -77,8 +80,34 @@ export function listEvents(
   };
 }
 
-function positionOf({ record: { coordinate } }: AgendaEvent): NearEvent['position'] {
-  return { latitude: coordinate?.lat ?? NaN, longitude: coordinate?.lon ?? NaN };
+/** Puts beside an event what the museum around it says. */
+function toNear(event: AgendaEvent, places: readonly ListedPlace[]): NearEvent {
+  const { page, record } = event;
+  const { coordinate, end, start } = record;
+  const position = { latitude: coordinate?.lat ?? NaN, longitude: coordinate?.lon ?? NaN };
+  const lastDay = end ?? start;
+  const kind = kindOf(event, lastDay);
+  const museum = museumAround(page.venue ?? record.address ?? '', position, places);
+  const ticket = museum?.uses.find(use => use.type === 'visit')?.price.amount ?? null;
+
+  return {
+    ...event,
+    position,
+    lastDay,
+    kind,
+    // The price of a guided tour is not the one of the exhibition that it goes around.
+    price: kind === 'exhibition' ? page.entry : priceWith(ticket, page),
+    ticket,
+    hours: museum?.hours ?? null,
+  };
+}
+
+function priceWith(ticket: number | null, { isTicketApart, price }: EventPage): number | null {
+  if (price === null || !isTicketApart) {
+    return price;
+  }
+
+  return ticket === null ? null : price + ticket;
 }
 
 function isForChildren({ page: { labels, series } }: AgendaEvent): boolean {
@@ -120,7 +149,7 @@ function countOf(words: RegExp, text: string): number {
  * free ones tell nothing of it.
  */
 function usualPrices(events: readonly NearEvent[]): (event: NearEvent) => number | null {
-  const known = events.flatMap(({ kind, page: { price } }) => (price === null ? [] : [{ kind, price }]));
+  const known = events.flatMap(({ kind, price }) => (price === null ? [] : [{ kind, price }]));
 
   return ({ kind, page: { isPaid } }) => {
     const alike = isPaid ? known.filter(({ price }) => price > 0) : known;
@@ -147,12 +176,17 @@ function toPrice(price: number | null, usual: number, url: string, date: string)
     : { amount: price, estimated: false, of: null, url, date };
 }
 
-/** The hours of the closest museum, when the exhibition is inside it. */
-function hoursAround(position: NearEvent['position'], places: readonly ListedPlace[]): ListedPlace['hours'] {
-  const closest = places
-    .filter(({ hours, uses }) => hours !== null && uses.some(({ type }) => type === 'visit'))
-    .map(({ hours, position: other }) => ({ hours, km: kmBetween(position, other) }))
-    .sort((a, b) => a.km - b.km)[0];
+/**
+ * The museum that an event is in. The one next door is as near, and so is the palace around it, which can be free when
+ * the museum is not: the name tells them apart.
+ */
+function museumAround(venue: string, position: Position, places: readonly ListedPlace[]): ListedPlace | undefined {
+  const [itsName = ''] = venue.split(AGENDA.venueParts, 1);
+  const [closest] = places
+    .filter(({ name, uses }) => uses.some(({ type }) => type === 'visit') && isPartOfName(itsName, name))
+    .map(place => ({ place, km: kmBetween(position, place.position) }))
+    .filter(({ km }) => km <= AGENDA.sameBuildingKm)
+    .sort((a, b) => a.km - b.km);
 
-  return closest !== undefined && closest.km <= AGENDA.sameBuildingKm ? closest.hours : null;
+  return closest?.place;
 }

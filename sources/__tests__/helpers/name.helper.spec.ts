@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isSameName } from '../../src/helpers/name.helper.ts';
+import { isPartOfName, isSameName } from '../../src/helpers/name.helper.ts';
 
 describe('isSameName', () => {
   it.each([
@@ -11,5 +11,18 @@ describe('isSameName', () => {
     ['Bar Centrale', 'Bar Centrale 2', false],
   ])('Given "%s" and "%s", When they are compared, Then the answer is %s', (one, other, expected) => {
     expect(isSameName(one, other)).toBe(expected);
+  });
+});
+
+describe('isPartOfName', () => {
+  it.each([
+    ['MAMbo - Museo d’Arte Moderna', 'MAMbo', true],
+    ['Casa Carducci', 'Giardino di Casa Carducci', true],
+    ['Palazzo Fava', 'Palazzo Poggi', false],
+    ['Museo della musica', 'Museo di musica', false],
+    ['', 'Museo', false],
+  ])('Given "%s" and "%s", When they are compared, Then the answer is %s', (one, other, expected) => {
+    expect(isPartOfName(one, other)).toBe(expected);
+    expect(isPartOfName(other, one)).toBe(expected);
   });
 });

@@ -25,6 +25,8 @@ function eventPage(changes: Partial<EventPage> = {}): EventPage {
     isOff: false,
     starts: [{ date: TODAY, from: 1260 }],
     price: 20,
+    entry: 20,
+    isTicketApart: false,
     isPaid: true,
     venue: 'The Hall',
     labels: [],

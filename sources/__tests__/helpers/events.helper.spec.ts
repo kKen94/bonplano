@@ -16,8 +16,14 @@ function concertsAt(...prices: readonly number[]): AgendaEvent[] {
   return prices.map((price, index) => agendaEvent(`other-${index.toString()}`, {}, { price, isPaid: price > 0 }));
 }
 
-function placeWithHours(id: string, km: number, type: 'visit' | 'breakfast', text: string | null): ListedPlace {
-  const price = { amount: 0, estimated: false, of: null, url: null, date: null };
+function placeWithHours(
+  id: string,
+  km: number,
+  type: 'visit' | 'breakfast',
+  text: string | null,
+  amount = 0,
+): ListedPlace {
+  const price = { amount, estimated: false, of: null, url: null, date: null };
   const reasons = {
     certainty: 'low',
     recommendedBy: [],
@@ -203,11 +209,26 @@ describe('listEvents', () => {
     });
   });
 
+  describe('guided tours of a museum', () => {
+    const tour = agendaEvent('1', { categories_1: 'visite-guidate' }, { price: 5, isTicketApart: true });
+    const others = [20, 30].map(price => agendaEvent(`tour-${price}`, { categories_1: 'visite-guidate' }, { price }));
+
+    it.each([
+      ['a museum whose ticket is known', 12, false, [placeWithHours('the hall', 0, 'visit', null, 7)]],
+      // The usual price of a tour is a better guess than a part of this one.
+      ['a museum that nobody knows', 25, true, []],
+    ])('Given a tour with a ticket to pay apart in %s, When it is listed, Then it costs %d', (_, ...expected) => {
+      const [amount, estimated, places] = expected;
+
+      expect(list([tour, ...others], places).events[0]?.price).toMatchObject({ amount, estimated });
+    });
+  });
+
   describe('exhibitions', () => {
     const paintings = agendaEvent(
       '1',
       { categories_1: 'mostre', start: '2026-12-01', end: '2027-01-31' },
-      { starts: [], price: 10 },
+      { starts: [], price: 5, entry: 10, venue: 'The museum of art' },
     );
 
     it('Given an exhibition, When it is listed, Then it is there from its first day to its last', () => {
@@ -262,7 +283,7 @@ describe('listEvents', () => {
         'Mo-Su 09:00-18:00',
         [
           placeWithHours('museum', 0.05, 'visit', 'Tu-Su 10:00-19:00'),
-          placeWithHours('closer', 0.01, 'visit', 'Mo-Su 09:00-18:00'),
+          placeWithHours('art', 0.01, 'visit', 'Mo-Su 09:00-18:00'),
         ],
       ],
       [
@@ -275,11 +296,44 @@ describe('listEvents', () => {
           },
         ],
       ],
+      ['next door to one', undefined, [placeWithHours('another museum', 0.01, 'visit', 'Tu-Su 10:00-19:00')]],
+      [
+        'in a part of one',
+        'Tu-Su 10:00-19:00',
+        [placeWithHours('the garden of the museum of art', 0.01, 'visit', 'Tu-Su 10:00-19:00')],
+      ],
       ['down the street from it', undefined, [placeWithHours('museum', 0.07, 'visit', 'Tu-Su 10:00-19:00')]],
       ['above a café', undefined, [placeWithHours('café', 0, 'breakfast', 'Mo-Su 07:00-20:00')]],
       ['in a museum without hours', undefined, [placeWithHours('museum', 0, 'visit', null)]],
     ])('Given an exhibition %s, When it is listed, Then its hours are %s', (_, expected, places) => {
       expect(list([paintings], places).exhibitions[0]?.hours?.text).toBe(expected);
+    });
+
+    it.each([
+      ['a museum in a palace', undefined, 'Art collections - The palace, Main street 1'],
+      ['a room of a palace', 'Mo-Su 09:00-18:00', 'The palace - The blue room'],
+      ['a palace with its street', 'Mo-Su 09:00-18:00', 'The palace, Main street 1'],
+      ['a palace whose name has a dash', 'Mo-Su 09:00-18:00', 'The-palace | The blue room'],
+    ])('Given an exhibition in %s, When it is listed, Then the hours of the palace are %s', (_, expected, venue) => {
+      const { page, record } = paintings;
+      const palace = placeWithHours('The palace', 0.01, 'visit', 'Mo-Su 09:00-18:00');
+
+      expect(list([{ record, page: { ...page, venue } }], [palace]).exhibitions[0]?.hours?.text).toBe(expected);
+    });
+
+    it('Given an exhibition with guided tours for less, When it is listed, Then its price is the ticket', () => {
+      expect(list([paintings]).exhibitions[0]?.price).toMatchObject({ amount: 10, estimated: false });
+    });
+
+    it.each([
+      ['inside a museum', 7, 'museum'],
+      ['next door to one', 10, 'another museum'],
+    ])('Given an exhibition without a price %s, When it is listed, Then a guess says %d', (_, amount, name) => {
+      const { page, record } = paintings;
+      const silent = { record: { ...record, id: '2' }, page: { ...page, entry: null } };
+      const { exhibitions } = list([paintings, silent], [placeWithHours(name, 0.01, 'visit', null, 7)]);
+
+      expect(exhibitions[1]?.price).toEqual({ amount, estimated: true, of: null, url: null, date: null });
     });
   });
 });

@@ -7,6 +7,44 @@ export const MAP_USER_AGENT = 'Bonplano (+https://github.com/kKen94/bonplano)';
 /** The milliseconds of a day in Greenwich, where none is longer or shorter. */
 export const DAY_MILLISECONDS = 86_400_000;
 
+/** The names that pages give to some signs: "&euro;" is "€". */
+export const ENTITIES: Readonly<Record<string, string>> = {
+  amp: '&',
+  quot: '"',
+  apos: "'",
+  lt: '<',
+  gt: '>',
+  nbsp: ' ',
+  euro: '€',
+  pound: '£',
+  lsquo: '‘',
+  rsquo: '’',
+  ldquo: '“',
+  rdquo: '”',
+  laquo: '«',
+  raquo: '»',
+  ndash: '–',
+  mdash: '—',
+  hellip: '…',
+  middot: '·',
+  bull: '•',
+  deg: '°',
+  szlig: 'ß',
+  aelig: 'æ',
+  oslash: 'ø',
+};
+
+/** The accents in the names of the letters: "&egrave;" is an "e" with a "grave". */
+export const ENTITY_ACCENTS: Readonly<Record<string, string>> = {
+  grave: '\u0300',
+  acute: '\u0301',
+  circ: '\u0302',
+  tilde: '\u0303',
+  uml: '\u0308',
+  ring: '\u030a',
+  cedil: '\u0327',
+};
+
 /** How a robots.txt calls the programs that it does not name. */
 export const ANY_ROBOT = '*';
 

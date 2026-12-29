@@ -39,19 +39,22 @@ export const AGENDA_PAGE = {
   start: new RegExp(`(?<!\\d)(\\d{1,2}) (${ITALIAN_MONTHS.join('|')}) (20\\d\\d), (\\d{1,2}):(\\d\\d)`, 'g'),
   free: 'evento gratuito',
   paid: 'evento a pagamento',
-  price: /€\s*(\d{1,3}(?:[.,]\d{1,2})?)|(?<![\d.,])(\d{1,3}(?:[.,]\d{1,2})?)\s*(?:€|euro\b)/gi,
+  price: /(?:€|\beuro)\s*(\d{1,3}(?:[.,]\d{1,2})?)|(?<![\d.,])(\d{1,3}(?:[.,]\d{1,2})?)\s*(?:€|euro\b)/gi,
   /** A ticket for less is a fee, and one for more is a dinner or a season. */
   prices: { from: 2, to: 150 },
   /** What says of whom a price is: "intero", and not "e". */
   word: /\p{Letter}{3}/u,
   /** Where what is said of a price ends. */
   nextPrice: /[|/;–(-]|\d|ridott/i,
+  /** In "3 € ridotto; gratis fino a 6 anni" the word is about the price before it, and in "5 € ridotto 3 €" about the next. */
+  reducedAfter: /^\s*ridott\p{Letter}*\s*(?:[;,.)|/]|$)/iu,
+  /** What a page says beside the price of something else than going in. */
+  notEntry: /visit[ae] guidat|laborator|attivit|partecipant/i,
+  /** "5 € + biglietto del museo", "oltre al biglietto di ingresso": there is one more ticket to pay. */
+  onTop: /(?:\+|oltre al)\s+bigliett/i,
   /** The words beside a price that not everybody can pay. */
   notForAll:
-    /ridott|riduz|under|over|card|soci\b|abbonament|carnet|bambin|ragazz|student|convenz|grupp|spettacoli|aperitiv|sconto|scuol|disabil|tesser|minori|figli|accompagn|cena|caparra|prevendita di|d\.?d\.?p|commission|bonus|raccolt|libro/i,
-  entities: { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ', euro: '€' } as Readonly<
-    Record<string, string>
-  >,
+    /ridott|riduz|under|over|card|\bgiovani\b|\bcarta (?:del|cultura|giovani|docente)|soci\b|abbonament|carnet|bambin|ragazz|student|convenz|grupp|spettacoli|aperitiv|sconto|scuol|disabil|tesser|minori|figli|accompagn|cena|caparra|prevendita di|d\.?d\.?p|commission|bonus|raccolt|libro/i,
 } as const;
 
 /**
@@ -97,6 +100,8 @@ export const AGENDA = {
   forChildren: /^(?:0-6|6-10|under 16|burattini)$|ragazzi|famiglie|junior/i,
   /** An exhibition this close to a museum is inside it. */
   sameBuildingKm: 0.06,
+  /** What parts a museum from its palace or its room: "Collezioni Comunali d'Arte - Palazzo d'Accursio". */
+  venueParts: /\s*[,|]\s*|\s+[-–]\s+/,
   /** How many days ahead are listed: whoever plans a trip for the summer does it in winter. */
   daysAhead: 365,
   /** What starts within these days is what people go to now: its page is read again every night. */
