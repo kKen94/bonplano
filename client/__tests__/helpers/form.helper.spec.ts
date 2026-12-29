@@ -1,5 +1,14 @@
+import { HAS_ALL } from '@/constants/cities';
 import { FIRST_DRAFT } from '@/constants/question';
-import { asksForBed, dinnerTimes, partsAsked, tasteGroups, timeValue, toggledButOne } from '@/helpers/form.helper';
+import {
+  asksForBed,
+  dinnerTimes,
+  partsAsked,
+  tasteGroups,
+  timeValue,
+  toggledButOne,
+  toggledSection,
+} from '@/helpers/form.helper';
 import i18n from '@/i18n';
 import { CITY } from '../fixtures/city.fixture';
 
@@ -38,11 +47,17 @@ describe('the tastes worth asking about', () => {
     ['a trip', { length: 'trip' as const }, ['events', 'bars', 'visits']],
     ['a dinner', { sections: ['eat'] as const }, []],
   ])('Given %s, When they are listed, Then nobody is asked for what they will not do', (_, changes, expected) => {
-    expect(tasteGroups({ ...FIRST_DRAFT, ...changes }, i18n.t).map(({ key }) => key)).toEqual(expected);
+    expect(tasteGroups({ ...FIRST_DRAFT, ...changes }, HAS_ALL, i18n.t).map(({ key }) => key)).toEqual(expected);
+  });
+
+  it('Given a city whose events nobody publishes, When they are listed, Then nobody is asked for those', () => {
+    const groups = tasteGroups({ ...FIRST_DRAFT, length: 'trip' }, { ...HAS_ALL, events: false }, i18n.t);
+
+    expect(groups.map(({ key }) => key)).toEqual(['bars', 'visits']);
   });
 
   it('Given a trip, When they are listed, Then every one of them has its words', () => {
-    const groups = tasteGroups({ ...FIRST_DRAFT, length: 'trip' }, i18n.t);
+    const groups = tasteGroups({ ...FIRST_DRAFT, length: 'trip' }, HAS_ALL, i18n.t);
 
     expect(groups.map(({ title, options }) => [title, options.length, options[0]?.label])).toEqual([
       ['Events', 13, 'Pop, rock and indie concerts'],
@@ -50,6 +65,23 @@ describe('the tastes worth asking about', () => {
       ['Things to see', 6, 'Museums'],
     ]);
   });
+});
+
+describe('what to do, turned on and off', () => {
+  it.each([
+    ['one of three', ['eat', 'sleep', 'fun'], 'fun', true, ['eat', 'sleep']],
+    ['the last one that is on', ['fun'], 'fun', true, ['fun']],
+    ['one that is off', ['fun'], 'eat', true, ['eat', 'fun']],
+    ['the last but the bed', ['eat', 'sleep'], 'eat', true, ['sleep']],
+    // A bed alone is nothing there: something else stays on, and the bed is still wanted elsewhere.
+    ['the last but the bed, where there are none', ['eat', 'sleep'], 'eat', false, ['eat', 'sleep']],
+    ['one of two, where there are no beds', ['eat', 'sleep', 'fun'], 'eat', false, ['sleep', 'fun']],
+  ] as const)(
+    'Given %s, When it is touched, Then something is always asked for',
+    (_, before, touched, stays, after) => {
+      expect(toggledSection(before, touched, { ...HAS_ALL, stays })).toEqual(after);
+    },
+  );
 });
 
 describe('the time for dinner', () => {

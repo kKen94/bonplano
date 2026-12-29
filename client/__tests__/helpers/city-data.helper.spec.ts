@@ -18,7 +18,16 @@ describe('the cities of the site', () => {
     serve(EVERYTHING);
 
     expect(await loadCities()).toEqual({
-      cities: [{ id: 'sampletown', onMap: 'n1', name: 'Sampletown', timeZone: 'Europe/Rome', times: CITY.times }],
+      cities: [
+        {
+          id: 'sampletown',
+          onMap: 'n1',
+          name: 'Sampletown',
+          timeZone: 'Europe/Rome',
+          times: CITY.times,
+          has: { stays: true, events: true },
+        },
+      ],
       world: ATTRIBUTIONS.places,
     });
   });

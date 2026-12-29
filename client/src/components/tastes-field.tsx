@@ -16,6 +16,8 @@ export function TastesField({ groups, draft, onChange }: TastesFieldProps): Reac
   const palette = usePalette();
   const hydrated = useHydrated();
   const [open, setOpen] = useState(false);
+  // Concerts and comedy are there only where the app knows the events.
+  const anything = t(groups.some(({ key }) => key === 'events') ? 'form.tastesAny' : 'form.tastesAnyHere');
   const picked = groups.flatMap(({ key, options }) =>
     options.filter(({ value }) => draft[key].includes(value)).map(({ label }) => label),
   );
@@ -34,7 +36,7 @@ export function TastesField({ groups, draft, onChange }: TastesFieldProps): Reac
         <View style={styles.words}>
           <Text style={[styles.title, { color: palette.ink }]}>{t('form.tastes')}</Text>
           <Text style={[styles.summary, { color: palette.soft }]}>
-            {picked.length === 0 ? t('form.tastesAny') : picked.join(', ')}
+            {picked.length === 0 ? anything : picked.join(', ')}
           </Text>
         </View>
         <Icon name={open ? 'shut' : 'open'} colour={palette.soft} size={20} />

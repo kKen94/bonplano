@@ -1,5 +1,5 @@
 import { type Page, expect } from '@playwright/test';
-import { EVERYTHING, siteFiles } from '../../__tests__/fixtures/city.fixture';
+import { EVERYTHING, ONLY_PLACES, siteFiles } from '../../__tests__/fixtures/city.fixture';
 import { pageAddress } from '../../src/helpers/language.helper';
 import type { Language } from '../../src/models/language.model';
 import { filled, textsOf } from './page.helper';
@@ -46,6 +46,13 @@ async function closedForOthers(page: Page): Promise<void> {
   await page.route(`**${path}`, route => route.fulfill({ json: { ...(file as object), places } }));
 }
 
+/** The same city, as if nobody published its beds, nor its events. */
+async function onlyPlaces(page: Page): Promise<void> {
+  const files = siteFiles(ONLY_PLACES);
+
+  await page.route('**/cities/**', route => route.fulfill({ json: files[new URL(route.request().url()).pathname] }));
+}
+
 /** Everything that somebody can look at, each with what it takes to get there. */
 export const VIEWS: Readonly<Record<string, View>> = {
   'The first page': opened('/', async (page, { form }) => {
@@ -74,6 +81,11 @@ export const VIEWS: Readonly<Record<string, View>> = {
   'The first page, for a day': opened('/?for=day', async (page, { form }) => {
     await expect(page.getByRole('group', { name: form.parts })).toBeVisible();
   }),
+  'The first page, in a city whose beds nobody publishes': async (page, language) => {
+    await onlyPlaces(page);
+    await page.goto(pageAddress(language, '/'));
+    await expect(page.getByText(filled(textsOf(language).form.noBeds, { city: 'Sampletown' }))).toBeVisible();
+  },
   'The proposals for an evening': opened(`/plans?${EVENING}`, allFound),
   'The proposals for more days': opened(`/plans?${TRIP}`, allFound),
   'The proposals, with much money left': opened(`/plans?${EVENING.replace('200', '2000')}`, async (page, { offer }) => {
@@ -82,6 +94,25 @@ export const VIEWS: Readonly<Record<string, View>> = {
   'The proposals that are luxury': opened(`/plans?${EVENING}&level=luxury`, async (page, { offer }) => {
     await expect(page.getByRole('link', { name: offer.luxuryAction })).toBeVisible();
   }),
+  'The proposals, without the bed that nobody publishes': async (page, language) => {
+    const texts = textsOf(language);
+    await onlyPlaces(page);
+    await page.goto(pageAddress(language, `/plans?${EVENING}`));
+    await expect(page.getByRole('heading', { name: texts.plans.noBed })).toBeVisible();
+    await allFound(page, texts);
+  },
+  'Only a bed, where nobody publishes any': async (page, language) => {
+    const { plans } = textsOf(language);
+    await onlyPlaces(page);
+    await page.goto(pageAddress(language, `/plans?${EVENING}&want=sleep`));
+    await expect(page.getByRole('link', { name: plans.noBedsAction })).toBeVisible();
+  },
+  'A proposal, without the bed that nobody publishes': async (page, language) => {
+    const { plan } = textsOf(language);
+    await onlyPlaces(page);
+    await page.goto(pageAddress(language, `/plan?${EVENING}&n=1`));
+    await expect(page.getByText(plan.bedNotIncluded)).toBeVisible();
+  },
   // Eight euros more, a room in the home of somebody else, or no bed at all: every way out is there.
   'Too little money': opened(`/plans?${EVENING.replace('200', '90')}`, async (page, { plans }) => {
     await expect(page.getByRole('link', { name: plans.sleepInRoom })).toBeVisible();

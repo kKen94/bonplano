@@ -1,11 +1,11 @@
 import type { DayPart } from 'core';
 import type { TFunction } from 'i18next';
 import { BAR_CATEGORIES, EVENT_CATEGORIES, VISIT_CATEGORIES } from '@/constants/categories';
-import { DINNER_TIMES, PARTS_OF_SECTION } from '@/constants/question';
+import { DINNER_TIMES, PARTS_OF_SECTION, SECTIONS } from '@/constants/question';
 import { formatTime } from '@/helpers/clock.helper';
 import { toggled } from '@/helpers/toggled.helper';
-import type { CityEntry } from '@/models/city-data.model';
-import type { Draft } from '@/models/question.model';
+import type { CityEntry, CityHas } from '@/models/city-data.model';
+import type { Draft, Section } from '@/models/question.model';
 import type { TasteGroup } from '@/models/taste-group.model';
 
 /** The parts of the day that a question is about, whatever way it was asked. */
@@ -28,14 +28,17 @@ export function asksForBed({ length, sections }: Pick<Draft, 'length' | 'section
   return length !== 'day' && sections.includes('sleep');
 }
 
-/** The tastes worth asking about: nobody picks a museum for a night out, or a cocktail for a morning. */
-export function tasteGroups(draft: Draft, t: TFunction): TasteGroup[] {
+/**
+ * The tastes worth asking about: nobody picks a museum for a night out, a cocktail for a morning, or an event where the
+ * app knows none.
+ */
+export function tasteGroups(draft: Draft, has: CityHas, t: TFunction): TasteGroup[] {
   const parts = partsAsked(draft);
   const byDay = parts.includes('morning') || parts.includes('afternoon');
   const byNight = parts.includes('evening');
 
   return [
-    ...(byDay || byNight
+    ...(has.events && (byDay || byNight)
       ? [
           {
             key: 'events' as const,
@@ -86,4 +89,11 @@ export function toggledButOne<Value>(list: readonly Value[], value: Value, order
   const next = toggled(list, value);
 
   return order.filter(item => (next.length === 0 ? list : next).includes(item));
+}
+
+/** Turns one of the things to do on or off. Where the app knows no beds, a bed alone would be asking for nothing. */
+export function toggledSection(chosen: readonly Section[], section: Section, has: CityHas): readonly Section[] {
+  const next = toggledButOne(chosen, section, SECTIONS);
+
+  return has.stays || next.some(one => one !== 'sleep') ? next : chosen;
 }

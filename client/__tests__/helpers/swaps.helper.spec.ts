@@ -1,7 +1,7 @@
 import { swapOptions } from '@/helpers/swap-options.helper';
 import { idsIn, readSwaps, swapsFor, withSwaps, writeSwaps } from '@/helpers/swaps.helper';
 import i18n from '@/i18n';
-import { EVERYTHING, SATURDAY, SUNDAY } from '../fixtures/city.fixture';
+import { EVERYTHING, ONLY_PLACES, SATURDAY, SUNDAY, SUSHI, TRATTORIA } from '../fixtures/city.fixture';
 import { bestPlan, dinner, event, plannedDay, tripPlan } from '../fixtures/plans.fixture';
 import { cityData, question } from '../fixtures/question.fixture';
 
@@ -24,6 +24,14 @@ describe('what could be there instead', () => {
 
     expect(others.map(other => idsIn(other, null))).toEqual([['attic'], ['guesthouse']]);
     expect(others.map(other => idsIn(other, SATURDAY))).toEqual(others.map(() => ['trattoria', 'quartet']));
+  });
+
+  it('Given an evening with nothing after dinner, When its dinner is changed, Then the page still says so', () => {
+    const files = { ...ONLY_PLACES, places: [TRATTORIA, SUSHI] };
+    const [other] = swapsFor(question(), cityData(files), bestPlan({}, files), { date: SATURDAY, from: 'trattoria' });
+
+    expect(other && idsIn(other, SATURDAY)).toEqual(['sushi']);
+    expect(other?.days[0]?.missing).toEqual(['evening']);
   });
 
   it('Given a trip, When a stop or the bed is changed, Then the other days are the same', () => {

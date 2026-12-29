@@ -108,3 +108,6 @@ export const TO_WRITE_BY_HAND = [
   '`agenda`: where the city publishes its events, if it does. Until then it has none',
   '`holidays`: the day of its patron saint, when shops close for it',
 ] as const;
+
+/** What a program makes a city from: where it is, with the rest of its facts, and what was read about it. */
+export const STARTING_FILES = ['city.json', 'evidence.json'] as const;

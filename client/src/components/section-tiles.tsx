@@ -11,7 +11,7 @@ import type { SectionTilesProps } from '@/models/section-tiles-props.model';
 import { styles } from '@/styles/section-tiles.styles';
 
 /** The three things one can do, each in its colour when it is on. */
-export function SectionTiles({ chosen, onChoose }: SectionTilesProps): ReactElement {
+export function SectionTiles({ chosen, missing, onChoose }: SectionTilesProps): ReactElement {
   const { t } = useTranslation();
   const palette = usePalette();
   const hydrated = useHydrated();
@@ -20,7 +20,9 @@ export function SectionTiles({ chosen, onChoose }: SectionTilesProps): ReactElem
     <View role="group" aria-label={t('form.want')} style={styles.tiles}>
       {SECTIONS.map(section => {
         const { icon, pastel, text } = SECTION_LOOKS[section];
-        const isOn = chosen.includes(section);
+        const isMissing = missing.includes(section);
+        const isOn = chosen.includes(section) && !isMissing;
+        const isAsleep = !hydrated || isMissing;
         const colour = isOn ? palette[text] : palette.soft;
 
         return (
@@ -28,7 +30,7 @@ export function SectionTiles({ chosen, onChoose }: SectionTilesProps): ReactElem
             key={section}
             role="button"
             {...chosenState(isOn)}
-            disabled={!hydrated}
+            disabled={isAsleep}
             onPress={() => {
               onChoose(section);
             }}
@@ -37,7 +39,7 @@ export function SectionTiles({ chosen, onChoose }: SectionTilesProps): ReactElem
               isOn
                 ? { backgroundColor: palette[pastel], borderColor: palette[pastel] }
                 : { backgroundColor: palette.card, borderColor: palette.line },
-              !hydrated && styles.asleep,
+              isAsleep && styles.asleep,
             ]}
           >
             <Icon name={icon} colour={colour} size={28} />

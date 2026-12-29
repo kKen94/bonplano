@@ -5,6 +5,7 @@ import { Announcement } from '@/components/announcement';
 import { DeadEnd } from '@/components/dead-end';
 import { LaterNotice } from '@/components/later-notice';
 import { NothingFound } from '@/components/nothing-found';
+import { Notice } from '@/components/notice';
 import { Offers } from '@/components/offers';
 import { PlanCard } from '@/components/plan-card';
 import { SearchingIn } from '@/components/searching-in';
@@ -14,6 +15,7 @@ import { LONG_DAY } from '@/constants/date-formats';
 import { formatDay } from '@/helpers/calendar.helper';
 import { pageLink } from '@/helpers/page-links.helper';
 import { planKey } from '@/helpers/plan-key.helper';
+import { lacksBeds } from '@/helpers/request.helper';
 import { useLateness } from '@/hooks/use-lateness';
 import { useSearch } from '@/hooks/use-search';
 import type { AskedProps } from '@/models/asked-props.model';
@@ -46,6 +48,9 @@ export function Proposals({ asked }: AskedProps): ReactElement {
       {askAgainFrom === null || question.since === null ? null : (
         <LaterNotice since={question.since} now={askAgainFrom} />
       )}
+      {lacksBeds(question, data.files) ? (
+        <Notice title={t('plans.noBed')} text={t('plans.noBedWhy', { city: data.files.city.name })} />
+      ) : null}
       {plans.map((plan, index) => (
         <PlanCard
           key={planKey(plan)}

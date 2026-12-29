@@ -10,10 +10,12 @@ import {
   EVERYTHING,
   FLAT,
   ONE_EVENING,
+  ONLY_PLACES,
   PIADINA,
   ROOM,
   TRATTORIA,
   WEDNESDAY,
+  cityEntry,
 } from '../fixtures/city.fixture';
 import { addressOf } from '../fixtures/question.fixture';
 import { CLOSURE, keepOnThePhone, kept } from '../fixtures/reports.fixture';
@@ -138,7 +140,7 @@ describe('while the city arrives', () => {
     serve(ONE_EVENING).mockResolvedValueOnce({
       ok: true,
       status: 200,
-      json: () => Promise.resolve({ cities: [{ ...ONE_EVENING.city, id: 'half' }], world: null }),
+      json: () => Promise.resolve({ cities: [{ ...cityEntry(ONE_EVENING), id: 'half' }], world: null }),
     } as Response);
     await open({ city: 'half' });
 
@@ -257,6 +259,7 @@ describe('when there is nothing to propose', () => {
     serve(ONE_EVENING);
     await open({ dinnerKinds: ['pizza'], dinnerAt: 1230 });
     expect(await heading('I find nothing like this')).toBeOnTheScreen();
+    expect(screen.getByText('With these tastes and these times, there is no plan that works.')).toBeOnTheScreen();
 
     await user.press(await link('Drop the tastes and try again'));
 
@@ -269,10 +272,65 @@ describe('when there is nothing to propose', () => {
     await open();
 
     expect(await heading('I find nothing like this')).toBeOnTheScreen();
+    // They picked no tastes: it is not because of those.
+    expect(screen.getByText('For that day and those times, I know nothing that works.')).toBeOnTheScreen();
     expect(screen.queryByRole('link', { name: 'Drop the tastes and try again' })).toBeNull();
 
     await user.press(await link('Change the question'));
     expect(address().pathname).toBe('/');
+  });
+});
+
+describe('a city whose beds and events nobody publishes', () => {
+  it.each([
+    ['an evening', {}],
+    ['a trip', { length: 'trip' as const, nights: 1 }],
+  ])(
+    'Given %s with a bed, When it is looked for, Then the rest is there, and the page says what is not',
+    async (_, asked) => {
+      serve(ONLY_PLACES);
+      await open(asked);
+
+      expect(await heading('The bed is not included')).toBeOnTheScreen();
+      expect(screen.getByText('I know no beds in Sampletown: what you see is without the night.')).toBeOnTheScreen();
+      expect(await screen.findByText(/^\d proposals$/)).toBeOnTheScreen();
+      // They still want one: in another city it is looked for again.
+      await user.press(await link('Change'));
+      expect(address().searchParams.get('want')).toBe('eat,sleep,fun');
+    },
+  );
+
+  it.each([
+    ['somebody who sleeps at home', ONLY_PLACES, { sections: ['eat', 'fun'] as const }],
+    ['a day', ONLY_PLACES, { length: 'day' as const }],
+    ['a city with beds', EVERYTHING, {}],
+  ])('Given %s, When the proposals are there, Then nothing is said of beds', async (_, files, asked) => {
+    serve(files);
+    await open(asked);
+
+    expect(await screen.findByText(/^\d proposals?$/)).toBeOnTheScreen();
+    expect(screen.queryByText('The bed is not included')).toBeNull();
+  });
+
+  it('Given somebody who wants only a bed, When there are none, Then the page says why, and finds the rest', async () => {
+    serve(ONLY_PLACES);
+    await open({ sections: ['sleep'] });
+    expect(await heading('I know no beds there')).toBeOnTheScreen();
+    expect(screen.getByText(/^In Sampletown, nobody publishes them openly\./)).toBeOnTheScreen();
+    expect(screen.queryByRole('link', { name: 'Drop the tastes and try again' })).toBeNull();
+
+    await user.press(await link('Find the rest'));
+
+    expect(await screen.findByText(/^\d proposals$/)).toBeOnTheScreen();
+    expect(address().searchParams.get('want')).toBe('eat,fun');
+  });
+
+  it('Given too little money, When there are no beds, Then nobody is told to sleep at home', async () => {
+    serve(ONLY_PLACES);
+    await open({ budget: 10 });
+
+    expect(await link(/^Go up to/)).toBeOnTheScreen();
+    expect(screen.queryByRole('link', { name: 'I sleep at home' })).toBeNull();
   });
 });
 

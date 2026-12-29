@@ -1,12 +1,28 @@
-import type { DayPart, EveningPlan, TripPlan } from 'core';
+import type { DayPart, EveningPlan, EveningRequest, TripPlan } from 'core';
+import type { Question } from '@/models/question.model';
 
 /** The part of the day that a stop of an evening fills. */
 function partOf({ place }: EveningPlan['stops'][number]): DayPart {
   return place.type === 'dinner' ? 'dinner' : 'evening';
 }
 
-/** An evening is a trip of one day: the pages draw them both in the same way. */
-export function asTrip({ costs, stay, stops, wayBack, ...plan }: EveningPlan, date: string): TripPlan {
+/** What somebody asked of an evening, and nobody looks for because it is not there. The bed is not a part of the day. */
+export function partsLeftOut({ sections }: Question, { parts }: EveningRequest): readonly DayPart[] {
+  return sections.includes('fun') && !parts.includes('night-out') ? ['evening'] : [];
+}
+
+/**
+ * An evening is a trip of one day: the pages draw them both in the same way.
+ *
+ * @param plan the evening.
+ * @param date its day.
+ * @param missing what they asked for and is left free.
+ */
+export function asTrip(
+  { costs, stay, stops, wayBack, ...plan }: EveningPlan,
+  date: string,
+  missing: readonly DayPart[] = [],
+): TripPlan {
   const isOfStay = ({ placeId }: EveningPlan['costs'][number]): boolean => stay !== null && placeId === stay.id;
   const ofTheDay = costs.filter(cost => !isOfStay(cost));
 
@@ -18,7 +34,7 @@ export function asTrip({ costs, stay, stops, wayBack, ...plan }: EveningPlan, da
         date,
         stops: stops.map(stop => ({ ...stop, part: partOf(stop) })),
         wayBack,
-        missing: [],
+        missing,
         costs: ofTheDay,
         total: ofTheDay.reduce((sum, { amount }) => sum + amount, 0),
       },

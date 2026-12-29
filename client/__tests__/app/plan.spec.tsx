@@ -9,6 +9,7 @@ import {
   CITY,
   EVERYTHING,
   ONE_EVENING,
+  ONLY_PLACES,
   QUARTET,
   SATURDAY,
   SUNDAY,
@@ -124,6 +125,27 @@ describe('the page of an evening', () => {
       ).toHaveLength(times);
     },
   );
+
+  it.each([
+    ['asks for a bed', ['eat', 'sleep'], '€60 for 2, but not all included', 1],
+    ['goes home', ['eat'], '€60 for 2, all included', 0],
+  ] as const)(
+    'Given a city without beds, When somebody %s, Then what the page says of it is there or not',
+    async (_, sections, total, times) => {
+      serve({ ...ONLY_PLACES, places: [TRATTORIA] });
+      await open({ sections });
+
+      expect(await screen.findByText(total)).toBeOnTheScreen();
+      expect(screen.queryAllByText('The bed is not included: I know none here.')).toHaveLength(times);
+    },
+  );
+
+  it('Given a town with a trattoria alone, When somebody wants to go out too, Then that part is free', async () => {
+    serve({ ...ONLY_PLACES, places: [TRATTORIA] });
+    await open({ sections: ['eat', 'fun'] });
+
+    expect(await screen.findByText(/^Left free: evening\./)).toBeOnTheScreen();
+  });
 
   it('Given a ride whose fare nobody knows, When it is in a plan, Then the page says that it is not included', async () => {
     serve({

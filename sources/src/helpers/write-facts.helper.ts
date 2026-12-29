@@ -6,8 +6,8 @@ import type { CityEvidence } from '../models/evidence.model.ts';
 import type { FoundFacts } from '../models/found-facts.model.ts';
 import type { Reader } from '../models/reader.model.ts';
 import type { KnownAlready, ReadyCity } from '../models/ready-city.model.ts';
-import { cityFolders } from './city-folders.helper.ts';
 import { findFacts } from './find-facts.helper.ts';
+import { readyFolders } from './ready-folders.helper.ts';
 import { folderOf, whichCity } from './which-city.helper.ts';
 
 /**
@@ -36,16 +36,12 @@ export async function writeFacts(data: URL, asked: string, reader: Reader, now: 
   return found;
 }
 
-/** The cities whose guides have been read: they have both of the files that a program starts from. */
+/** What is known of the cities that are ready: the new one starts from it. */
 function readyCities(data: URL): readonly ReadyCity[] {
-  return cityFolders(data).flatMap(name => {
-    const facts = new URL(`${name}/city.json`, data);
-    const evidence = new URL(`${name}/evidence.json`, data);
-
-    return existsSync(facts) && existsSync(evidence)
-      ? [{ facts: readJson<CityFacts>(facts), evidence: readJson<CityEvidence>(evidence) }]
-      : [];
-  });
+  return readyFolders(data).map(name => ({
+    facts: readJson<CityFacts>(new URL(`${name}/city.json`, data)),
+    evidence: readJson<CityEvidence>(new URL(`${name}/evidence.json`, data)),
+  }));
 }
 
 function readJson<Content>(file: URL): Content {

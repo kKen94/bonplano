@@ -13,7 +13,7 @@ import {
   tripOffer,
 } from 'core';
 import { SEARCH_BEGINS } from '@/constants/search';
-import { asTrip } from '@/helpers/evening-as-trip.helper';
+import { asTrip, partsLeftOut } from '@/helpers/evening-as-trip.helper';
 import { toEveningRequest, toTripRequest } from '@/helpers/request.helper';
 import type { CityData } from '@/models/city-data.model';
 import type { Question } from '@/models/question.model';
@@ -34,13 +34,20 @@ export function searchFor(question: Question, data: CityData): Generator<Search,
 function* searchEvenings(question: Question, { files }: CityData): Generator<Search, void> {
   const { date } = question;
   const offer = eveningOffer(files, date);
-  const request = toEveningRequest(question, files.city);
+  const request = toEveningRequest(question, files, offer);
+  const missing = partsLeftOut(question, request);
   let search = SEARCH_BEGINS;
   let best = null;
 
+  if (request.parts.length === 0) {
+    // There is nothing of what they ask, at any price.
+    yield { ...search, done: true };
+    return;
+  }
+
   for (const plan of proposeEvenings(offer, request)) {
     best ??= plan;
-    search = { ...search, plans: [...search.plans, asTrip(plan, date)] };
+    search = { ...search, plans: [...search.plans, asTrip(plan, date, missing)] };
     yield search;
   }
 
@@ -57,7 +64,7 @@ function* searchEvenings(question: Question, { files }: CityData): Generator<Sea
   yield {
     ...search,
     done: true,
-    bigger: bigger && { budget: bigger.budget, plan: asTrip(bigger.plan, date) },
+    bigger: bigger && { budget: bigger.budget, plan: asTrip(bigger.plan, date, missing) },
     earlier: earlier && {
       eventId: earlier.event.id,
       eventAt: earlier.event.time.from,
@@ -68,7 +75,7 @@ function* searchEvenings(question: Question, { files }: CityData): Generator<Sea
 }
 
 function* searchTrips(question: Question, { files }: CityData): Generator<Search, void> {
-  const request = toTripRequest(question, files.city);
+  const request = toTripRequest(question, files);
   const offer = tripOffer(
     files,
     request.days.map(({ date }) => date),
@@ -76,7 +83,7 @@ function* searchTrips(question: Question, { files }: CityData): Generator<Search
   let search = SEARCH_BEGINS;
 
   if (!request.stay && request.days.every(({ parts }) => parts.length === 0)) {
-    // Today is over, for what they ask.
+    // Today is over for what they ask, or it is only a bed and there are none.
     yield { ...search, done: true };
     return;
   }

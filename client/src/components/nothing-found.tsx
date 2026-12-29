@@ -4,14 +4,17 @@ import { Action } from '@/components/action';
 import { DeadEnd } from '@/components/dead-end';
 import { formatMoney } from '@/helpers/amount.helper';
 import { pageLink } from '@/helpers/page-links.helper';
+import { lacksBeds } from '@/helpers/request.helper';
 import { withoutTastes } from '@/helpers/tastes.helper';
 import type { FoundProps } from '@/models/found-props.model';
 
 /** What to say when there is no proposal at all: how much it would take, or what stands in the way. */
 export function NothingFound({ asked, search }: FoundProps): ReactElement {
   const { t, i18n } = useTranslation();
-  const { question } = asked;
+  const { data, question } = asked;
   const { budget, length, nights, people, sections, stayKinds } = question;
+  const others = sections.filter(section => section !== 'sleep');
+  const noBeds = lacksBeds(question, data.files);
   const change = <Action look="second" label={t('plans.noneChange')} href={pageLink('/', question)} leads="back" />;
 
   const room = search.room ? (
@@ -22,11 +25,24 @@ export function NothingFound({ asked, search }: FoundProps): ReactElement {
     />
   ) : null;
 
+  if (noBeds && others.length === 0) {
+    return (
+      <DeadEnd title={t('plans.noBeds')} text={t('plans.noBedsWhy', { city: data.files.city.name })}>
+        <Action
+          look="main"
+          label={t('plans.noBedsAction')}
+          href={pageLink('/plans', { ...question, sections: ['eat', 'fun'] })}
+        />
+        {change}
+      </DeadEnd>
+    );
+  }
+
   if (search.least === null) {
-    const without = withoutTastes(question);
+    const without = withoutTastes(question, data.files);
 
     return (
-      <DeadEnd title={t('plans.none')} text={t('plans.noneWhy')}>
+      <DeadEnd title={t('plans.none')} text={t(without === null ? 'plans.noneAtAll' : 'plans.noneWhy')}>
         {without === null ? null : (
           <Action look="main" label={t('plans.noneAction')} href={pageLink('/plans', without)} />
         )}
@@ -37,7 +53,6 @@ export function NothingFound({ asked, search }: FoundProps): ReactElement {
   }
 
   const least = Math.ceil(search.least);
-  const others = sections.filter(section => section !== 'sleep');
 
   return (
     <DeadEnd
@@ -57,7 +72,7 @@ export function NothingFound({ asked, search }: FoundProps): ReactElement {
         />
       ) : null}
       {room}
-      {length === 'evening' && sections.includes('sleep') && others.length > 0 ? (
+      {length === 'evening' && sections.includes('sleep') && !noBeds && others.length > 0 ? (
         <Action
           look="second"
           label={t('plans.sleepAtHome')}

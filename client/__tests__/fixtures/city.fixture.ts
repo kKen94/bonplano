@@ -14,6 +14,7 @@ import type {
   WorldCity,
 } from 'core';
 import { cutWorld } from '../../scripts/helpers/cut-world.helper.ts';
+import type { CityEntry } from '../../src/models/city-data.model.ts';
 
 /*
  * An invented city, and one Wednesday at ten in the morning there. What an evening costs in it is easy to work out by
@@ -326,6 +327,9 @@ export const ONE_EVENING: CityFiles = {
   exhibitions: [],
 };
 
+/** The same city if nobody published its beds, nor its events. */
+export const ONLY_PLACES: CityFiles = { ...EVERYTHING, stays: [], stayCharges: null, events: [], exhibitions: [] };
+
 export const ATTRIBUTIONS: Readonly<Record<'places' | 'stays' | 'events', Attribution>> = {
   places: { by: 'The mappers', url: 'https://map.example', licence: 'ODbL-1.0', date: '2027-01-13' },
   stays: { by: 'The beds', url: 'https://beds.example', licence: 'CC-BY-4.0', date: '2026-09-19' },
@@ -351,9 +355,13 @@ export const WORLD: readonly WorldCity[] = [
   { id: 'n6', name: 'Y', country: 'FR', people: 90 },
 ];
 
+/** What the list of the cities says of one. */
+export function cityEntry({ city: { id, name, onMap, timeZone, times }, events, stays }: CityFiles): CityEntry {
+  return { id, onMap, name, timeZone, times, has: { stays: stays.length > 0, events: events.length > 0 } };
+}
+
 /** The files of the site for some cities, by address, as `scripts/copy-cities.ts` puts them there. */
 export function siteFiles(...cities: readonly CityFiles[]): Record<string, unknown> {
-  const list = cities.map(({ city: { id, name, onMap, timeZone, times } }) => ({ id, onMap, name, timeZone, times }));
   const parts = cutWorld(WORLD, ['en', 'it']).map((part, index): [string, unknown] => [
     `/cities/world/${index}.json`,
     part,
@@ -361,13 +369,19 @@ export function siteFiles(...cities: readonly CityFiles[]): Record<string, unkno
   const files = cities.flatMap(({ city, events, exhibitions, places, stayCharges, stays }): [string, unknown][] => [
     [`/cities/${city.id}/city.json`, city],
     [`/cities/${city.id}/places.json`, { attribution: ATTRIBUTIONS.places, places }],
-    [`/cities/${city.id}/stays.json`, { attribution: ATTRIBUTIONS.stays, charges: stayCharges, stays }],
-    [`/cities/${city.id}/events.json`, { attribution: ATTRIBUTIONS.events, events, exhibitions }],
+    [
+      `/cities/${city.id}/stays.json`,
+      { attribution: stays.length === 0 ? null : ATTRIBUTIONS.stays, charges: stayCharges, stays },
+    ],
+    [
+      `/cities/${city.id}/events.json`,
+      { attribution: events.length === 0 ? null : ATTRIBUTIONS.events, events, exhibitions },
+    ],
     [`/cities/${city.id}/map.json`, { attribution: ATTRIBUTIONS.places, places: ON_THE_MAP }],
   ]);
 
   return {
-    '/cities/index.json': { cities: list, world: ATTRIBUTIONS.places },
+    '/cities/index.json': { cities: cities.map(cityEntry), world: ATTRIBUTIONS.places },
     ...Object.fromEntries([...parts, ...files]),
   };
 }

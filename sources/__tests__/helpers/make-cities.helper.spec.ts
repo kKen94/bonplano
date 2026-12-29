@@ -20,8 +20,8 @@ describe('makeCities', () => {
 
   beforeEach(() => {
     folder = mkdtempSync(join(tmpdir(), 'cities-'));
-    mkdirSync(join(folder, 'bologna'));
-    mkdirSync(join(folder, 'lisbon'));
+    addFolder('bologna', 'city.json', 'evidence.json');
+    addFolder('lisbon', 'city.json', 'evidence.json');
     writeFileSync(join(folder, 'README.md'), 'One folder for each city.');
     vi.mocked(makeCity).mockImplementation(({ pathname }) =>
       Promise.resolve({ text: `made ${pathname.split('/').at(-2) ?? ''}`, isAllRight: true }),
@@ -31,6 +31,13 @@ describe('makeCities', () => {
   afterEach(() => {
     rmSync(folder, { recursive: true });
   });
+
+  function addFolder(name: string, ...files: readonly string[]): void {
+    mkdirSync(join(folder, name));
+    files.forEach(file => {
+      writeFileSync(join(folder, name, file), '{}');
+    });
+  }
 
   function make(...names: readonly string[]): Promise<boolean> {
     return makeCities({ data: pathToFileURL(`${folder}/`), names }, READER, REPORTS, NOW, tell);
@@ -44,6 +51,13 @@ describe('makeCities', () => {
     await expect(make()).resolves.toBe(true);
     expect(told().sort()).toEqual(['made bologna', 'made lisbon']);
     expect(makeCity).toHaveBeenCalledWith(pathToFileURL(`${folder}/bologna/`), READER, REPORTS, NOW);
+  });
+
+  it('Given a city that nobody has read about yet, When all are made, Then it is not one of them', async () => {
+    addFolder('florence', 'city.json');
+
+    await expect(make()).resolves.toBe(true);
+    expect(told().sort()).toEqual(['made bologna', 'made lisbon']);
   });
 
   it('Given a name, When the cities are made, Then only that one is', async () => {

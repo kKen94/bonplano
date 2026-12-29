@@ -1,20 +1,10 @@
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import type { Attribution, City, WorldCity } from 'core';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import type { Attribution, WorldCity } from 'core';
 import { allLanguages } from '../../src/helpers/language.helper.ts';
-import type { CityEntry, CityList } from '../../src/models/city-data.model.ts';
+import type { CityList } from '../../src/models/city-data.model.ts';
 import { CITIES, CITY_FILES } from '../constants/cities.ts';
 import { cutWorld } from './cut-world.helper.ts';
-
-function readJson<Content>(file: string): Content {
-  return JSON.parse(readFileSync(file, 'utf8')) as Content;
-}
-
-/** What the form needs to know of a city before the rest of it arrives. */
-function entryOf(id: string): CityEntry {
-  const { name, onMap, timeZone, times } = readJson<City>(`${CITIES.from}/${id}/city.json`);
-
-  return { id, onMap, name, timeZone, times };
-}
+import { readyCities } from './ready-cities.helper.ts';
 
 /**
  * Writes the list of the cities of the world, cut in small files.
@@ -26,7 +16,10 @@ function writeWorld(): Attribution | null {
     return null;
   }
 
-  const { attribution, cities } = readJson<{ attribution: Attribution; cities: WorldCity[] }>(CITIES.world);
+  const { attribution, cities } = JSON.parse(readFileSync(CITIES.world, 'utf8')) as {
+    readonly attribution: Attribution;
+    readonly cities: readonly WorldCity[];
+  };
 
   mkdirSync(`${CITIES.to}/world`);
   cutWorld(cities, allLanguages()).forEach((part, index) => {
@@ -36,16 +29,13 @@ function writeWorld(): Attribution | null {
   return attribution;
 }
 
-/** Puts the files of every city among the ones of the site, with the list of them all. */
+/** Puts the files of every city that is ready among the ones of the site, with the list of them all. */
 export function copyCities(): void {
-  const ids = readdirSync(CITIES.from, { withFileTypes: true })
-    .filter(entry => entry.isDirectory())
-    .map(({ name }) => name);
-  const cities = ids.map(entryOf).sort((one, other) => one.name.localeCompare(other.name, 'en'));
+  const cities = readyCities(CITIES.from);
 
   // A city that is not there any more goes away from the copy too.
   rmSync(CITIES.to, { recursive: true, force: true });
-  ids.forEach(id => {
+  cities.forEach(({ id }) => {
     CITY_FILES.forEach(file => {
       cpSync(`${CITIES.from}/${id}/${file}`, `${CITIES.to}/${id}/${file}`);
     });

@@ -13,13 +13,18 @@ describe('tellWanted', () => {
 
   beforeEach(() => {
     folder = mkdtempSync(join(tmpdir(), 'wanted-'));
-    mkdirSync(join(folder, 'a-city'));
-    writeFileSync(join(folder, 'a-city', 'city.json'), JSON.stringify(facts({ onMap: 'n1' })));
+    addCity('a-city', 'n1');
+    writeFileSync(join(folder, 'a-city', 'evidence.json'), '{}');
   });
 
   afterEach(() => {
     rmSync(folder, { recursive: true });
   });
+
+  function addCity(name: string, onMap: string): void {
+    mkdirSync(join(folder, name));
+    writeFileSync(join(folder, name, 'city.json'), JSON.stringify(facts({ onMap })));
+  }
 
   function listTheWorld(): void {
     const cities = [
@@ -55,6 +60,13 @@ describe('tellWanted', () => {
     listTheWorld();
 
     expect(tell(gem('n7'), wanted('n1'))).toBe('');
+  });
+
+  it('Given a city that is being prepared, When they are told, Then people are still waiting for it', () => {
+    listTheWorld();
+    addCity('tomar', 'n4');
+
+    expect(tell(wanted('n4'))).toContain('- Tomar, PT: 1');
   });
 
   it('Given no list of the world, When they are told, Then nobody knows what they are called', () => {

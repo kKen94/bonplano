@@ -3,7 +3,7 @@ import { screen, waitFor } from 'expo-router/testing-library';
 import { generateMetadata } from '@/app';
 import { PRODUCT_NAME } from '@/constants/product';
 import { openApp } from '../fixtures/app.fixture';
-import { CITY, EVERYTHING } from '../fixtures/city.fixture';
+import { CITY, EVERYTHING, ONLY_PLACES } from '../fixtures/city.fixture';
 import { reportsSent, serve, serveNever, serveNoList, serveNothing } from '../fixtures/site.fixture';
 
 const user = userEvent.setup();
@@ -281,6 +281,35 @@ describe('what to do', () => {
     expect(button('Eat')).not.toBeSelected();
     expect(screen.queryByRole('heading', { name: 'What dinner' })).toBeNull();
     expect((await asked()).get('want')).toBe('sleep,fun');
+  });
+
+  it('Given a city without beds nor events, When the form is drawn, Then it says so, and does not ask for them', async () => {
+    serve(ONLY_PLACES);
+    await open();
+
+    expect(await screen.findByText('I know no beds in Sampletown: the budget is for the rest.')).toBeOnTheScreen();
+    expect(button('Sleep')).toBeDisabled();
+    expect(button('Sleep')).not.toBeSelected();
+    expect(screen.queryByRole('heading', { name: 'Where to sleep' })).toBeNull();
+    expect(screen.getByText('Whatever I find')).toBeOnTheScreen();
+    await press(/^What you like/);
+    expect(screen.queryByRole('heading', { name: 'Events' })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'For a drink' })).toBeOnTheScreen();
+  });
+
+  it('Given a bed that is wanted, When the city has none, Then in the next one it is looked for again', async () => {
+    serve(ONLY_PLACES, { ...EVERYTHING, city: { ...CITY, id: 'elsewhere', name: 'Elsewhere' } });
+    await open();
+    await screen.findByText(/^I know no beds in Sampletown/);
+    await press('Go out', 'Eat');
+    // The last one that is on stays, because there is no bed to look for.
+    expect(button('Eat')).toBeSelected();
+
+    await press('Where: Sampletown', 'Elsewhere');
+
+    expect(await find('Sleep')).toBeSelected();
+    expect(screen.queryByText(/^I know no beds/)).toBeNull();
+    expect((await asked()).get('want')).toBe('eat,sleep');
   });
 
   it('Given only a bed, When the form is drawn, Then nobody is asked for their tastes', async () => {

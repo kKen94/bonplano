@@ -1,6 +1,16 @@
 import { searchFor } from '@/helpers/search.helper';
 import type { Search } from '@/models/search.model';
-import { BEERS, COMEDY, FLAT, ONE_EVENING, PIADINA, ROOM, SUNDAY, TRATTORIA } from '../fixtures/city.fixture';
+import {
+  BEERS,
+  COMEDY,
+  FLAT,
+  ONE_EVENING,
+  ONLY_PLACES,
+  PIADINA,
+  ROOM,
+  SUNDAY,
+  TRATTORIA,
+} from '../fixtures/city.fixture';
 import { found } from '../fixtures/plans.fixture';
 import { cityData, question } from '../fixtures/question.fixture';
 
@@ -86,6 +96,43 @@ describe('looking for an evening', () => {
     expect(idsOf({ plans })).toEqual([['piadina', 'quartet']]);
     expect(bigger?.budget).toBe(184);
     expect(bigger && idsOf({ plans: [bigger.plan] })).toEqual([['trattoria', 'quartet']]);
+  });
+});
+
+describe('looking where something is not known', () => {
+  it('Given a city without beds nor events, When an evening is looked for, Then it is there with all the rest', () => {
+    const { plans } = found({}, ONLY_PLACES);
+
+    // It has four bars, and each evening ends in another one.
+    expect(plans).toHaveLength(4);
+    expect(plans.map(({ days, stay }) => [stay, days[0]?.missing])).toEqual(plans.map(() => [null, []]));
+  });
+
+  it('Given a city without beds, When more days are looked for, Then they are there', () => {
+    const [first] = found({ length: 'trip', nights: 1 }, ONLY_PLACES).plans;
+
+    expect(first?.stay).toBeNull();
+    expect(first?.days.map(({ stops }) => stops.length > 0)).toEqual([true, true]);
+  });
+
+  it('Given a town with a trattoria alone, When an evening is looked for, Then what comes after dinner is free', () => {
+    const { plans } = found({}, { ...ONLY_PLACES, places: [TRATTORIA] });
+
+    expect(idsOf({ plans })).toEqual([['trattoria']]);
+    expect(plans[0]?.days[0]?.missing).toEqual(['evening']);
+  });
+
+  it('Given somebody who wants dinner alone, When there is nothing after it, Then nothing is missing', () => {
+    const [first] = found({ sections: ['eat'] }, { ...ONLY_PLACES, places: [TRATTORIA] }).plans;
+
+    expect(first?.days[0]?.missing).toEqual([]);
+  });
+
+  it.each([
+    ['an evening', {}],
+    ['a trip', { length: 'trip' as const, nights: 1 }],
+  ])('Given a city without beds, When %s is only a bed, Then there is nothing at any price', (_, asked) => {
+    expect(found({ ...asked, sections: ['sleep'] }, ONLY_PLACES)).toMatchObject({ done: true, plans: [], least: null });
   });
 });
 

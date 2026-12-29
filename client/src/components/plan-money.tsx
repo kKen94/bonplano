@@ -5,6 +5,7 @@ import { Text, View } from 'react-native';
 import { MoneyBar } from '@/components/money-bar';
 import { MoneyLegend } from '@/components/money-legend';
 import { formatMoney } from '@/helpers/amount.helper';
+import { asksForBed } from '@/helpers/form.helper';
 import { usePalette } from '@/hooks/use-palette';
 import type { PlanMoneyProps } from '@/models/plan-money-props.model';
 import { styles } from '@/styles/plan-money.styles';
@@ -17,6 +18,7 @@ export function PlanMoney({ question, plan, bill }: PlanMoneyProps): ReactElemen
   const { estimated, spent, total } = bill;
   const money = (amount: number): string => formatMoney(amount, i18n.language);
   const missing = [
+    ...(plan.stay === null && asksForBed(question) ? [t('plan.bedNotIncluded')] : []),
     ...(plan.ridesNotIncluded ? [t('plan.ridesNotIncluded')] : []),
     ...(plan.stay?.charges === null ? [t('plan.taxNotIncluded')] : []),
   ];

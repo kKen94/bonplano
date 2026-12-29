@@ -12,6 +12,9 @@ cities. [ADR 0013](../docs/adr/0013-how-the-files-of-a-city-are-made.md) says ho
 | `stays.json`    | the beds, and the tourist tax: the one that `city.json` says, or the one in their prices                                  | `npm run make -w sources`                                | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), Inside Airbnb                |
 | `events.json`   | the events of the next year, and the exhibitions                                                                          | `npm run make -w sources`                                | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), the city that publishes them |
 
+A folder without its `evidence.json` is of a city that somebody is still preparing: the job of the night does not make
+it, and the app does not show it. Where a city has no beds or no events, the app says that it knows none.
+
 Each file that a program writes begins with its `attribution`: whoever shows its data shows that too. A
 [job](../docs/adr/0014-the-files-are-made-every-night.md) makes them again every night, for the site, with what people
 report. The ones here are of the last time that somebody committed them.

@@ -10,8 +10,13 @@ import type {
 } from 'core';
 import type { Findable } from './findable.model';
 
+/** What somebody publishes of a city, besides its places: the form does not ask for what the app does not know. */
+export type CityHas = Readonly<Record<'stays' | 'events', boolean>>;
+
 /** A city in the list of the ones that the app knows, with what the form needs before the rest of it arrives. */
-export type CityEntry = Pick<City, 'id' | 'onMap' | 'name' | 'timeZone' | 'times'>;
+export interface CityEntry extends Pick<City, 'id' | 'onMap' | 'name' | 'timeZone' | 'times'> {
+  readonly has: CityHas;
+}
 
 export interface CityList {
   /** The ones that are ready, in the order they are shown. */

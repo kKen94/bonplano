@@ -1,8 +1,9 @@
 import { FIRST_DRAFT } from '@/constants/question';
 import { formatTime, readTime } from '@/helpers/clock.helper';
 import { cityOf, soonestIn, toQuestion, withoutThePast } from '@/helpers/draft.helper';
-import { CITY, NOW, SATURDAY, WEDNESDAY } from '../fixtures/city.fixture';
+import { EVERYTHING, NOW, SATURDAY, WEDNESDAY, cityEntry } from '../fixtures/city.fixture';
 
+const CITY = cityEntry(EVERYTHING);
 const ELSEWHERE = { ...CITY, id: 'elsewhere', timeZone: 'America/New_York' };
 
 /** A moment in the invented city, whose clocks are an hour ahead in winter. */

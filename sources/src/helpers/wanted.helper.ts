@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import type { City, WorldCity } from 'core';
 import { WORLD_FILE } from '../constants/map.ts';
 import type { ReceivedReport } from '../models/received-report.model.ts';
-import { cityFolders } from './city-folders.helper.ts';
+import { readyFolders } from './ready-folders.helper.ts';
 
 /**
  * Tells which cities people would like, for the page of a run: the one that most of them want is the first (ADR 0023).
@@ -13,7 +13,7 @@ import { cityFolders } from './city-folders.helper.ts';
  *   exist: whoever sends a report can write anything in it.
  */
 export function tellWanted(reports: readonly ReceivedReport[], data: URL): string {
-  const ready = new Set(cityFolders(data).map(folder => read<City>(new URL(`${folder}/city.json`, data)).onMap));
+  const ready = new Set(readyFolders(data).map(folder => read<City>(new URL(`${folder}/city.json`, data)).onMap));
   const wanted = new Map<string, number>();
 
   for (const { report } of reports) {

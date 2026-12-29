@@ -4,7 +4,7 @@ Makes the files of a city, in [`data`](../data/README.md), from the open data an
 ([ADR 0013](../docs/adr/0013-how-the-files-of-a-city-are-made.md)).
 
 ```bash
-npm run make -w sources              # every city in data/
+npm run make -w sources              # every city in data/ that has its evidence.json
 npm run make -w sources bologna      # that one
 npm run facts -w sources florence    # where a new city is, when people eat there, its holidays, its beds
 npm run evidence -w sources florence # what the guides say of a new city

@@ -1,6 +1,6 @@
 import { type TripPlan, eveningOffer, swapPlace, swapStay, swapStop, tripOffer } from 'core';
 import { MOST_SWAPS } from '@/constants/question';
-import { asEvening, asTrip } from '@/helpers/evening-as-trip.helper';
+import { asEvening, asTrip, partsLeftOut } from '@/helpers/evening-as-trip.helper';
 import { daysOf, toEveningRequest, toTripRequest } from '@/helpers/request.helper';
 import type { CityData } from '@/models/city-data.model';
 import type { Question } from '@/models/question.model';
@@ -23,14 +23,14 @@ export function swapsFor(
 ): TripPlan[] {
   if (question.length === 'evening') {
     const offer = eveningOffer(files, question.date);
+    const request = toEveningRequest(question, files, offer);
+    const missing = partsLeftOut(question, request);
 
-    return swapPlace(offer, toEveningRequest(question, files.city), asEvening(plan), from).map(evening =>
-      asTrip(evening, question.date),
-    );
+    return swapPlace(offer, request, asEvening(plan), from).map(evening => asTrip(evening, question.date, missing));
   }
 
   const offer = tripOffer(files, daysOf(question));
-  const request = toTripRequest(question, files.city);
+  const request = toTripRequest(question, files);
 
   return date === null ? swapStay(offer, request, plan) : swapStop(offer, request, plan, date, from);
 }
