@@ -1,4 +1,4 @@
-import { type ListedPrice, valueForMoney } from 'core';
+import { type ListedPrice, type Purpose, valueForMoney } from 'core';
 import { MIN_SPENDS_TO_GUESS } from '../constants/places.ts';
 import type { CityFacts } from '../models/city-facts.model.ts';
 import type { NotedSpend } from '../models/evidence.model.ts';
@@ -20,17 +20,18 @@ export function saidPrice(
 /**
  * Tells what one spends in a place that somebody recommends.
  *
+ * @param kind what it is recommended for.
  * @param place the place, with its prices beside the usual ones.
  * @param peers the places it is compared with, itself among them.
  * @returns what a page says or, when none does, as much as in the place in the middle of its kind: less when what is on
  *   its menu costs less than elsewhere. When too few pages say it of its kind, such as the pubs, it is compared with all
- *   of them, such as the bars. Null when they are still too few.
+ *   of them, such as the bars, and then with the other cities. Null when nobody knows what is usual there either.
  */
 export function priceOf(
+  kind: Purpose,
   { noted, ranked }: RecommendedPeer,
   peers: readonly Peer[],
-  facts: Pick<CityFacts, 'restaurantPrices'>,
-  today: string,
+  { facts, today }: { readonly facts: Pick<CityFacts, 'restaurantPrices' | 'usualSpends'>; readonly today: string },
 ): ListedPrice | null {
   if (noted.spend !== undefined) {
     return saidPrice(noted.spend, facts, today);
@@ -41,14 +42,21 @@ export function priceOf(
   // A museum is compared with the museums, and not with the parks.
   const ofItsKind = amountsOf(peers.filter(peer => peer.noted.categories?.[0] === noted.categories?.[0]));
   const known = ofItsKind.length < MIN_SPENDS_TO_GUESS ? amountsOf(peers) : ofItsKind;
+  const elsewhere = facts.usualSpends?.[kind];
+  const usualElsewhere = elsewhere === undefined ? null : saidPrice(elsewhere, facts, today).amount;
+  const usual = known.length < MIN_SPENDS_TO_GUESS ? usualElsewhere : median(known);
 
-  if (known.length < MIN_SPENDS_TO_GUESS) {
+  if (usual === null) {
     return null;
   }
 
-  const amount = toHalves(median(known) / valueForMoney(ranked.prices, today));
-
-  return { amount, estimated: true, of: null, url: null, date: null };
+  return {
+    amount: toHalves(usual / valueForMoney(ranked.prices, today)),
+    estimated: true,
+    of: null,
+    url: null,
+    date: null,
+  };
 }
 
 /** How high prices are in the year of a date. A year that nobody has written counts as the nearest one. */

@@ -7,6 +7,7 @@
   "type": "module",
   "scripts": {
     "make": "node scripts/make.ts",
+    "facts": "node scripts/write-facts.ts",
     "evidence": "node scripts/write-evidence.ts",
     "world": "node scripts/list-world.ts",
     "typecheck": "tsc -p . && tsc -p __tests__",

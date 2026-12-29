@@ -89,8 +89,9 @@ Checked on 24 December 2026, the map and the AI on the 28th.
 - The identifier the stores want, which can never change afterwards.
 - How a city prepares itself from beginning to end ([0023](adr/0023-a-city-when-somebody-asks-for-it.md)). A program
   reads its guides ([0025](adr/0025-a-program-reads-the-guides.md)), but a large one takes a week of what the AI gives
-  for free, and a small one has few guides that may be read. Its fares, its taxes and its eating times are still written
-  by hand, and the pages want a city that has open data on its beds and its events.
+  for free, and a small one has few guides that may be read. Its facts come from the open data
+  ([0026](adr/0026-the-facts-of-a-new-city.md)), but for what a ride costs and where its events are, which are still
+  written by hand. And the form offers beds and events in every city, also where nobody publishes them.
 - How good the score is, place by place: [0007](adr/0007-scoring-without-stars.md) was accepted on the impression of one
   person. The app will ask the people who live there whether they would go back.
 - The live price of a room, which needs the written permission of whoever publishes it

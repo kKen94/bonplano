@@ -1,6 +1,7 @@
 # 0025. A program reads the guides of a new city, and an AI says what they think
 
-- **Status:** accepted, 2026-12-29
+- **Status:** accepted, 2026-12-29; [0026](0026-the-facts-of-a-new-city.md) says how a price is guessed where few pages
+  say one
 - **Criteria:** T1, T2, T3, T5, W1, W3, M1, M2
 
 ## Context

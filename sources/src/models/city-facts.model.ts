@@ -1,4 +1,5 @@
-import type { Attribution, Charge, City, Position } from 'core';
+import type { Attribution, Charge, City, Position, Purpose } from 'core';
+import type { NotedSpend } from './evidence.model.ts';
 
 /** What is known about a city, and only the program needs. */
 export interface CityFacts extends City {
@@ -15,6 +16,11 @@ export interface CityFacts extends City {
     readonly url: string;
     readonly date: string;
   };
+  /**
+   * What one usually spends in the other cities of its country, for each thing. It is for the places whose price no page
+   * says, until enough pages say it of the others.
+   */
+  readonly usualSpends?: Readonly<Partial<Record<Purpose, NotedSpend>>>;
   /** The publishers that write for who visits the city, among the ones read about each thing. */
   readonly visitorGuides: { readonly food: readonly string[]; readonly visit: readonly string[] };
   /** What is asked on top of a stay, when somebody has read it: it wins over what the prices of the beds say. */

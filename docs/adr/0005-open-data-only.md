@@ -1,7 +1,8 @@
 # 0005. Open data only
 
 - **Status:** accepted, 2026-12-24; [0013](0013-how-the-files-of-a-city-are-made.md) changes where the museums come
-  from, and [0017](0017-the-hours-that-nobody-knows.md) what happens on a holiday
+  from, [0017](0017-the-hours-that-nobody-knows.md) what happens on a holiday, and
+  [0026](0026-the-facts-of-a-new-city.md) adds two sources, for the holidays and for the prices of each year
 - **Criteria:** P2, T3, T4, W1, M2
 
 ## Context

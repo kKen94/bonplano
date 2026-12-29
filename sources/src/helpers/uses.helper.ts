@@ -31,7 +31,7 @@ export function findUses(
     const peers = peersFor(kind, evidence, facts, today);
     const priced = peers.flatMap(({ noted, ranked }) => {
       const isTooShort = (noted.minutes ?? USUAL_VISIT_MINUTES) < SHORTEST_VISIT_MINUTES;
-      const price = ranked && !isTooShort ? priceOf({ noted, ranked }, peers, facts, today) : null;
+      const price = ranked && !isTooShort ? priceOf(kind, { noted, ranked }, peers, { facts, today }) : null;
 
       return ranked === null || price === null ? [] : [{ noted, ranked, price }];
     });

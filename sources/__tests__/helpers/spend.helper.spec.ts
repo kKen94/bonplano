@@ -2,6 +2,7 @@ import type { Purpose } from 'core';
 import { describe, expect, it } from 'vitest';
 import { peersFor } from '../../src/helpers/evidence.helper.ts';
 import { priceOf, saidPrice } from '../../src/helpers/spend.helper.ts';
+import type { CityFacts } from '../../src/models/city-facts.model.ts';
 import type { NotedPlace } from '../../src/models/evidence.model.ts';
 import type { RecommendedPeer } from '../../src/models/peer.model.ts';
 import { evidence, facts, noted, recommended, restaurantsAt, spend, TODAY } from '../fixtures/city.fixture.ts';
@@ -48,10 +49,14 @@ describe('saidPrice', () => {
 
 describe('priceOf', () => {
   /** The price of the first of some places, among all of them. */
-  function priceOfFirst(kind: Purpose, places: readonly NotedPlace[]): ReturnType<typeof priceOf> {
+  function priceOfFirst(
+    kind: Purpose,
+    places: readonly NotedPlace[],
+    city: Partial<CityFacts> = {},
+  ): ReturnType<typeof priceOf> {
     const peers = peersFor(kind, evidence(places), facts(), TODAY);
 
-    return priceOf(peers[0] as RecommendedPeer, peers, facts(), TODAY);
+    return priceOf(kind, peers[0] as RecommendedPeer, peers, { facts: facts(city), today: TODAY });
   }
 
   it('Given a page that says what one spends, When the price is asked, Then it is that', () => {
@@ -92,6 +97,24 @@ describe('priceOf', () => {
     const places = [noted(1, { restaurant: recommended() }), ...restaurantsAt(20, 30, 36, 50)];
 
     expect(priceOfFirst('restaurant', places)).toBeNull();
+  });
+
+  it.each([
+    ['nobody says it', [], 26],
+    ['four say it', [60, 60, 60, 60], 26],
+    ['five say it', [60, 60, 60, 60, 60], 60],
+  ])('Given what one spends in other cities, When in this one %s, Then the guess is right', (_, amounts, expected) => {
+    // 25 last year is 26 today.
+    const usualSpends = { restaurant: spend(25, '2025-06-01') };
+    const places = [noted(1, { restaurant: recommended() }), ...restaurantsAt(...amounts)];
+
+    expect(priceOfFirst('restaurant', places, { usualSpends })).toMatchObject({ amount: expected, estimated: true });
+  });
+
+  it('Given what one spends in other cities for a pizza, When it is about a restaurant, Then nobody can guess it', () => {
+    const places = [noted(1, { restaurant: recommended() })];
+
+    expect(priceOfFirst('restaurant', places, { usualSpends: { pizza: spend(15) } })).toBeNull();
   });
 
   it('Given a museum, When its price is guessed, Then the parks have no say in it', () => {

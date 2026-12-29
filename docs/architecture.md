@@ -19,13 +19,13 @@ flowchart LR
 
 ## The pieces
 
-| Folder    | What it does                                                                                                                                                                                        | State                   |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| `core`    | Money, scores, times, and how a plan is put together. It runs on the phone, in the browser and in Node.                                                                                             | started                 |
-| `client`  | The app: one code base for the web, iOS and Android, with Expo Router. It draws, and asks `core` for the rest.                                                                                      | started                 |
-| `sources` | Makes the files of a city, from the open data and from what was noted in the local guides, and reads the guides of a new one. It runs in Node, every night on GitHub and when somebody asks.        | started                 |
-| `data`    | One folder per city, each fact with its source and its date, the list of the guides, and the one of the cities of the world: [what is in it](../data/README.md).                                    | started                 |
-| `api`     | Receives the reports: a hidden gem, a place found closed, a city that somebody would like. A Cloudflare Worker with a D1 database, no names. It serves the site too: they are one thing to publish. | started, not online yet |
+| Folder    | What it does                                                                                                                                                                                                     | State                   |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| `core`    | Money, scores, times, and how a plan is put together. It runs on the phone, in the browser and in Node.                                                                                                          | started                 |
+| `client`  | The app: one code base for the web, iOS and Android, with Expo Router. It draws, and asks `core` for the rest.                                                                                                   | started                 |
+| `sources` | Makes the files of a city, from the open data and from what was noted in the local guides. For a new one it finds the facts and reads the guides. It runs in Node, every night on GitHub and when somebody asks. | started                 |
+| `data`    | One folder per city, each fact with its source and its date, the list of the guides, and the one of the cities of the world: [what is in it](../data/README.md).                                                 | started                 |
+| `api`     | Receives the reports: a hidden gem, a place found closed, a city that somebody would like. A Cloudflare Worker with a D1 database, no names. It serves the site too: they are one thing to publish.              | started, not online yet |
 
 ## Who may use whom
 

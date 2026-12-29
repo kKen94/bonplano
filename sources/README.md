@@ -6,11 +6,12 @@ Makes the files of a city, in [`data`](../data/README.md), from the open data an
 ```bash
 npm run make -w sources              # every city in data/
 npm run make -w sources bologna      # that one
+npm run facts -w sources florence    # where a new city is, when people eat there, its holidays, its beds
 npm run evidence -w sources florence # what the guides say of a new city
 npm run world -w sources             # the list of the cities of the world
 ```
 
-Only the third needs a key: [what it does](#what-the-guides-say). The first time a city takes a quarter of an hour or
+Only `evidence` needs a key: [what it does](#what-the-guides-say). The first time a city takes a quarter of an hour or
 more: it asks for one page a second at most, and the agenda of Bologna has hundreds. The list of the world takes hours,
 one country at a time, and once a year is enough. What it read stays in `sources/.cache/`, half a day for the open data
 and a week for the pages of the events that are not near. At the end it says how much there is, and what to look at: a
@@ -41,11 +42,13 @@ there are, which places were found closed, and which cities people would like.
 
 ## What it asks, and to whom
 
-| From                                                              | What                                                                                             |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| [OpenStreetMap](https://wiki.openstreetmap.org/wiki/Overpass_API) | the places of `evidence.json`, what else has a name around the city, and the cities of the world |
-| [Inside Airbnb](https://insideairbnb.com/get-the-data/)           | the newest table of the beds, for the area of `city.json`                                        |
-| the agenda of the city                                            | its table, and the page of each event                                                            |
+| From                                                                                   | What                                                                                             |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| [OpenStreetMap](https://wiki.openstreetmap.org/wiki/Overpass_API)                      | the places of `evidence.json`, what else has a name around the city, and the cities of the world |
+| [Inside Airbnb](https://insideairbnb.com/get-the-data/)                                | the newest table of the beds, for the area of `city.json`                                        |
+| the agenda of the city                                                                 | its table, and the page of each event                                                            |
+| [Nager.Holidays](https://nagerholidays.com/api)                                        | the public holidays of a new city, year by year                                                  |
+| [Eurostat](https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_minr/default/table) | how much eating out costs from one year to the next, for a new city                              |
 
 The map is asked to [the server of Private.coffee](https://overpass.private.coffee/), a non-profit association, which is
 open to any project. The main one of OpenStreetMap is for who edits the map. It is often busy: the command waits as long
@@ -54,6 +57,19 @@ as it asks, and tries again for a quarter of an hour
 
 It opens a page made for people only when the site's `robots.txt` lets programs do it. Only `evidence` opens the pages
 of the guides: for the others, what they say is in `evidence.json`.
+
+## What a city needs
+
+`npm run facts -w sources florence` writes the `city.json` of a new city from the open data, in a few minutes, and says
+what it found, what to look at and what is still to be written by hand
+([ADR 0026](../docs/adr/0026-the-facts-of-a-new-city.md)). When more than one city has that name it lists them: the
+command wants the id of one, as in `npm run facts -w sources n61753360`. It never writes over a `city.json` that is
+there, and stops where people do not use the euro.
+
+The tourist tax is not in it. `make` finds it every time in the prices of the beds, and writes it with them in
+`stays.json`, unless somebody wrote one in `city.json`, in `stayCharges`: then that one counts, and `make` says when the
+beds tell of another. Somebody has to write it where the tax is for each home, as in Athens, because the beds do not
+tell that.
 
 ## What the guides say
 
@@ -88,15 +104,16 @@ What is free ends every day, and a large city takes more than one. When it is ov
 the same one goes on the day after, from the answers in `sources/.answers/`. It never writes over an `evidence.json`
 that is there.
 
-Where no page says what one spends, the price is guessed as for the others: it takes five known ones of the same kind,
-or the places are not listed. Tickets are not looked for yet. Somebody has to read what it wrote before it is used.
+Where no page says what one spends, the price is guessed as for the others: from five known ones of the same kind or,
+when they are fewer, from what one usually spends in the other cities of the country, which is in `city.json`. Tickets
+are not looked for yet, and are never guessed from another city. Somebody has to read what it wrote before it is used.
 
 ## Another city
 
-1. Write its `city.json`, as [the one of Bologna](../data/bologna/city.json): every number has its page and its day.
-   `bedsArea` is the end of an address in the list of Inside Airbnb. A holiday that comes back on the same day is
-   written without its year, as "12-25", and one that moves with it, as "2027-03-29"; `until` is the last day that they
-   are known for.
+1. Let [the command](#what-a-city-needs) write its `city.json`, look at it, and write what is missing as in
+   [the one of Bologna](../data/bologna/city.json): every number has its page and its day. `bedsArea` is the middle of
+   an address in the list of Inside Airbnb. A holiday that comes back on the same day is written without its year, as
+   "12-25", and one that moves with it, as "2027-03-29"; `until` is the last day that they are known for.
 2. Read its guides, and note what they say in `evidence.json`, or let [the command](#what-the-guides-say) do it. Before
    a site is read, look at its `robots.txt` and at its conditions ([ADR 0005](../docs/adr/0005-open-data-only.md)): the
    ones of `guides.json` say when it was done, and on which page.

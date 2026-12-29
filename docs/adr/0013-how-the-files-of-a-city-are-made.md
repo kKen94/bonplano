@@ -1,8 +1,8 @@
 # 0013. What the guides say is noted once, and a program makes the rest
 
 - **Status:** accepted, 2026-12-28; [0019](0019-the-kinds-of-beds.md) changes which beds are listed,
-  [0021](0021-what-the-reports-change.md) how a price is guessed, and [0025](0025-a-program-reads-the-guides.md) who
-  reads the guides of a new city
+  [0021](0021-what-the-reports-change.md) how a price is guessed, [0025](0025-a-program-reads-the-guides.md) who reads
+  the guides of a new city, and [0026](0026-the-facts-of-a-new-city.md) who writes its `city.json`
 - **Criteria:** P2, P10, T3, T4, T5, W1, U5, M1, M2
 
 ## Context

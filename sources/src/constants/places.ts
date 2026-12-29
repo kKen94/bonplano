@@ -4,6 +4,9 @@ export const USUAL_QUALITY = 50;
 /** How many places of a kind must say what one spends there, before the others can be guessed from them. */
 export const MIN_SPENDS_TO_GUESS = 5;
 
+/** What costs about the same in the cities of a country. The ticket of a museum does not. */
+export const FOOD_AND_DRINKS = ['breakfast', 'restaurant', 'pizza', 'street-food', 'bar'] as const;
+
 /** What a page can say of a place. */
 export const OPINIONS = ['for', 'neutral', 'against'] as const;
 
