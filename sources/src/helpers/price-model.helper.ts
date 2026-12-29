@@ -1,4 +1,4 @@
-import { PRICE_MODEL } from '../constants.ts';
+import { PRICE_MODEL } from '../constants/beds.ts';
 import type { FeaturedPrice, PriceModel } from '../models/price-model.model.ts';
 import { median } from './statistics.helper.ts';
 

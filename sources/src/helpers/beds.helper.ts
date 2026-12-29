@@ -1,5 +1,6 @@
 import { gunzipSync } from 'node:zlib';
-import { BEDS_ATTRIBUTION, DAYS_KEPT } from '../constants.ts';
+import { BEDS_ATTRIBUTION } from '../constants/beds.ts';
+import { DAYS_KEPT } from '../constants/reading.ts';
 import type { Listing } from '../models/listing.model.ts';
 import type { Reader } from '../models/reader.model.ts';
 import { newestBedsTable } from './beds-table.helper.ts';

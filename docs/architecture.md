@@ -49,9 +49,10 @@ In `core/src`:
 | `constants.ts` | every fixed value, also one that a single file reads, with its reason  |
 | `index.ts`     | the door: what the other pieces may use                                |
 
-`sources/src` and `api/src` have the same folders. Nobody uses them, so they have no door: `sources/scripts` has what a
-command starts, and `api/src/index.ts` is what Cloudflare runs. `api/migrations` has the tables of the database: one
-that has been used is never changed, a new one is added. In `data/<city>` there are the files of a city, and
+`sources/src` and `api/src` have the same folders, and in `sources/src` the fixed values are in a folder too,
+`constants`, one file per subject. Nobody uses them, so they have no door: `sources/scripts` has what a command starts,
+and `api/src/index.ts` is what Cloudflare runs. `api/migrations` has the tables of the database: one that has been used
+is never changed, a new one is added. In `data/<city>` there are the files of a city, and
 [data/README.md](../data/README.md) says which ones a program writes.
 
 In `client/src`:

@@ -1,5 +1,5 @@
 import type { ListedPlace, MapEntry } from 'core';
-import { CHAIN_TAGS, GONE, SAME_STREET_KM } from '../constants.ts';
+import { CHAIN_TAGS, GONE, SAME_STREET_KM } from '../constants/map.ts';
 import type { CityEvidence } from '../models/evidence.model.ts';
 import type { MapPlace } from '../models/map-place.model.ts';
 import { addressOf } from './address.helper.ts';

@@ -1,5 +1,5 @@
 import type { Position } from 'core';
-import { KM_PER_DEGREE } from '../constants.ts';
+import { KM_PER_DEGREE } from '../constants/map.ts';
 
 /** How far two points of a city are, as the crow flies. */
 export function kmBetween(one: Position, other: Position): number {

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { COUNTRIES_QUERY } from '../../src/constants.ts';
+import { COUNTRIES_QUERY } from '../../src/constants/map.ts';
 import { citiesQuery } from '../../src/helpers/world-rows.helper.ts';
 import { askWorld, listWorld } from '../../src/helpers/world.helper.ts';
 import type { MapCity } from '../../src/models/map-city.model.ts';

@@ -1,6 +1,6 @@
 import { mkdir, readdir, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import { DAY_MILLISECONDS } from '../constants.ts';
+import { DAY_MILLISECONDS } from '../constants/reading.ts';
 
 /**
  * Deletes what was read too long ago: otherwise the pages of the events that are over would pile up, night after night.

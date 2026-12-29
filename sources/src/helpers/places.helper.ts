@@ -1,5 +1,5 @@
 import { type ListedHours, type ListedPlace, readOpeningHours } from 'core';
-import { GONE } from '../constants.ts';
+import { GONE } from '../constants/map.ts';
 import type { CityFacts } from '../models/city-facts.model.ts';
 import type { CityEvidence, NotedPlace } from '../models/evidence.model.ts';
 import type { Findings } from '../models/findings.model.ts';

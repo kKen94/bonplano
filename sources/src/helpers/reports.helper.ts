@@ -1,5 +1,6 @@
 import { REPORT_DAYS, addDays, readReport } from 'core';
-import { DATABASE_SERVER, POLITENESS, REPORTS_PER_PAGE, REPORTS_QUERY, REPORTS_SETTINGS } from '../constants.ts';
+import { POLITENESS } from '../constants/reading.ts';
+import { DATABASE_SERVER, REPORTS_PER_PAGE, REPORTS_QUERY, REPORTS_SETTINGS } from '../constants/reports.ts';
 import type { Attempt } from '../models/attempt.model.ts';
 import type { ReceivedReport } from '../models/received-report.model.ts';
 import type { ReportRow } from '../models/report-row.model.ts';

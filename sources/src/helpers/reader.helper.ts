@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { DAY_MILLISECONDS, MAP_SERVER, MAP_USER_AGENT, POLITENESS, USER_AGENT } from '../constants.ts';
+import { MAP_SERVER } from '../constants/map.ts';
+import { DAY_MILLISECONDS, MAP_USER_AGENT, POLITENESS, USER_AGENT } from '../constants/reading.ts';
 import type { Attempt } from '../models/attempt.model.ts';
 import type { Reader } from '../models/reader.model.ts';
 import { askAgain, isWorthAgain } from './ask-again.helper.ts';

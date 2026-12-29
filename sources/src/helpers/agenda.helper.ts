@@ -1,5 +1,6 @@
 import { addDays } from 'core';
-import { AGENDA, DAYS_KEPT } from '../constants.ts';
+import { AGENDA } from '../constants/agenda.ts';
+import { DAYS_KEPT } from '../constants/reading.ts';
 import type { AgendaEvent } from '../models/agenda-event.model.ts';
 import type { EventRecord } from '../models/event-record.model.ts';
 import type { Findings } from '../models/findings.model.ts';

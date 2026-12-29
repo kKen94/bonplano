@@ -1,4 +1,4 @@
-import { LEAST_KEPT } from '../constants.ts';
+import { LEAST_KEPT } from '../constants/reading.ts';
 import type { CityList } from '../models/city-list.model.ts';
 
 /**

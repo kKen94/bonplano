@@ -1,4 +1,4 @@
-import { ANY_ROBOT } from '../constants.ts';
+import { ANY_ROBOT } from '../constants/reading.ts';
 import type { RobotRule } from '../models/robot-rule.model.ts';
 
 /**

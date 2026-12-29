@@ -1,4 +1,4 @@
-import { COUNTRY_NEEDS, NAME_LANGUAGES } from '../constants.ts';
+import { COUNTRY_NEEDS, NAME_LANGUAGES } from '../constants/map.ts';
 import type { MapCity } from '../models/map-city.model.ts';
 
 /**

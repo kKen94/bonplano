@@ -1,5 +1,5 @@
 import { type ListedPrice, valueForMoney } from 'core';
-import { MIN_SPENDS_TO_GUESS } from '../constants.ts';
+import { MIN_SPENDS_TO_GUESS } from '../constants/places.ts';
 import type { CityFacts } from '../models/city-facts.model.ts';
 import type { NotedSpend } from '../models/evidence.model.ts';
 import type { Peer, RecommendedPeer } from '../models/peer.model.ts';

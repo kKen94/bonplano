@@ -1,5 +1,5 @@
 import { setTimeout as wait } from 'node:timers/promises';
-import { NOT_NOW, POLITENESS } from '../constants.ts';
+import { NOT_NOW, POLITENESS } from '../constants/reading.ts';
 import type { Attempt } from '../models/attempt.model.ts';
 
 /** How long to wait before asking, in milliseconds, after some failures in a row. */

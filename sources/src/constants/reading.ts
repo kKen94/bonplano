@@ -1,0 +1,34 @@
+/** How the program presents itself to whoever it asks: it names nobody. */
+export const USER_AGENT = 'trip-planner-prototype/0.1';
+
+/** The server of the map wants to know whose program it is, and where to find who makes it. */
+export const MAP_USER_AGENT = 'Bonplano (+https://github.com/kKen94/bonplano)';
+
+/** The milliseconds of a day in Greenwich, where none is longer or shorter. */
+export const DAY_MILLISECONDS = 86_400_000;
+
+/** How a robots.txt calls the programs that it does not name. */
+export const ANY_ROBOT = '*';
+
+/** What a server answers when it cannot now, and maybe it can later. Whoever says no in another way is not asked again. */
+export const NOT_NOW = [408, 425, 429] as readonly number[];
+
+/**
+ * How a site is asked: at most once a second, and when it does not answer with longer pauses, the last one again and
+ * again, until the time is over. When the server of the map is busy it refuses about three questions in four, and asks who
+ * tries again to wait ten seconds.
+ */
+export const POLITENESS = { pausesInSeconds: [1, 10, 20, 30], minutesInAll: 15, patienceInSeconds: 180 } as const;
+
+/**
+ * For how many days what was read is still good. The open data are for half a day: last night's are old tonight, whatever
+ * time it was. The pages of the events are hundreds, and they seldom change. The map of two weeks ago will do, when its
+ * server does not answer: few places open or close in the meantime. After the `longest`, whatever it is, it is deleted.
+ */
+export const DAYS_KEPT = { data: 0.5, pages: 7, mapWhenBusy: 14, longest: 30 } as const;
+
+/**
+ * The least part of what a file had that the new one has to have. A night changes a few things in a hundred: when half of
+ * them are gone, it is the source that broke, and not the city that emptied.
+ */
+export const LEAST_KEPT = 0.5;

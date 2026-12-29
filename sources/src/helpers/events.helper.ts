@@ -1,5 +1,6 @@
 import { type ListedEvent, type ListedExhibition, type ListedPlace, type ListedPrice, valueForMoney } from 'core';
-import { AGENDA, EVENT_MINUTES, EVENT_WORDS, FINER_KINDS, MIN_SPENDS_TO_GUESS, USUAL_QUALITY } from '../constants.ts';
+import { AGENDA, EVENT_MINUTES, EVENT_WORDS, FINER_KINDS } from '../constants/agenda.ts';
+import { MIN_SPENDS_TO_GUESS, USUAL_QUALITY } from '../constants/places.ts';
 import type { AgendaEvent, EventKind, EventsFound, NearEvent } from '../models/agenda-event.model.ts';
 import type { CityFacts } from '../models/city-facts.model.ts';
 import { kmBetween } from './distance.helper.ts';

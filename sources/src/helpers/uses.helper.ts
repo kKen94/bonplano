@@ -1,5 +1,6 @@
 import { type ListedPrice, PURPOSES, type PlaceUse, type Purpose } from 'core';
-import { LOCAL_CUISINE, SHORTEST_VISIT_MINUTES, USUAL_BAR, USUAL_VISIT_MINUTES } from '../constants.ts';
+import { LOCAL_CUISINE } from '../constants/map.ts';
+import { SHORTEST_VISIT_MINUTES, USUAL_BAR, USUAL_VISIT_MINUTES } from '../constants/places.ts';
 import type { CityFacts } from '../models/city-facts.model.ts';
 import type { CityEvidence, NotedEvidence } from '../models/evidence.model.ts';
 import type { MapPlace } from '../models/map-place.model.ts';

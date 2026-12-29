@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { addDays } from 'core';
-import { AGENDA, BEDS_ATTRIBUTION, MAP_ATTRIBUTION } from '../constants.ts';
+import { AGENDA } from '../constants/agenda.ts';
+import { BEDS_ATTRIBUTION } from '../constants/beds.ts';
+import { MAP_ATTRIBUTION } from '../constants/map.ts';
 import type { CityFacts } from '../models/city-facts.model.ts';
 import type { CityEvidence } from '../models/evidence.model.ts';
 import type { MadeCity } from '../models/made-city.model.ts';

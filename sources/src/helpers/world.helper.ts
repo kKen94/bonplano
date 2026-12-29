@@ -1,5 +1,6 @@
 import { type WorldCity, lettersOf } from 'core';
-import { COUNTRIES_QUERY, DAYS_KEPT, MAP_SERVER } from '../constants.ts';
+import { COUNTRIES_QUERY, MAP_SERVER } from '../constants/map.ts';
+import { DAYS_KEPT } from '../constants/reading.ts';
 import type { MapCity } from '../models/map-city.model.ts';
 import type { Reader } from '../models/reader.model.ts';
 import { kmBetween } from './distance.helper.ts';

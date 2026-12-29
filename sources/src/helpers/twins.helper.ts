@@ -1,5 +1,5 @@
 import { lettersOf } from 'core';
-import { EATERY, SAME_PLACE_KM } from '../constants.ts';
+import { EATERY, SAME_PLACE_KM } from '../constants/map.ts';
 import type { MapPlace } from '../models/map-place.model.ts';
 import { kmBetween } from './distance.helper.ts';
 

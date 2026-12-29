@@ -1,5 +1,5 @@
 import { type StayKind, daysBetween } from 'core';
-import { BUILDINGS } from '../constants.ts';
+import { BUILDINGS } from '../constants/beds.ts';
 import type { Listing } from '../models/listing.model.ts';
 
 /**

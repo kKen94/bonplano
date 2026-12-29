@@ -1,5 +1,6 @@
 import type { Purpose } from 'core';
-import { CATEGORIES_ON_MAP, GEMS_IN_A_DAY } from '../constants.ts';
+import { CATEGORIES_ON_MAP } from '../constants/map.ts';
+import { GEMS_IN_A_DAY } from '../constants/reports.ts';
 import type { CountedGem, SortedGems } from '../models/counted-gem.model.ts';
 import type { CityEvidence, NotedEvidence, NotedPlace } from '../models/evidence.model.ts';
 import type { MapPlace } from '../models/map-place.model.ts';

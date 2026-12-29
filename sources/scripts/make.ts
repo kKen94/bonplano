@@ -1,6 +1,6 @@
 import { env } from 'node:process';
 import { fileURLToPath } from 'node:url';
-import { DAYS_KEPT } from '../src/constants.ts';
+import { DAYS_KEPT } from '../src/constants/reading.ts';
 import { dayIn } from '../src/helpers/date.helper.ts';
 import { forgetOlderThan } from '../src/helpers/forget.helper.ts';
 import { makeCities } from '../src/helpers/make-cities.helper.ts';

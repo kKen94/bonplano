@@ -63,7 +63,7 @@ guides: what they say is in `evidence.json`.
 2. Read its guides, and note what they say in `evidence.json`. Before reading a site, look at its `robots.txt` and at
    its conditions ([ADR 0005](../docs/adr/0005-open-data-only.md)).
 3. If its agenda is not written as the one of Bologna, it needs a reader: `AGENDA_PAGE`, `SHOW_TIMES`, `AGENDA` and
-   `EVENT_WORDS`, in [src/constants.ts](src/constants.ts), are about that one and in Italian.
+   `EVENT_WORDS`, in [src/constants/agenda.ts](src/constants/agenda.ts), are about that one and in Italian.
 
 ## The tests
 

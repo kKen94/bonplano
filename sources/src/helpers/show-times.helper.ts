@@ -1,5 +1,5 @@
 import { addDays } from 'core';
-import { AGENDA_PAGE, SHOW_TIMES } from '../constants.ts';
+import { AGENDA_PAGE, SHOW_TIMES } from '../constants/agenda.ts';
 import type { StartTime } from '../models/event-page.model.ts';
 
 /**

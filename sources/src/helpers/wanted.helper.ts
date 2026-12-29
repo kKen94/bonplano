@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import type { City, WorldCity } from 'core';
-import { WORLD_FILE } from '../constants.ts';
+import { WORLD_FILE } from '../constants/map.ts';
 import type { ReceivedReport } from '../models/received-report.model.ts';
 import { cityFolders } from './city-folders.helper.ts';
 

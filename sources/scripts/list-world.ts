@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import { MAP_ATTRIBUTION, WORLD_FILE } from '../src/constants.ts';
+import { MAP_ATTRIBUTION, WORLD_FILE } from '../src/constants/map.ts';
 import { dayIn } from '../src/helpers/date.helper.ts';
 import { createReader } from '../src/helpers/reader.helper.ts';
 import { askWorld, listWorld } from '../src/helpers/world.helper.ts';

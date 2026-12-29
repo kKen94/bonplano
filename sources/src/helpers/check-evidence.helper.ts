@@ -1,5 +1,5 @@
 import { PURPOSES, isDay } from 'core';
-import { OPINIONS } from '../constants.ts';
+import { OPINIONS } from '../constants/places.ts';
 import type { CityEvidence, NotedEvidence, NotedPlace } from '../models/evidence.model.ts';
 
 /**

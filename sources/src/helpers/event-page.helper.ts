@@ -1,4 +1,4 @@
-import { AGENDA_PAGE } from '../constants.ts';
+import { AGENDA_PAGE } from '../constants/agenda.ts';
 import type { EventPage, StartTime } from '../models/event-page.model.ts';
 
 /**

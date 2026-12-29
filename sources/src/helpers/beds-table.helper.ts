@@ -1,4 +1,4 @@
-import { BEDS_TABLE } from '../constants.ts';
+import { BEDS_TABLE } from '../constants/beds.ts';
 import type { BedsTable } from '../models/beds-table.model.ts';
 
 /**

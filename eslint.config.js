@@ -169,7 +169,8 @@ export default defineConfig([
   },
   {
     files: [
-      '{core,sources,api}/src/constants.ts',
+      '{core,api}/src/constants.ts',
+      'sources/src/constants/**',
       'client/{src,scripts}/{constants,styles,theme}/**',
       'client/src/i18n/texts.ts',
     ],

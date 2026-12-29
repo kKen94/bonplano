@@ -1,5 +1,5 @@
 import { type ListedStay, daysBetween } from 'core';
-import { GOOD_STAY, PRICE_MODEL, STAYS_KEPT } from '../constants.ts';
+import { GOOD_STAY, PRICE_MODEL, STAYS_KEPT } from '../constants/beds.ts';
 import type { CityFacts } from '../models/city-facts.model.ts';
 import type { Listing } from '../models/listing.model.ts';
 import type { PriceModel } from '../models/price-model.model.ts';

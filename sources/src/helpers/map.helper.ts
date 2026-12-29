@@ -1,5 +1,6 @@
 import { daysBetween } from 'core';
-import { CITY_NEEDS, DAYS_KEPT, GEM_TAGS, MAP_ELEMENTS, MAP_SERVER } from '../constants.ts';
+import { CITY_NEEDS, GEM_TAGS, MAP_ELEMENTS, MAP_SERVER } from '../constants/map.ts';
+import { DAYS_KEPT } from '../constants/reading.ts';
 import type { CityFacts } from '../models/city-facts.model.ts';
 import type { NotedPlace } from '../models/evidence.model.ts';
 import type { MapAnswer } from '../models/map-answer.model.ts';
