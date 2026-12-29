@@ -23,6 +23,10 @@ where it says what programs may do, and the day it was read: null when the site 
 the programs of the AIs in, when it does not reserve its pages, and when its pages are not a selection of places to be
 taken whole.
 
+The hours of the museums of Bologna are in
+[an open table of the city](https://opendata.comune.bologna.it/explore/dataset/musei_gallerie_luoghi_e_teatri_storici/),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), Comune di Bologna.
+
 `world.json` has every city and town of OpenStreetMap, with its country and how many people live there, so that anybody
 can ask for theirs ([ADR 0023](../docs/adr/0023-a-city-when-somebody-asks-for-it.md)). `npm run world -w sources` writes
 it: it takes hours, and once a year is enough. Its licence is the ODbL, as for all that comes from the map. Until it is

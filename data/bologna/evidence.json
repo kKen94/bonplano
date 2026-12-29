@@ -37,10 +37,6 @@
     "https://2night.it/faabda-/chi-sa-la-storia-dell-all-you-can-eat-quali-ci-sono-diversi-dal-sushi-bologna.html": {
       "date": "2026-11-23"
     },
-    "https://cronachedibirra.it/luoghi/14277/un-tour-birrario-a-bologna-come-cambiata-la-citta-negli-ultimi-5-anni/": {
-      "author": "Jacopo Mazzeo",
-      "date": "2016-02-02"
-    },
     "https://flawless.life/it/italia/bologna/bere-vino-a-bologna/": {
       "date": "2020-07-06"
     },
@@ -87,10 +83,6 @@
       "author": "Matilde Morselli",
       "date": "2025-07-08"
     },
-    "https://siviaggia.it/idee-di-viaggio/segreti-bologna-quali-sono-come-scoprirli/408837/": {
-      "author": "Irene Vecchiotti",
-      "date": "2023-07-17"
-    },
     "https://www.50toppizza.it/referenza/o-fiore-mio-pizze-di-strada-2022/": {
       "date": "2022-04-23"
     },
@@ -116,11 +108,8 @@
       "author": "Enzo Radunanza",
       "date": "2024-05-20"
     },
-    "https://www.bolognawelcome.com/it/blog/10-luoghi-inediti-alla-scoperta-di-bologna": {
-      "date": "2020-05-20"
-    },
-    "https://www.bolognawelcome.com/it/blog/5-cose-da-fare-gratis-a-bologna": {
-      "date": "2026-07-07"
+    "https://www.cucchiaio.it/articolo/mercati-mercato-di-mezzo-bologna/": {
+      "date": "2016-02-22"
     },
     "https://www.dissapore.com/locali/bologna-10-colazioni-senza-rivali/": {
       "author": "Marco Zanni",
@@ -327,10 +316,6 @@
     "https://www.italia.it/it/emilia-romagna/bologna/cosa-fare/5-attrazioni-gratis-da-vedere-a-bologna": {},
     "https://www.lucianopignataro.it/a/top-50-pizzerie-emilia-romagna/130284/": {
       "date": "2017-08-03"
-    },
-    "https://www.panorama.it/attualita/bologna-5-luoghi-da-scoprire": {
-      "author": "Marco Morello",
-      "date": "2017-04-12"
     },
     "https://www.puntarellarossa.it/2014/02/07/ristoranti-a-bologna-guida-per-fuorisede-che-non-sanno-dove-portare-a-mangiare-i-genitori/": {
       "author": "Enrico De Donà",
@@ -590,10 +575,6 @@
     "https://www.travel365.it/visitare-bologna-cosa-vedere.htm": {
       "date": "2026-07-24"
     },
-    "https://www.turismo.it/italia/emilia-romagna/bologna-dallalto-in-basso-id-177/": {
-      "author": "Alessandra Migliorini",
-      "date": "2009-04-08"
-    },
     "https://www.viaggiamo.it/10-cose-da-vedere-a-bologna/": {
       "date": "2023-10-01"
     },
@@ -605,6 +586,14 @@
       "author": "Giorgia Cannarella",
       "date": "2019-12-03"
     },
+    "https://www.visitemiliaromagna.com/it/blog/weekend-in-treno-bologna-modena": {
+      "date": "2025-10-27"
+    },
+    "https://www.visitemiliaromagna.com/it/itinerari/24-h-a-bologna": {},
+    "https://www.visitemiliaromagna.com/it/itinerari/bologna-in-primavera-tra-colli-calanchi-oasi-naturali": {},
+    "https://www.visitemiliaromagna.com/it/itinerari/bologna-luoghi-universita": {},
+    "https://www.visitemiliaromagna.com/it/itinerari/bologna-per-tutti": {},
+    "https://www.visitemiliaromagna.com/it/itinerari/bologna-vista-alto": {},
     "https://www.weekendpremium.it/bologna-tra-portici-musei-e-luoghi-segreti-2-parte/": {
       "date": "2019-09-03"
     },
@@ -1077,7 +1066,7 @@
               "opinion": "for"
             },
             {
-              "url": "https://www.turismo.it/italia/emilia-romagna/bologna-dallalto-in-basso-id-177/",
+              "url": "https://www.visitemiliaromagna.com/it/itinerari/bologna-luoghi-universita",
               "opinion": "for",
               "praises": ["il teatro anatomico"]
             }
@@ -1087,8 +1076,8 @@
           "spend": {
             "amount": 10,
             "of": "the ticket with the audio guide",
-            "url": "https://www.bolognawelcome.com/it/luoghi/torri-edifici-storici/archiginnasio",
-            "date": "2026-12-27"
+            "url": "https://www.tastebologna.net/blog/archiginnasio-library",
+            "date": "2026-10-29"
           }
         }
       }
@@ -1481,11 +1470,6 @@
           "voices": [
             {
               "url": "https://www.scattidigusto.it/bologna-5-locali-birra-artigianale",
-              "opinion": "for",
-              "praises": ["birra di propria produzione"]
-            },
-            {
-              "url": "https://cronachedibirra.it/luoghi/14277/un-tour-birrario-a-bologna-come-cambiata-la-citta-negli-ultimi-5-anni/",
               "opinion": "for",
               "praises": ["birra di propria produzione"]
             },
@@ -2132,8 +2116,8 @@
       "nameOnMap": "Cimitero della Certosa",
       "hours": {
         "text": "Mar 01-Nov 02 07:00-18:00; Nov 03-Feb 29 08:00-17:00",
-        "url": "https://www.bolognawelcome.com/it/luoghi/piazze-vie-monumenti/certosa-di-bologna---cimitero-storico-monumentale",
-        "date": "2026-12-27"
+        "url": "https://opendata.comune.bologna.it/explore/dataset/musei_gallerie_luoghi_e_teatri_storici/",
+        "date": "2024-05-28"
       },
       "evidence": {
         "visit": {
@@ -2247,8 +2231,9 @@
         "visit": {
           "voices": [
             {
-              "url": "https://www.bolognawelcome.com/it/blog/5-cose-da-fare-gratis-a-bologna",
-              "opinion": "for"
+              "url": "https://www.visitemiliaromagna.com/it/itinerari/bologna-per-tutti",
+              "opinion": "for",
+              "praises": ["i grandi diorami"]
             }
           ],
           "categories": ["museum"],
@@ -2844,24 +2829,13 @@
               "url": "https://www.spotahome.com/it/blog/luoghi-segreti-da-visitare-a-bologna/",
               "opinion": "for",
               "praises": ["la vista sul canale"]
-            },
-            {
-              "url": "https://www.panorama.it/attualita/bologna-5-luoghi-da-scoprire",
-              "opinion": "for",
-              "praises": ["la vista sul canale"]
-            },
-            {
-              "url": "https://siviaggia.it/idee-di-viaggio/segreti-bologna-quali-sono-come-scoprirli/408837/",
-              "opinion": "for",
-              "praises": ["la vista sul canale"]
             }
           ],
           "categories": ["view"],
           "minutes": 15,
           "spend": {
             "amount": 0,
-            "url": "https://www.bolognawelcome.com/it/blog/5-cose-da-fare-gratis-a-bologna",
-            "date": "2026-07-07"
+            "date": "2026-12-27"
           }
         }
       }
@@ -2909,10 +2883,6 @@
       "evidence": {
         "visit": {
           "voices": [
-            {
-              "url": "https://siviaggia.it/idee-di-viaggio/segreti-bologna-quali-sono-come-scoprirli/408837/",
-              "opinion": "for"
-            },
             {
               "url": "https://www.travel365.it/visitare-bologna-cosa-vedere.htm",
               "opinion": "neutral"
@@ -3139,8 +3109,8 @@
       "nameOnMap": "Giardino Casa Carducci",
       "hours": {
         "text": "Tu,Th 09:00-13:00; Fr 15:00-19:00; Sa-Su,PH 10:00-18:00; Mo,We off",
-        "url": "https://www.bolognawelcome.com/it/luoghi/musei-e-collezioni-private/casa-carducci",
-        "date": "2026-12-27"
+        "url": "https://opendata.comune.bologna.it/explore/dataset/musei_gallerie_luoghi_e_teatri_storici/",
+        "date": "2024-05-28"
       },
       "evidence": {
         "visit": {
@@ -3154,8 +3124,8 @@
           "minutes": 45,
           "spend": {
             "amount": 5,
-            "url": "https://www.bolognawelcome.com/it/luoghi/musei-e-collezioni-private/casa-carducci",
-            "date": "2026-12-27"
+            "url": "https://culturabologna.it/events/581583",
+            "date": "2026-12-28"
           }
         }
       }
@@ -3272,11 +3242,6 @@
               "url": "https://www.scattidigusto.it/bologna-5-locali-birra-artigianale",
               "opinion": "for",
               "praises": ["birre artigianali"]
-            },
-            {
-              "url": "https://cronachedibirra.it/luoghi/14277/un-tour-birrario-a-bologna-come-cambiata-la-citta-negli-ultimi-5-anni/",
-              "opinion": "for",
-              "praises": ["birra"]
             }
           ],
           "categories": ["beer"]
@@ -3379,22 +3344,6 @@
               "praises": ["vini naturali"]
             }
           ]
-        }
-      }
-    },
-    {
-      "id": "n4166130502",
-      "name": "Il Punto",
-      "evidence": {
-        "bar": {
-          "voices": [
-            {
-              "url": "https://cronachedibirra.it/luoghi/14277/un-tour-birrario-a-bologna-come-cambiata-la-citta-negli-ultimi-5-anni/",
-              "opinion": "for",
-              "praises": ["birre alla spina"]
-            }
-          ],
-          "categories": ["beer"]
         }
       }
     },
@@ -4171,9 +4120,9 @@
       "id": "w161697861",
       "name": "MAMbo",
       "hours": {
-        "text": "Tu 14:00-18:30; We,Fr 09:30-18:30; Th 09:30-20:00; Sa-Su 10:00-19:00; Mo off",
-        "url": "https://www.bolognawelcome.com/it/luoghi/musei-e-collezioni-private/mambo---museo-darte-moderna-di-bologna",
-        "date": "2026-12-27"
+        "text": "Tu-We 14:00-19:00; Th 14:00-20:00; Fr-Su 10:00-19:00; Mo off",
+        "url": "https://opendata.comune.bologna.it/explore/dataset/musei_gallerie_luoghi_e_teatri_storici/",
+        "date": "2024-05-28"
       },
       "evidence": {
         "visit": {
@@ -4188,8 +4137,8 @@
           "minutes": 90,
           "spend": {
             "amount": 6,
-            "url": "https://www.bolognawelcome.com/it/luoghi/musei-e-collezioni-private/mambo---museo-darte-moderna-di-bologna",
-            "date": "2026-12-27"
+            "url": "https://www.emiliadelizia.com/5-art-museums-bologna-blow-mind/",
+            "date": "2026-12-16"
           }
         }
       }
@@ -4419,9 +4368,9 @@
       "id": "n11159865925",
       "name": "Museo Civico Archeologico",
       "hours": {
-        "text": "Mo,Sa-Su 10:00-19:00; We-Fr 09:00-18:00; Tu off",
-        "url": "https://www.bolognawelcome.com/it/luoghi/musei/museo-civico-archeologico",
-        "date": "2026-12-27"
+        "text": "Mo,We-Fr 09:00-18:00; Sa-Su 10:00-19:00; Tu off",
+        "url": "https://opendata.comune.bologna.it/explore/dataset/musei_gallerie_luoghi_e_teatri_storici/",
+        "date": "2024-05-28"
       },
       "evidence": {
         "visit": {
@@ -4444,8 +4393,8 @@
           "minutes": 120,
           "spend": {
             "amount": 6,
-            "url": "https://www.bolognawelcome.com/it/luoghi/musei/museo-civico-archeologico",
-            "date": "2026-12-27"
+            "url": "https://www.emiliadelizia.com/5-art-museums-bologna-blow-mind/",
+            "date": "2026-12-16"
           }
         }
       }
@@ -4454,9 +4403,9 @@
       "id": "n4995664468",
       "name": "Museo Civico Medievale",
       "hours": {
-        "text": "Tu,Th 10:00-14:00; We 14:00-19:00; Fr-Su 10:00-19:00; Mo off",
-        "url": "https://www.bolognawelcome.com/it/luoghi/musei/museo-civico-medievale",
-        "date": "2026-12-27"
+        "text": "Tu,Th 10:00-14:00; We,Fr 14:00-19:00; Sa-Su 10:00-19:00; Mo off; May 01 off; Dec 25 off",
+        "url": "https://opendata.comune.bologna.it/explore/dataset/musei_gallerie_luoghi_e_teatri_storici/",
+        "date": "2024-05-28"
       },
       "evidence": {
         "visit": {
@@ -4468,18 +4417,18 @@
             }
           ],
           "categories": ["museum"],
-          "minutes": 75,
-          "spend": {
-            "amount": 6,
-            "url": "https://www.bolognawelcome.com/it/luoghi/musei/museo-civico-medievale",
-            "date": "2026-12-27"
-          }
+          "minutes": 75
         }
       }
     },
     {
       "id": "n1704110513",
       "name": "Museo del Patrimonio Industriale",
+      "hours": {
+        "text": "Th-Fr 09:00-13:00; Sa-Su 10:00-18:30; Mo-We off",
+        "url": "https://opendata.comune.bologna.it/explore/dataset/musei_gallerie_luoghi_e_teatri_storici/",
+        "date": "2024-05-28"
+      },
       "evidence": {
         "visit": {
           "voices": [
@@ -4490,7 +4439,12 @@
             }
           ],
           "categories": ["museum"],
-          "minutes": 75
+          "minutes": 75,
+          "spend": {
+            "amount": 5,
+            "url": "https://culturabologna.it/events/581988",
+            "date": "2026-12-28"
+          }
         }
       }
     },
@@ -4527,8 +4481,8 @@
       "name": "Museo internazionale e biblioteca della musica",
       "hours": {
         "text": "Tu-Th 11:00-13:30,14:30-18:30; Fr 10:00-13:30,14:30-19:00; Sa-Su 10:00-19:00; Mo off; May 01 off; Dec 25 off",
-        "url": "https://www.bolognawelcome.com/it/luoghi/musei/museo-internazionale-e-biblioteca-della-musica",
-        "date": "2026-12-27"
+        "url": "https://opendata.comune.bologna.it/explore/dataset/musei_gallerie_luoghi_e_teatri_storici/",
+        "date": "2024-05-28"
       },
       "evidence": {
         "visit": {
@@ -4547,8 +4501,8 @@
           "minutes": 60,
           "spend": {
             "amount": 5,
-            "url": "https://www.bolognawelcome.com/it/luoghi/musei/museo-internazionale-e-biblioteca-della-musica",
-            "date": "2026-12-27"
+            "url": "https://culturabologna.it/events/582315",
+            "date": "2026-12-28"
           }
         }
       }
@@ -4822,14 +4776,9 @@
         "visit": {
           "voices": [
             {
-              "url": "https://www.bolognawelcome.com/it/blog/10-luoghi-inediti-alla-scoperta-di-bologna",
+              "url": "https://www.visitemiliaromagna.com/it/itinerari/bologna-luoghi-universita",
               "opinion": "for",
-              "praises": ["gli alberi monumentali"]
-            },
-            {
-              "url": "https://www.bolognawelcome.com/it/blog/5-cose-da-fare-gratis-a-bologna",
-              "opinion": "for",
-              "praises": ["le serre storiche"]
+              "praises": ["le serre"]
             }
           ],
           "categories": ["park"],
@@ -5150,13 +5099,12 @@
         "visit": {
           "voices": [
             {
-              "url": "https://www.bolognawelcome.com/it/blog/5-cose-da-fare-gratis-a-bologna",
-              "opinion": "for",
-              "praises": ["la scalinata"]
-            },
-            {
               "url": "https://www.travel365.it/visitare-bologna-cosa-vedere.htm",
               "opinion": "neutral"
+            },
+            {
+              "url": "https://www.visitemiliaromagna.com/it/blog/weekend-in-treno-bologna-modena",
+              "opinion": "for"
             }
           ],
           "categories": ["history"],
@@ -5322,7 +5270,7 @@
         "visit": {
           "voices": [
             {
-              "url": "https://www.bolognawelcome.com/it/blog/10-luoghi-inediti-alla-scoperta-di-bologna",
+              "url": "https://www.visitemiliaromagna.com/it/itinerari/bologna-in-primavera-tra-colli-calanchi-oasi-naturali",
               "opinion": "for",
               "praises": ["i trecento scalini"]
             }
@@ -5344,12 +5292,7 @@
         "visit": {
           "voices": [
             {
-              "url": "https://www.bolognawelcome.com/it/blog/10-luoghi-inediti-alla-scoperta-di-bologna",
-              "opinion": "for",
-              "praises": ["la vista sulla città"]
-            },
-            {
-              "url": "https://www.bolognawelcome.com/it/blog/5-cose-da-fare-gratis-a-bologna",
+              "url": "https://www.visitemiliaromagna.com/it/itinerari/bologna-in-primavera-tra-colli-calanchi-oasi-naturali",
               "opinion": "for",
               "praises": ["la vista sulla città"]
             }
@@ -5370,7 +5313,7 @@
         "visit": {
           "voices": [
             {
-              "url": "https://www.bolognawelcome.com/it/blog/5-cose-da-fare-gratis-a-bologna",
+              "url": "https://www.visitemiliaromagna.com/it/itinerari/bologna-vista-alto",
               "opinion": "for",
               "praises": ["la vista sulla città"]
             }
@@ -5515,9 +5458,9 @@
       "name": "Pinacoteca Nazionale",
       "nameOnMap": "Pinacoteca nazionale di Bologna",
       "hours": {
-        "text": "Tu-Su 09:00-19:00; Mo off",
-        "url": "https://www.bolognawelcome.com/it/luoghi/musei-e-collezioni-private/pinacoteca-nazionale-di-bologna",
-        "date": "2026-12-27"
+        "text": "Tu-Su,PH 09:00-19:00; Mo off; 2026 Dec 25 off; 2027 Jan 01 10:00-18:00; 2027 Jan 06 10:00-19:00",
+        "url": "https://culturabologna.it/events/568178",
+        "date": "2026-12-28"
       },
       "evidence": {
         "visit": {
@@ -5536,8 +5479,8 @@
           "minutes": 120,
           "spend": {
             "amount": 12,
-            "url": "https://www.bolognawelcome.com/it/luoghi/musei-e-collezioni-private/pinacoteca-nazionale-di-bologna",
-            "date": "2026-12-27"
+            "url": "https://culturabologna.it/events/568178",
+            "date": "2026-12-28"
           }
         }
       }
@@ -5806,11 +5749,6 @@
             {
               "url": "https://www.scattidigusto.it/bologna-5-locali-birra-artigianale",
               "opinion": "neutral"
-            },
-            {
-              "url": "https://cronachedibirra.it/luoghi/14277/un-tour-birrario-a-bologna-come-cambiata-la-citta-negli-ultimi-5-anni/",
-              "opinion": "for",
-              "praises": ["pizza", "birra"]
             }
           ],
           "categories": ["beer"]
@@ -6243,11 +6181,6 @@
         "visit": {
           "voices": [
             {
-              "url": "https://www.bolognawelcome.com/it/blog/5-cose-da-fare-gratis-a-bologna",
-              "opinion": "for",
-              "praises": ["i resti romani sotto il vetro"]
-            },
-            {
               "url": "https://www.italia.it/it/emilia-romagna/bologna/cosa-fare/5-attrazioni-gratis-da-vedere-a-bologna",
               "opinion": "for",
               "praises": ["i resti romani sotto il vetro"]
@@ -6302,32 +6235,6 @@
       }
     },
     {
-      "id": "w1232930924",
-      "name": "San Giovanni in Monte",
-      "hours": {
-        "text": "Mo-Su 07:30-12:00,15:30-19:00",
-        "url": "https://www.bolognawelcome.com/it/luoghi/edifici-religiosi/complesso-di-san-giovanni-in-monte",
-        "date": "2026-12-27"
-      },
-      "evidence": {
-        "visit": {
-          "voices": [
-            {
-              "url": "https://www.bolognawelcome.com/it/blog/10-luoghi-inediti-alla-scoperta-di-bologna",
-              "opinion": "for",
-              "praises": ["la piazzetta silenziosa"]
-            }
-          ],
-          "categories": ["church"],
-          "minutes": 20,
-          "spend": {
-            "amount": 0,
-            "date": "2026-12-27"
-          }
-        }
-      }
-    },
-    {
       "id": "w848919098",
       "name": "San Michele in Bosco",
       "nameOnMap": "Chiesa di San Michele in Bosco",
@@ -6335,33 +6242,13 @@
         "visit": {
           "voices": [
             {
-              "url": "https://www.panorama.it/attualita/bologna-5-luoghi-da-scoprire",
+              "url": "https://www.visitemiliaromagna.com/it/itinerari/24-h-a-bologna",
               "opinion": "for",
-              "praises": ["la vista dal sagrato"]
+              "praises": ["la vista dalla terrazza"]
             }
           ],
           "categories": ["church", "view"],
           "minutes": 45,
-          "spend": {
-            "amount": 0,
-            "date": "2026-12-27"
-          }
-        }
-      }
-    },
-    {
-      "id": "w149647393",
-      "name": "Santa Maria dei Servi",
-      "evidence": {
-        "visit": {
-          "voices": [
-            {
-              "url": "https://www.turismo.it/italia/emilia-romagna/bologna-dallalto-in-basso-id-177/",
-              "opinion": "for"
-            }
-          ],
-          "categories": ["church"],
-          "minutes": 20,
           "spend": {
             "amount": 0,
             "date": "2026-12-27"
@@ -6382,7 +6269,7 @@
         "visit": {
           "voices": [
             {
-              "url": "https://www.turismo.it/italia/emilia-romagna/bologna-dallalto-in-basso-id-177/",
+              "url": "https://www.cucchiaio.it/articolo/mercati-mercato-di-mezzo-bologna/",
               "opinion": "for",
               "praises": ["il Compianto di Niccolò dell'Arca"]
             },
@@ -8095,23 +7982,6 @@
             }
           ],
           "categories": ["cocktails"]
-        }
-      }
-    },
-    {
-      "id": "n6542201788",
-      "name": "Zapap",
-      "nameOnMap": "Zapap Pratello",
-      "evidence": {
-        "bar": {
-          "voices": [
-            {
-              "url": "https://cronachedibirra.it/luoghi/14277/un-tour-birrario-a-bologna-come-cambiata-la-citta-negli-ultimi-5-anni/",
-              "opinion": "for",
-              "praises": ["birre inglesi"]
-            }
-          ],
-          "categories": ["beer"]
         }
       }
     },
