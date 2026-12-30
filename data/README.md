@@ -1,7 +1,8 @@
 # data
 
-One folder per city, `guides.json`, the guides that a program may read, and `world.json`, the list of all the other
-cities. [ADR 0013](../docs/adr/0013-how-the-files-of-a-city-are-made.md) says how the files are made, and why.
+One folder per city, `guides.json`, the guides that a program may read, `world.json`, the list of all the other cities,
+and `report-card.json`, which says how the places of the whole world are judged.
+[ADR 0013](../docs/adr/0013-how-the-files-of-a-city-are-made.md) says how the files are made, and why.
 
 | File            | What it holds                                                                                                             | Who writes it                                            | Licence                                                                                 |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -33,6 +34,10 @@ The hours of the museums of Bologna are in
 can ask for theirs ([ADR 0023](../docs/adr/0023-a-city-when-somebody-asks-for-it.md)). `npm run world -w sources` writes
 it: it takes hours, and once a year is enough. Its licence is the ODbL, as for all that comes from the map. Without it
 the app offers only the cities that are ready.
+
+`report-card.json` has twenty cities drawn by lot, and the evening that the app has to plan in each with the places of
+the whole world alone ([ADR 0028](../docs/adr/0028-the-places-of-the-whole-world.md)). They were drawn before anything
+was measured, and they stay the same: with others the marks could not be compared.
 
 ## Something is wrong
 

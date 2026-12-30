@@ -1,0 +1,250 @@
+{
+  "about": "Cities drawn by lot on 29 December 2026, before anything was measured: ten where people travel, and ten anywhere. The prices and the hours of the meals are the usual ones of Bologna, until each country has its own.",
+  "withinKm": [3, 7, 15, 30],
+  "evening": {
+    "budget": 200,
+    "people": 2,
+    "start": 1200
+  },
+  "times": {
+    "breakfast": {
+      "earliest": 480,
+      "usual": 540,
+      "latest": 570
+    },
+    "morning": {
+      "earliest": 570,
+      "usual": 600,
+      "latest": 690
+    },
+    "lunch": {
+      "earliest": 750,
+      "usual": 780,
+      "latest": 840
+    },
+    "afternoon": {
+      "earliest": 870,
+      "usual": 930,
+      "latest": 1020
+    },
+    "dinner": {
+      "earliest": 1140,
+      "usual": 1200,
+      "latest": 1260
+    },
+    "evening": {
+      "earliest": 1200,
+      "usual": 1200,
+      "latest": 1380
+    }
+  },
+  "usualPrices": {
+    "restaurant": 34.5,
+    "pizza": 16.5,
+    "street-food": 13,
+    "bar": 12.5
+  },
+  "usualBed": 90,
+  "cities": [
+    {
+      "id": "n85788293",
+      "name": "Budapest",
+      "country": "HU",
+      "group": "where people travel",
+      "position": {
+        "latitude": 47.4978789,
+        "longitude": 19.0402383
+      }
+    },
+    {
+      "id": "n240025182",
+      "name": "Zurich",
+      "country": "CH",
+      "group": "where people travel",
+      "position": {
+        "latitude": 47.3744489,
+        "longitude": 8.5410422
+      }
+    },
+    {
+      "id": "n292806332",
+      "name": "Auckland",
+      "country": "NZ",
+      "group": "where people travel",
+      "position": {
+        "latitude": -36.852095,
+        "longitude": 174.7631803
+      }
+    },
+    {
+      "id": "n1882099475",
+      "name": "Istanbul",
+      "country": "TR",
+      "group": "where people travel",
+      "position": {
+        "latitude": 41.006381,
+        "longitude": 28.9758715
+      }
+    },
+    {
+      "id": "n52553466",
+      "name": "Vancouver",
+      "country": "CA",
+      "group": "where people travel",
+      "position": {
+        "latitude": 49.2608724,
+        "longitude": -123.113952
+      }
+    },
+    {
+      "id": "n61785451",
+      "name": "New York",
+      "country": "US",
+      "group": "where people travel",
+      "position": {
+        "latitude": 40.7127281,
+        "longitude": -74.0060152
+      }
+    },
+    {
+      "id": "n50016356",
+      "name": "Santiago",
+      "country": "CL",
+      "group": "where people travel",
+      "position": {
+        "latitude": -33.4376995,
+        "longitude": -70.6510671
+      }
+    },
+    {
+      "id": "n240109189",
+      "name": "Berlin",
+      "country": "DE",
+      "group": "where people travel",
+      "position": {
+        "latitude": 52.5173885,
+        "longitude": 13.3951309
+      }
+    },
+    {
+      "id": "n178056220",
+      "name": "Chiang Mai",
+      "country": "TH",
+      "group": "where people travel",
+      "position": {
+        "latitude": 18.7882778,
+        "longitude": 98.9858802
+      }
+    },
+    {
+      "id": "n24330691",
+      "name": "Hong Kong",
+      "country": "HK",
+      "group": "where people travel",
+      "position": {
+        "latitude": 22.2818333,
+        "longitude": 114.1582831
+      }
+    },
+    {
+      "id": "n255590322",
+      "name": "Mwanza",
+      "country": "TZ",
+      "group": "anywhere",
+      "position": {
+        "latitude": -2.5196915,
+        "longitude": 32.9014417
+      }
+    },
+    {
+      "id": "n2489778466",
+      "name": "Jammikunta",
+      "country": "IN",
+      "group": "anywhere",
+      "position": {
+        "latitude": 18.2897332,
+        "longitude": 79.4739441
+      }
+    },
+    {
+      "id": "n498680748",
+      "name": "Matongo",
+      "country": "BI",
+      "group": "anywhere",
+      "position": {
+        "latitude": -3.0683489,
+        "longitude": 29.6106269
+      }
+    },
+    {
+      "id": "n244082215",
+      "name": "Wuhua",
+      "country": "CN",
+      "group": "anywhere",
+      "position": {
+        "latitude": 23.9353094,
+        "longitude": 115.7710705
+      }
+    },
+    {
+      "id": "n198492714",
+      "name": "Laak",
+      "country": "PH",
+      "group": "anywhere",
+      "position": {
+        "latitude": 7.8190082,
+        "longitude": 125.7921798
+      }
+    },
+    {
+      "id": "n148899210",
+      "name": "Rybinsk",
+      "country": "RU",
+      "group": "anywhere",
+      "position": {
+        "latitude": 58.0489536,
+        "longitude": 38.8558908
+      }
+    },
+    {
+      "id": "n126383941",
+      "name": "Pitești",
+      "country": "RO",
+      "group": "anywhere",
+      "position": {
+        "latitude": 44.8572882,
+        "longitude": 24.8721156
+      }
+    },
+    {
+      "id": "n245385393",
+      "name": "Chirchik",
+      "country": "UZ",
+      "group": "anywhere",
+      "position": {
+        "latitude": 41.4726157,
+        "longitude": 69.5811915
+      }
+    },
+    {
+      "id": "n317967219",
+      "name": "Lafia",
+      "country": "NG",
+      "group": "anywhere",
+      "position": {
+        "latitude": 8.4960459,
+        "longitude": 8.5147636
+      }
+    },
+    {
+      "id": "n262720640",
+      "name": "iBhayi",
+      "country": "ZA",
+      "group": "anywhere",
+      "position": {
+        "latitude": -33.8493871,
+        "longitude": 25.5465361
+      }
+    }
+  ]
+}

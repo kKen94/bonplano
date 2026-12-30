@@ -9,6 +9,7 @@ npm run make -w sources bologna      # that one
 npm run facts -w sources florence    # where a new city is, when people eat there, its holidays, its beds
 npm run evidence -w sources florence # what the guides say of a new city
 npm run world -w sources             # the list of the cities of the world
+npm run base -w sources              # the places of the whole world: only on a machine with a fast network
 ```
 
 Only `evidence` needs a key: [what it does](#what-the-guides-say). The first time a city takes a quarter of an hour or
@@ -40,6 +41,25 @@ an account of its own.
 Nothing that people wrote is kept on the disk or printed: the pages of the runs are public. They say how many reports
 there are, which places were found closed, and which cities people would like.
 
+## The places of the whole world
+
+`npm run base -w sources` makes the base, in `sources/.base/files/`: every place of the world where one eats, drinks or
+sleeps, and what there is to see, in small files by where they are
+([ADR 0028](../docs/adr/0028-the-places-of-the-whole-world.md)). The app does not read it yet.
+
+It reads two files of open data while they arrive, the last ones that were published, 110 GB in all, and keeps some
+gigabytes on the disk meanwhile. So it is for the computers of GitHub: [a job](../.github/workflows/world.yaml) that
+somebody starts from the page of the actions. At the end it says how many places there are, and how the twenty cities of
+[report-card.json](../data/report-card.json) do with them.
+
+1. **The map** is read from its end, because only the points say where they are: first the groups of lines, then the
+   lines, then the points. A place that is still drawn there but closed is left out.
+2. **The list of Overture** says what each place is in other words, which are written as the map does.
+3. **Both wait on the disk,** by the part of the world they are in, until all the names have been seen: only then does
+   one know which are the ones of a chain.
+4. **A part of the world at a time,** the places that are the same become one, the chains go, and what is left is
+   written in files of 4,000 places at most. `index.json` lists them, and says whose data they are.
+
 ## What it asks, and to whom
 
 | From                                                                                   | What                                                                                             |
@@ -49,6 +69,10 @@ there are, which places were found closed, and which cities people would like.
 | the agenda of the city                                                                 | its table, and the page of each event                                                            |
 | [Nager.Holidays](https://nagerholidays.com/api)                                        | the public holidays of a new city, year by year                                                  |
 | [Eurostat](https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_minr/default/table) | how much eating out costs from one year to the next, for a new city                              |
+
+`base` asks for two files more: [the map of the whole world](https://registry.opendata.aws/osm/), which Amazon keeps for
+programs because the site of the map asks them not to take it from there, and
+[the places of Overture](https://docs.overturemaps.org/getting-data/).
 
 The map is asked to [the server of Private.coffee](https://overpass.private.coffee/), a non-profit association, which is
 open to any project. The main one of OpenStreetMap is for who edits the map. It is often busy: the command waits as long

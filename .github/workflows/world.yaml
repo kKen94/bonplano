@@ -1,0 +1,42 @@
+# Makes the places of the whole world, from the open map and from the open list of Overture (ADR 0028). For now somebody
+# has to start it: it is the trial that says whether the computers of GitHub are enough. The page of the run says how many
+# places there are, and how the twenty cities of data/report-card.json do with them.
+name: World
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: world
+
+jobs:
+  make:
+    runs-on: ubuntu-24.04
+    # GitHub stops a job after six hours.
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci -w core -w sources --omit=dev --ignore-scripts --no-audit --no-fund
+
+      # How far it has got goes in the page of the run too, with the memory and the room on the disk: when it stops halfway,
+      # that is where one sees why. With "bash" named, the step fails when the program does, and not only when "tee" does.
+      - run: npm run -s base -w sources 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+
+      # The site does not take them yet: they stay here for a week, for whoever wants to look at them.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: world
+          path: sources/.base/files
+          if-no-files-found: error
+          retention-days: 7
+          include-hidden-files: true

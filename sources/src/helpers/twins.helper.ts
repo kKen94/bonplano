@@ -11,12 +11,12 @@ import { kmBetween } from './distance.helper.ts';
  * @param shown the ids of the places that the app proposes. Of two that are the same place this one stays and, after it,
  *   the one with an address.
  */
-export function withoutTwins(
-  map: ReadonlyMap<string, MapPlace>,
+export function withoutTwins<Place extends Pick<MapPlace, 'position' | 'tags'>>(
+  map: ReadonlyMap<string, Place>,
   shown: ReadonlySet<string>,
-): ReadonlyMap<string, MapPlace> {
-  const rank = (id: string, { tags }: MapPlace): number => (shown.has(id) ? 2 : 'addr:street' in tags ? 1 : 0);
-  const kept = new Map<string, readonly MapPlace[]>();
+): ReadonlyMap<string, Place> {
+  const rank = (id: string, { tags }: Place): number => (shown.has(id) ? 2 : 'addr:street' in tags ? 1 : 0);
+  const kept = new Map<string, readonly Place[]>();
   const twins = new Set<string>();
 
   for (const [id, place] of [...map].sort((one, other) => rank(...other) - rank(...one))) {
@@ -34,10 +34,10 @@ export function withoutTwins(
 }
 
 /** Tells whether two places with the same name are one: next to a church there can be a bar that is called like it. */
-function isSamePlace(one: MapPlace, other: MapPlace): boolean {
+function isSamePlace(one: Pick<MapPlace, 'position' | 'tags'>, other: Pick<MapPlace, 'position' | 'tags'>): boolean {
   return isEatery(one) === isEatery(other) && kmBetween(one.position, other.position) <= SAME_PLACE_KM;
 }
 
-function isEatery({ tags }: MapPlace): boolean {
+function isEatery({ tags }: Pick<MapPlace, 'tags'>): boolean {
   return 'shop' in tags || EATERY.test(tags['amenity'] ?? '');
 }

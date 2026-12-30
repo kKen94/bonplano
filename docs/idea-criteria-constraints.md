@@ -63,11 +63,12 @@ The decisions already made, written so that they can be checked. The other docum
 
 ### Who maintains it
 
-| Code | Criterion                                                                                        |
-| ---- | ------------------------------------------------------------------------------------------------ |
-| M1   | One person can maintain it: `npm run verify` runs on their machine the same checks as the CI.    |
-| M2   | The fixed cost is zero, and no surprise bill is possible: every service stops at its free limit. |
-| M3   | The product's name is written in one file.                                                       |
+| Code | Criterion                                                                                                                                                                                                               |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M1   | One person can maintain it: `npm run verify` runs on their machine the same checks as the CI.                                                                                                                           |
+| M2   | The fixed cost is zero, and no surprise bill is possible: every service stops at its free limit.                                                                                                                        |
+| M3   | The product's name is written in one file.                                                                                                                                                                              |
+| M4   | Once the app is out nobody has to do anything: what gets old is made again by itself, and whoever maintains it hears only of what broke. It is so when the app has been online for 30 days without anybody touching it. |
 
 ## The constraints, with their numbers
 
@@ -87,6 +88,8 @@ Checked on 24 December 2026, the map and the AI on the 28th.
 ## Still open
 
 - The identifier the stores want, which can never change afterwards.
+- Whether the places of the whole world can be made all together, on the free computers of GitHub
+  ([0028](adr/0028-the-places-of-the-whole-world.md)): then no city would have to be prepared.
 - How a city prepares itself from beginning to end ([0023](adr/0023-a-city-when-somebody-asks-for-it.md)). A program
   reads its guides ([0025](adr/0025-a-program-reads-the-guides.md)), but a large one takes a week of what the AI gives
   for free, and a small one has few guides that may be read. Its facts come from the open data

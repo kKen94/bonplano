@@ -38,6 +38,7 @@ from it. It avoids reopening, or silently undoing, a choice whose reason has bee
 | [0024](0024-the-map-is-asked-to-an-open-server.md) | The map is asked to a server that is open to any project                       | accepted, 2026-12-28                                    |
 | [0025](0025-a-program-reads-the-guides.md)         | A program reads the guides of a new city, and an AI says what they think       | accepted, 2026-12-29; in part 0026                      |
 | [0026](0026-the-facts-of-a-new-city.md)            | The facts of a new city come from the open data                                | accepted, 2026-12-29                                    |
+| [0028](0028-the-places-of-the-whole-world.md)      | The places of the whole world are made all together                            | proposed, 2026-12-30                                    |
 
 ## Template for a new ADR
 

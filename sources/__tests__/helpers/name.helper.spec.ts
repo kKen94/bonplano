@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { isPartOfName, isSameName } from '../../src/helpers/name.helper.ts';
+import { isPartOfName, isSameName, nameOf } from '../../src/helpers/name.helper.ts';
+
+describe('nameOf', () => {
+  it('Given a place, When its name is asked for, Then it is the one on the map, or nothing', () => {
+    expect(nameOf({ tags: { name: 'Bar Uno', amenity: 'bar' } })).toBe('Bar Uno');
+    expect(nameOf({ tags: { amenity: 'bar' } })).toBe('');
+  });
+});
 
 describe('isSameName', () => {
   it.each([

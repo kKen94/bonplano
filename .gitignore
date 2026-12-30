@@ -12,6 +12,9 @@ sources/.cache/
 # What the AI has answered about the pages of the guides, so as not to ask twice
 sources/.answers/
 
+# The places of the whole world, and what sources/ puts aside while it makes them
+sources/.base/
+
 # The copy of data/ that the site serves
 client/public/cities/
 

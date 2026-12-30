@@ -10,15 +10,18 @@
     "facts": "node scripts/write-facts.ts",
     "evidence": "node scripts/write-evidence.ts",
     "world": "node scripts/list-world.ts",
+    "base": "node --max-old-space-size=12000 scripts/make-base.ts",
     "typecheck": "tsc -p . && tsc -p __tests__",
     "test": "vitest run --coverage"
   },
   "dependencies": {
-    "core": "file:../core"
+    "core": "file:../core",
+    "hyparquet": "1.35.3"
   },
   "devDependencies": {
     "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
+    "hyparquet-writer": "0.18.12",
     "vitest": "5.1.2"
   }
 }

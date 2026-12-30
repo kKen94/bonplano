@@ -1,4 +1,11 @@
 import { lettersOf } from 'core';
+import { NAME_TAG } from '../constants/base.ts';
+import type { MapPlace } from '../models/map-place.model.ts';
+
+/** The name that a place has on the map. Empty when nobody wrote it. */
+export function nameOf({ tags }: Pick<MapPlace, 'tags'>): string {
+  return tags[NAME_TAG] ?? '';
+}
 
 /** Tells whether two names are the same, whatever their capitals, accents and punctuation are. */
 export function isSameName(one: string, other: string): boolean {
