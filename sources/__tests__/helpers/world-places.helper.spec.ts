@@ -91,6 +91,16 @@ describe('readWorldPlaces', () => {
     expect(places.map(({ id }) => id)).toEqual(['n3']);
   });
 
+  it('Given hours that somebody wrote on two lines, When the map is read, Then the place is there with its hours', async () => {
+    const inn = { name: 'Trattoria', amenity: 'restaurant', opening_hours: 'breakfast\u2028dinner' };
+    const places = await placesOf({
+      points: [{ id: 5, latitude: 4, longitude: 6 }],
+      lines: [{ id: 7, points: [5], tags: inn }],
+    });
+
+    expect(places.map(({ id, tags }) => [id, tags])).toEqual([['w7', inn]]);
+  });
+
   it('Given an empty map, When it is read, Then there is no place', async () => {
     await expect(placesOf({})).resolves.toEqual([]);
   });
