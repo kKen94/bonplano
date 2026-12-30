@@ -20,7 +20,7 @@ export async function fillReportCard(base: string, card: ReportCard, today: stri
 
       marks.push(mark);
 
-      if (mark.evenings === EVENINGS_SHOWN) {
+      if (mark.nightsOut === EVENINGS_SHOWN) {
         break;
       }
     }
@@ -41,10 +41,20 @@ export function showMarks(marks: readonly CityMark[]): string {
     'In both sources',
     'With hours',
     'Evenings',
+    'Of which with something after dinner',
   ];
-  const rows = marks.map(({ alsoOut, confirmed, country, drink, eat, evenings, km, name, sleep, withHours }) => {
-    return [`${name} (${country})`, `${km} km`, eat, drink, alsoOut, sleep, confirmed, withHours, evenings];
-  });
+  const rows = marks.map(({ country, km, name, ...mark }) => [
+    `${name} (${country})`,
+    `${km} km`,
+    mark.eat,
+    mark.drink,
+    mark.alsoOut,
+    mark.sleep,
+    mark.confirmed,
+    mark.withHours,
+    mark.evenings,
+    mark.nightsOut,
+  ]);
 
   return [head, head.map(() => '---'), ...rows].map(cells => `| ${cells.join(' | ')} |\n`).join('');
 }
@@ -58,16 +68,18 @@ function markOf(
 ): CityMark {
   const offer = offerOf({ id, name }, places, card, today);
   const uses = places.map(eveningUseOf);
-  const plans = proposeEvenings(eveningOffer(offer, saturdayOf(today)), {
-    ...card.evening,
-    stayKinds: [],
-    dinnerKinds: [],
-    eventCategories: [],
-    barCategories: [],
-    without: [],
-    spendMore: false,
-    parts: ['stay', 'dinner', 'night-out'],
-  });
+  const plans = [
+    ...proposeEvenings(eveningOffer(offer, saturdayOf(today)), {
+      ...card.evening,
+      stayKinds: [],
+      dinnerKinds: [],
+      eventCategories: [],
+      barCategories: [],
+      without: [],
+      spendMore: false,
+      parts: ['stay', 'dinner', 'night-out'],
+    }),
+  ];
 
   return {
     name,
@@ -80,7 +92,8 @@ function markOf(
     sleep: offer.stays.length,
     confirmed: places.filter(({ isConfirmed }) => isConfirmed).length,
     withHours: places.filter(({ hours }) => hours !== null).length,
-    evenings: [...plans].length,
+    evenings: plans.length,
+    nightsOut: plans.filter(({ stops }) => stops.some(({ place }) => place.type !== 'dinner')).length,
   };
 }
 

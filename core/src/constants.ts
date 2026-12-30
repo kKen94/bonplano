@@ -134,6 +134,9 @@ export const PARTS_WITH_A_SHARE = ['stay', 'dinner', 'nightOut'] as const;
 /** What a part costs and is worth when it is left out. */
 export const NO_CHOICE = { cents: 0, quality: 0, rank: 0 } as const;
 
+/** What there is to choose from for whoever goes to sleep right after dinner. */
+export const NO_NIGHT_OUT = [{ choice: { event: null, bar: null }, ...NO_CHOICE }] as const;
+
 /**
  * How the money of an evening is usually split, by kind of dinner: whoever goes for a pizza does not sleep in a palace.
  * The parts that are left out give their share to the others.

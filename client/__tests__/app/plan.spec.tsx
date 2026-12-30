@@ -144,7 +144,9 @@ describe('the page of an evening', () => {
     serve({ ...ONLY_PLACES, places: [TRATTORIA] });
     await open({ sections: ['eat', 'fun'] });
 
-    expect(await screen.findByText(/^Left free: evening\./)).toBeOnTheScreen();
+    expect(
+      await screen.findByText('The rest of the evening is left free: I know nothing else that fits at that time.'),
+    ).toBeOnTheScreen();
   });
 
   it('Given a ride whose fare nobody knows, When it is in a plan, Then the page says that it is not included', async () => {

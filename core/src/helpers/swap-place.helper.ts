@@ -3,10 +3,10 @@ import type { EveningOffer } from '../models/evening-offer.model.ts';
 import type { EveningPlan } from '../models/evening-plan.model.ts';
 import type { EveningPools, NightOut } from '../models/evening-pools.model.ts';
 import type { EveningRequest } from '../models/evening-request.model.ts';
-import { buildPools } from './evening-pools.helper.ts';
+import { buildPools, withoutNightOut } from './evening-pools.helper.ts';
 import { bestEvening } from './evening-search.helper.ts';
+import { termsOf } from './evening-terms.helper.ts';
 import { partsOf } from './plan-parts.helper.ts';
-import { termsOf } from './propose-evenings.helper.ts';
 
 /**
  * Finds what could take the place of one that somebody does not like, or that they found closed.
@@ -24,8 +24,11 @@ export function swapPlace(
   placeId: string,
 ): EveningPlan[] {
   const terms = termsOf(offer, request);
+  const { bar, event } = partsOf(plan);
+  const pools = buildPools(offer, request);
 
-  return variants(placeId, plan, buildPools(offer, request))
+  // An evening that ends with dinner still does, whatever else changes.
+  return variants(placeId, plan, bar === null && event === null ? withoutNightOut(pools) : pools)
     .map(pools => bestEvening(pools, terms))
     .filter(evening => evening !== null)
     .sort((a, b) => b.score - a.score)

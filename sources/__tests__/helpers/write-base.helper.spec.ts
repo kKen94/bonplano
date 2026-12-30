@@ -65,7 +65,7 @@ describe('writeBase', () => {
     const page = await write();
 
     expect(page).toContain('| On the map of 2026-12-21 | 1 |\n| In the list of Overture of 2026-12-16 | 2 |\n');
-    expect(page).toContain('| A city (IT) | 3 km | 1 | 1 | 0 | 0 | 1 | 0 | 0 |\n');
+    expect(page).toContain('| A city (IT) | 3 km | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 0 |\n');
   });
 
   it('Given a base that was there before, When it is made again, Then only the new one is left', async () => {

@@ -1,5 +1,6 @@
 import { cardLines } from '@/helpers/card-lines.helper';
 import i18n from '@/i18n';
+import { ONE_EVENING } from '../fixtures/city.fixture';
 import { bestPlan, breakfast, dinner, event, lunch, plannedDay, tripPlan, visit } from '../fixtures/plans.fixture';
 import { cityData } from '../fixtures/question.fixture';
 
@@ -18,6 +19,16 @@ describe('a plan at a glance', () => {
     expect(cardLines(bestPlan({ sections: ['eat', 'fun'] }), cityData(), t, 'en').map(({ key }) => key)).toEqual([
       'trattoria',
       'quartet',
+    ]);
+  });
+
+  it('Given an evening that ends with dinner, When they wanted to go out too, Then the card says it is free', () => {
+    const files = { ...ONE_EVENING, events: [] };
+
+    expect(cardLines(bestPlan({}, files), cityData(files), t, 'en')).toEqual([
+      { key: 'trattoria', when: '20:00', what: 'Trattoria Alfa' },
+      { key: 'evening', when: 'Evening', what: 'Left free' },
+      { key: 'stay', when: 'Night', what: 'Whole place, Centre' },
     ]);
   });
 

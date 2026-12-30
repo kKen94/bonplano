@@ -92,6 +92,23 @@ describe('swapPlace', () => {
     expect(evenings.map(({ stops }) => stops[0]?.place.id)).toEqual(['near', 'far']);
   });
 
+  it('Given an evening that ends with dinner, When a place is changed, Then it still ends there', () => {
+    // The bar opens when it is too late for this dinner, and it would do for one at a pizzeria that is not chosen.
+    const city = { ...CITY, bars: [], events: [] };
+    const [first] = proposeEvenings(city, request());
+    const swapIt = (placeId: string): string[][] =>
+      (first ? swapPlace(city, request(), first, placeId) : []).map(({ stay: bed, stops }) => [
+        bed?.id ?? 'home',
+        ...stops.map(({ place }) => place.id),
+      ]);
+
+    expect(swapIt('dinner')).toEqual([
+      ['stay', 'pizzeria'],
+      ['stay', 'fish'],
+    ]);
+    expect(swapIt('stay')).toEqual([['cosy', 'dinner']]);
+  });
+
   it('Given an evening at home, When its drink is changed, Then nobody goes to sleep elsewhere', () => {
     // The concert is ten points better than the beer, and loses five for the money it leaves.
     expect(swapIn('bar', { parts: ['dinner', 'night-out'], budget: 110 })).toEqual([

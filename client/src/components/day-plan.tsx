@@ -13,7 +13,7 @@ import { styles } from '@/styles/day-plan.styles';
 export function DayPlan({ use, day, amounts }: DayPlanProps): ReactElement {
   const { t, i18n } = useTranslation();
   const palette = usePalette();
-  const { data, opened, plan } = use;
+  const { data, opened, plan, question } = use;
   const back = wayBackOf(day, t);
   const words = [styles.way, { color: palette.soft }];
 
@@ -45,7 +45,9 @@ export function DayPlan({ use, day, amounts }: DayPlanProps): ReactElement {
       {back === null || day.stops.length === 0 ? null : <Text style={words}>{back}</Text>}
       {day.missing.length === 0 ? null : (
         <Text style={[styles.missing, { color: palette.soft }]}>
-          {t('plan.missing', { parts: day.missing.map(part => t(`part.${part}`).toLowerCase()).join(', ') })}
+          {question.length === 'evening'
+            ? t('plan.restFree')
+            : t('plan.missing', { parts: day.missing.map(part => t(`part.${part}`).toLowerCase()).join(', ') })}
         </Text>
       )}
     </View>

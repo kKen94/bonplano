@@ -26,6 +26,7 @@ export function cardLines({ days, stay }: TripPlan, data: CityData, t: TFunction
 
   if (days.length === 1) {
     const stops = days.flatMap(day => day.stops);
+    const isLeftFree = days.some(({ missing }) => missing.includes('evening'));
 
     return [
       ...stops.map(({ from, place }) => ({
@@ -33,6 +34,7 @@ export function cardLines({ days, stay }: TripPlan, data: CityData, t: TFunction
         when: formatTime(roundTime(from)),
         what: nameOf(place, data, t),
       })),
+      ...(isLeftFree ? [{ key: 'evening', when: t('part.evening'), what: t('plan.leftFree') }] : []),
       ...night,
     ];
   }

@@ -21,7 +21,7 @@ from it. It avoids reopening, or silently undoing, a choice whose reason has bee
 | [0007](0007-scoring-without-stars.md)              | Scoring a place without star ratings                                           | accepted, 2026-12-26                                    |
 | [0008](0008-one-set-of-pages-per-language.md)      | English first, and one set of pages per language                               | accepted, 2026-12-25                                    |
 | [0009](0009-reported-gems-count.md)                | The gems that people report count in the score                                 | accepted, 2026-12-26; in part 0021                      |
-| [0010](0010-how-an-evening-is-put-together.md)     | The best evening is searched for, and the rules of a city are data             | accepted, 2026-12-27; in part 0012, 0016 and 0017       |
+| [0010](0010-how-an-evening-is-put-together.md)     | The best evening is searched for, and the rules of a city are data             | accepted, 2026-12-27; in part 0012, 0016, 0017 and 0029 |
 | [0011](0011-how-a-trip-is-put-together.md)         | A trip is put together as a whole, and a euro is worth the same on every day   | accepted, 2026-12-27; in part 0018                      |
 | [0012](0012-the-money-of-an-evening.md)            | More money never buys a cheaper evening, and a free concert is not a cheap one | accepted, 2026-12-27                                    |
 | [0013](0013-how-the-files-of-a-city-are-made.md)   | What the guides say is noted once, and a program makes the rest                | accepted, 2026-12-28; in part 0019, 0021, 0025 and 0026 |
@@ -39,6 +39,7 @@ from it. It avoids reopening, or silently undoing, a choice whose reason has bee
 | [0025](0025-a-program-reads-the-guides.md)         | A program reads the guides of a new city, and an AI says what they think       | accepted, 2026-12-29; in part 0026                      |
 | [0026](0026-the-facts-of-a-new-city.md)            | The facts of a new city come from the open data                                | accepted, 2026-12-29                                    |
 | [0028](0028-the-places-of-the-whole-world.md)      | The places of the whole world are made all together                            | proposed, 2026-12-30                                    |
+| [0029](0029-an-evening-can-end-with-dinner.md)     | An evening can end with dinner, where there is nothing else to do              | accepted, 2026-12-30                                    |
 
 ## Template for a new ADR
 

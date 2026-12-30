@@ -3,7 +3,7 @@ import type { City, Position, Purpose } from 'core';
 /** How the base is judged: by the evenings that the app would propose with it in some cities that nobody picked. */
 export interface ReportCard {
   readonly about: string;
-  /** How far from the centre one looks, from the nearest: the next one only when five evenings are not there yet. */
+  /** How far from the centre one looks, from the nearest: the next one only until five evenings end with a night out. */
   readonly withinKm: readonly number[];
   readonly evening: { readonly budget: number; readonly people: number; readonly start: number };
   readonly times: City['times'];
@@ -32,6 +32,8 @@ export interface CityMark extends Pick<JudgedCity, 'name' | 'country' | 'group'>
   readonly sleep: number;
   readonly confirmed: number;
   readonly withHours: number;
-  /** How many evenings, of the five that the app shows: with a bed, a dinner and somewhere to go after it. */
+  /** How many evenings, of the five that the app shows: with a bed and a dinner. */
   readonly evenings: number;
+  /** How many of them have something to do after dinner too: the app proposes the others when it knows nothing else. */
+  readonly nightsOut: number;
 }

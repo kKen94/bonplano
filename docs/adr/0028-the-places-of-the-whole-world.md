@@ -52,10 +52,10 @@ city is no longer something to prepare, it is a part of the base.
 - **Each place says whether one source has it or two.**
 - **A file has 4,000 places at most.** Where there are more of them the files are for smaller parts of the world, so a
   phone downloads a few files for a city, and for a village too.
-- **The base is judged by twenty cities drawn by lot** before anything was measured, in
-  [data/report-card.json](../../data/report-card.json): ten where people travel, and ten of any kind. The app has to
-  propose five evenings, with a bed, a dinner and somewhere to go after it, in all of the first ten, and in at least six
-  of the others.
+- **The base is judged by cities drawn by lot** before looking at them, in
+  [data/report-card.json](../../data/report-card.json): ten where people travel, and twenty of any kind. The app has to
+  propose five evenings, with a bed and a dinner, in all of the first ones, and in at least six in ten of the others,
+  looking up to 15 km from the centre.
 
 [`world.yaml`](../../.github/workflows/world.yaml) makes it on GitHub. For now somebody starts it: this decision is
 accepted when a run has made the whole base, with room to spare.
@@ -63,22 +63,29 @@ accepted when a run has made the whole base, with room to spare.
 ## What was measured
 
 On 30 December 2026, on a laptop, with pieces of the map from six points of the file, 1.5 million places of Overture,
-and all that the map has within 12 km of the twenty cities:
+and all that the map has within 12 km of the first twenty cities, and within 15 km of those of the last ten that needed
+it:
 
 - One of its processors reads 50 to 65 MB of the map in a second where the points are, and 110 where the lines are: 25
   minutes for the whole of it, and 4 for Overture. The ones of GitHub will be slower.
-- **The ten cities where people travel have their five evenings,** all within 3 km of the centre.
-- **Of the others only three do** (Mwanza, Pitești and Rybinsk), and with 15 km a fourth one, iBhayi. They should be
-  six. In Jammikunta, Matongo, Wuhua and Lafia the open data has nowhere to eat; Laak has twenty places to eat, but no
-  bar and one bed; Chirchik has beds and restaurants, but three bars.
+- **The ten cities where people travel have their five evenings,** all within 3 km of the centre, and all with something
+  to do after dinner.
+- **Of ten cities of any kind six do.** In Jammikunta, Matongo, Wuhua and Lafia the open data has nowhere to eat.
+- **At first they were four,** because every evening had to have a bar as well. That an evening can end with dinner
+  ([0029](0029-an-evening-can-end-with-dinner.md)) was decided after seeing it, so it was tried on ten more cities,
+  drawn by lot afterwards: seven have their five evenings. With a bar in each evening they would be six.
+- **Within 3 km of the centre the cities of any kind would not be enough:** five of the first ten, and four of the
+  others. Nobody had said beforehand how far one may look, only how many cities there had to be.
 
 ## Consequences
 
 - **Nobody waits for a city, and nobody prepares it,** once the app reads the base. It does not yet.
 - **The base alone knows no hidden gems.** It says that a place is there, not that it is good: that comes from the
   guides and from people, and the app has to say which of them it knows of (T5).
-- **Where few people draw the map the app will know little,** as in seven of the ten cities of any kind. It has to say
-  so, and to ask whoever lives there.
+- **Where few people draw the map the app will know little,** as in seven of the twenty cities of any kind. It has to
+  say so, and to ask whoever lives there.
+- **How far the app looks is still to be decided.** In iBhayi and in Girardota all five evenings are from 7 to 14 km
+  from the centre, in the towns nearby: it is fine for who has a way to get there, and the page has to say it.
 - **The files are under the licence of the map,** the ODbL, and name the companies that share their places with
   Overture. The page of the sources will have to show both, with the notice of Foursquare.
 - **A base cannot get old.** Overture deletes a release

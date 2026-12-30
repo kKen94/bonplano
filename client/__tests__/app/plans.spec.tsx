@@ -312,6 +312,29 @@ describe('a city whose beds and events nobody publishes', () => {
     expect(screen.queryByText('The bed is not included')).toBeNull();
   });
 
+  it('Given a town with nothing after dinner, When an evening is looked for, Then the page says so', async () => {
+    serve({ ...ONE_EVENING, events: [] });
+    await open();
+
+    expect(await heading('The rest of the evening is left free')).toBeOnTheScreen();
+    expect(
+      screen.getByText('In Sampletown, I know nothing else that fits at that time: no bar and no event.'),
+    ).toBeOnTheScreen();
+    expect(await screen.findByText('1 proposal')).toBeOnTheScreen();
+  });
+
+  it.each([
+    ['something to do after the first dinner', ONLY_PLACES, {}],
+    ['somebody who wants dinner and a bed', { ...ONE_EVENING, events: [] }, { sections: ['eat', 'sleep'] as const }],
+    ['a day with an empty part', { ...ONE_EVENING, events: [] }, { length: 'day' as const }],
+  ])('Given %s, When the proposals are there, Then nothing is said of the evening', async (_, files, asked) => {
+    serve(files);
+    await open(asked);
+
+    expect(await screen.findByText(/^\d proposals?$/)).toBeOnTheScreen();
+    expect(screen.queryByText('The rest of the evening is left free')).toBeNull();
+  });
+
   it('Given somebody who wants only a bed, When there are none, Then the page says why, and finds the rest', async () => {
     serve(ONLY_PLACES);
     await open({ sections: ['sleep'] });

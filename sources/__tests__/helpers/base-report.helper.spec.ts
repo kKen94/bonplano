@@ -14,7 +14,7 @@ describe('showBase', () => {
     };
     const mark = { name: 'Laak', country: 'PH', group: 'anywhere', km: 3, eat: 10, drink: 1, alsoOut: 2, sleep: 4 };
     const page = showBase({ map: { date: '2026-12-21' }, overture: { date: '2026-12-16' } }, counts, [
-      { ...mark, confirmed: 5, withHours: 6, evenings: 0 },
+      { ...mark, confirmed: 5, withHours: 6, evenings: 3, nightsOut: 0 },
     ]);
 
     expect(page.split('\n').filter(line => line.startsWith('| '))).toEqual([
@@ -29,7 +29,7 @@ describe('showBase', () => {
       '| Gigabytes | 1.1 |',
       expect.stringMatching(/^\| City/),
       expect.stringMatching(/^\| ---/),
-      '| Laak (PH) | 3 km | 10 | 1 | 2 | 4 | 5 | 6 | 0 |',
+      '| Laak (PH) | 3 km | 10 | 1 | 2 | 4 | 5 | 6 | 3 | 0 |',
     ]);
   });
 });

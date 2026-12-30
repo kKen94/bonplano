@@ -32,6 +32,7 @@ The decisions already made, written so that they can be checked. The other docum
 | P14  | From the first release, the gems that people report count in the order of the places ([0009](adr/0009-reported-gems-count.md), [0021](adr/0021-what-the-reports-change.md)). |
 | P15  | In a trip nobody goes back to the same restaurant, bar or museum, unless there is no other ([0018](adr/0018-a-trip-does-not-go-back.md)).                                    |
 | P16  | Where to sleep is a choice: a whole place, a hotel, a B&B. A room in somebody's home only for who asks for it ([0019](adr/0019-the-kinds-of-beds.md)).                       |
+| P17  | Where the app knows nothing to do besides dinner, an evening ends with it, and says so ([0029](adr/0029-an-evening-can-end-with-dinner.md)).                                 |
 
 ### Trust
 

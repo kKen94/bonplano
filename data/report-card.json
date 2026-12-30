@@ -1,5 +1,5 @@
 {
-  "about": "Cities drawn by lot on 29 December 2026, before anything was measured: ten where people travel, and ten anywhere. The prices and the hours of the meals are the usual ones of Bologna, until each country has its own.",
+  "about": "Cities drawn by lot, each time before looking at what they have: on 29 December 2026 ten where people travel and ten anywhere, and on 30 December ten more anywhere. The prices and the hours of the meals are the usual ones of Bologna, until each country has its own.",
   "withinKm": [3, 7, 15, 30],
   "evening": {
     "budget": 200,
@@ -244,6 +244,106 @@
       "position": {
         "latitude": -33.8493871,
         "longitude": 25.5465361
+      }
+    },
+    {
+      "id": "n312452077",
+      "name": "Ghazni",
+      "country": "AF",
+      "group": "anywhere",
+      "position": {
+        "latitude": 33.5448968,
+        "longitude": 68.4132108
+      }
+    },
+    {
+      "id": "n2728722168",
+      "name": "Grand-Béréby",
+      "country": "CI",
+      "group": "anywhere",
+      "position": {
+        "latitude": 4.6507586,
+        "longitude": -6.9247355
+      }
+    },
+    {
+      "id": "n246672369",
+      "name": "Esmeraldas",
+      "country": "BR",
+      "group": "anywhere",
+      "position": {
+        "latitude": -19.7613111,
+        "longitude": -44.3145945
+      }
+    },
+    {
+      "id": "n621286703",
+      "name": "Chofu",
+      "country": "JP",
+      "group": "anywhere",
+      "position": {
+        "latitude": 35.6506036,
+        "longitude": 139.5407066
+      }
+    },
+    {
+      "id": "n297453585",
+      "name": "Al-Rumaitha",
+      "country": "IQ",
+      "group": "anywhere",
+      "position": {
+        "latitude": 31.5290776,
+        "longitude": 45.2109126
+      }
+    },
+    {
+      "id": "n11524419696",
+      "name": "Zaşağan",
+      "country": "KZ",
+      "group": "anywhere",
+      "position": {
+        "latitude": 51.1809779,
+        "longitude": 51.3057044
+      }
+    },
+    {
+      "id": "n5894781224",
+      "name": "Cuautitlán",
+      "country": "MX",
+      "group": "anywhere",
+      "position": {
+        "latitude": 19.6730302,
+        "longitude": -99.1693207
+      }
+    },
+    {
+      "id": "n703179520",
+      "name": "Girardota",
+      "country": "CO",
+      "group": "anywhere",
+      "position": {
+        "latitude": 6.3773809,
+        "longitude": -75.4459762
+      }
+    },
+    {
+      "id": "n1667873346",
+      "name": "Les Cayes",
+      "country": "HT",
+      "group": "anywhere",
+      "position": {
+        "latitude": 18.1947802,
+        "longitude": -73.7509405
+      }
+    },
+    {
+      "id": "n289686098",
+      "name": "Acilia",
+      "country": "IT",
+      "group": "anywhere",
+      "position": {
+        "latitude": 41.7827205,
+        "longitude": 12.3653115
       }
     }
   ]

@@ -49,7 +49,7 @@ sleeps, and what there is to see, in small files by where they are
 
 It reads two files of open data while they arrive, the last ones that were published, 110 GB in all, and keeps some
 gigabytes on the disk meanwhile. So it is for the computers of GitHub: [a job](../.github/workflows/world.yaml) that
-somebody starts from the page of the actions. At the end it says how many places there are, and how the twenty cities of
+somebody starts from the page of the actions. At the end it says how many places there are, and how the cities of
 [report-card.json](../data/report-card.json) do with them.
 
 1. **The map** is read from its end, because only the points say where they are: first the groups of lines, then the

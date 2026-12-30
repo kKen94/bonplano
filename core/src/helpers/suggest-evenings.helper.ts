@@ -6,10 +6,11 @@ import type { EveningTerms } from '../models/evening-problem.model.ts';
 import type { EveningRequest } from '../models/evening-request.model.ts';
 import type { CityEvent } from '../models/place.model.ts';
 import type { BiggerBudget, EarlierDinner } from '../models/suggestion.model.ts';
+import { choicesLeft } from './evening-choices.helper.ts';
 import { buildPools } from './evening-pools.helper.ts';
 import { bestEvening, leastCents } from './evening-search.helper.ts';
+import { termsOf } from './evening-terms.helper.ts';
 import { fromCents } from './money.helper.ts';
-import { termsOf } from './propose-evenings.helper.ts';
 
 /**
  * Tells how much more it would take for an evening all on one level.
@@ -29,7 +30,7 @@ export function suggestBiggerBudget(
     return null;
   }
 
-  const pools = buildPools(offer, request);
+  const pools = choicesLeft(offer, request);
 
   for (let more: number = BIGGER_BUDGET.step; more <= BIGGER_BUDGET.most; more += BIGGER_BUDGET.step) {
     const budget = Math.floor((request.budget * (100 + more)) / 100);
@@ -84,7 +85,7 @@ export function suggestEarlierDinner(
  * @returns a whole number of the currency's units, or null when nothing fits in time, at any price.
  */
 export function smallestBudget(offer: EveningOffer, request: EveningRequest): number | null {
-  const cents = leastCents(buildPools(offer, request), termsOf(offer, request));
+  const cents = leastCents(choicesLeft(offer, request), termsOf(offer, request));
 
   return cents === null ? null : Math.ceil(fromCents(cents));
 }

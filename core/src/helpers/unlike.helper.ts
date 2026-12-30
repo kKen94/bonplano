@@ -18,8 +18,11 @@ export function unlike(pools: EveningPools, proposed: readonly EveningPlan[]): E
   const looks = proposed.map(lookOf);
   const used = new Set(proposed.flatMap(({ stops }) => stops.map(({ place }) => place.id)));
   const isNew = (choice: { readonly id: string } | null): boolean => choice === null || !used.has(choice.id);
+  const isBedAll =
+    pools.dinners.every(({ choice }) => choice === null) &&
+    pools.nightsOut.every(({ choice: { bar, event } }) => bar === null && event === null);
   // When the bed is all there is, the same bed would be the same evening.
-  const isNewStay = (id: string | undefined): boolean => used.size > 0 || looks.every(({ stayId }) => stayId !== id);
+  const isNewStay = (id: string | undefined): boolean => !isBedAll || looks.every(({ stayId }) => stayId !== id);
   const lower = <Choice>(alike: (choice: Choice, look: Look) => number) => {
     return ({ choice, cents, quality }: Candidate<Choice>): Candidate<Choice> => ({
       choice,

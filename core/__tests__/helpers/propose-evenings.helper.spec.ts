@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { proposeEvenings } from '../../src/helpers/propose-evenings.helper.ts';
+import { smallestBudget } from '../../src/helpers/suggest-evenings.helper.ts';
 import type { EveningOffer } from '../../src/models/evening-offer.model.ts';
 import type { EveningRequest } from '../../src/models/evening-request.model.ts';
-import { bar, concert, dinner, offer, request, span, stay } from '../fixtures/evening.fixture.ts';
+import { away, bar, concert, dinner, offer, request, span, stay } from '../fixtures/evening.fixture.ts';
 import { madeUpCity } from '../fixtures/made-up-city.fixture.ts';
 
 function many<Place>(length: number, make: (id: string) => Place): Place[] {
@@ -29,10 +30,79 @@ describe('proposeEvenings', () => {
   });
 
   it('Given a city with little to choose from, When its places are over, Then there are fewer', () => {
-    expect(propose(offer({ dinners: many(3, id => dinner(`d${id}`)), bars: many(2, id => bar(`b${id}`)) }))).toEqual([
+    expect(propose(offer({ dinners: many(2, id => dinner(`d${id}`)), bars: many(3, id => bar(`b${id}`)) }))).toEqual([
       ['stay', 'd0', 'b0'],
       ['stay', 'd1', 'b1'],
     ]);
+  });
+
+  describe('Given somebody who wants something to do after dinner', () => {
+    const DINNERS = many(3, id => dinner(`d${id}`));
+
+    it.each<[string, Partial<EveningOffer>]>([
+      ['there is nothing', { bars: [] }],
+      ['the only bar is closed', { bars: [bar('bar', { open: [] })] }],
+      ['the only bar closes too early', { bars: [bar('bar', { open: [span('17:00', '22:00')] })] }],
+      ['the only bar is too far from every dinner', { bars: [bar('bar', { position: away(31) })] }],
+      ['the only concert is during dinner', { bars: [], events: [concert('c', { time: span('20:30', '22:00') })] }],
+    ])('When %s, Then the evenings are a dinner and a bed', (_, there) => {
+      expect(propose(offer({ dinners: DINNERS, ...there }))).toEqual([
+        ['stay', 'd0'],
+        ['stay', 'd1'],
+        ['stay', 'd2'],
+      ]);
+    });
+
+    it('When there is only one bar, Then it is in the first evening, and the others end with dinner', () => {
+      expect(propose(offer({ dinners: DINNERS }))).toEqual([
+        ['stay', 'd0', 'bar'],
+        ['stay', 'd1'],
+        ['stay', 'd2'],
+      ]);
+    });
+
+    it('When what there is costs too much, Then the money is not enough, and nobody hides it', () => {
+      const [dear, asked] = [offer({ dinners: DINNERS, bars: [bar('dear', { price: 300 })] }), { budget: 200 }];
+
+      expect(propose(dear, asked)).toEqual([]);
+      expect(smallestBudget(dear, request(asked))).toBe(760);
+    });
+
+    it('When what there is costs too much for a second evening, Then there is only one', () => {
+      expect(propose(offer({ dinners: DINNERS, bars: [bar('bar'), bar('dear', { price: 300 })] }))).toHaveLength(1);
+    });
+
+    it('When there is nothing of what they like, Then they are not told that there is nothing', () => {
+      expect(propose(offer({ dinners: DINNERS }), { barCategories: ['beer'] })).toEqual([]);
+    });
+
+    it('When there is one bar that they like, Then the evenings stop there: they can still ask for the others', () => {
+      const bars = [bar('wine'), bar('beer', { categories: ['beer'] })];
+
+      expect(propose(offer({ dinners: DINNERS, bars }), { barCategories: ['beer'] })).toEqual([['stay', 'd0', 'beer']]);
+    });
+
+    it('When there is nothing at all, Then what they like changes nothing', () => {
+      expect(propose(offer({ dinners: DINNERS, bars: [] }), { barCategories: ['beer'] })).toHaveLength(3);
+    });
+
+    it('When there is no dinner in their evening, Then no bed comes twice', () => {
+      const city = offer({ stays: many(3, id => stay(`s${id}`)) });
+
+      expect(propose(city, { parts: ['stay', 'night-out'] })).toEqual([['s0', 'bar'], ['s1'], ['s2']]);
+    });
+
+    it('When that is all they want, Then an evening of nothing is not proposed', () => {
+      expect(propose(offer({ bars: [] }), { parts: ['night-out'] })).toEqual([]);
+      expect(propose(offer(), { parts: ['night-out'] })).toEqual([[undefined, 'bar']]);
+    });
+
+    it('When there is nothing, Then the evenings are the ones of somebody who did not ask for it', () => {
+      const city = { ...madeUpCity(3), bars: [], events: [] };
+      const [asked, notAsked] = [request(), request({ parts: ['stay', 'dinner'] })];
+
+      expect([...proposeEvenings(city, asked)]).toEqual([...proposeEvenings(city, notAsked)]);
+    });
   });
 
   it('Given a budget that is too small, When evenings are proposed, Then there is none', () => {

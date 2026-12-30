@@ -68,16 +68,32 @@ describe('fillReportCard', () => {
         confirmed: 6,
         withHours: 6,
         evenings: 5,
+        nightsOut: 5,
       },
     ]);
   });
 
-  it('Given a city whose bars are not in the centre, When it is judged, Then one looks farther until the evenings are five', async () => {
-    const marks = await fill([...many('restaurant', 6, 0), ...many('hotel', 6, 0), ...many('bar', 6, 1.5)]);
+  it('Given a city whose bars are not in the centre, When it is judged, Then one looks farther, as far as they are', async () => {
+    const marks = await fill([
+      ...many('restaurant', 6, 0),
+      ...many('hotel', 6, 0),
+      ...many('bar', 2, 0),
+      ...many('pub', 6, 1.5),
+    ]);
 
-    expect(marks.map(({ drink, evenings, km }) => [km, drink, evenings])).toEqual([
-      [1, 0, 0],
-      [5, 6, 5],
+    expect(marks.map(({ drink, evenings, km, nightsOut }) => [km, drink, evenings, nightsOut])).toEqual([
+      [1, 2, 5, 2],
+      [5, 8, 5, 5],
+    ]);
+  });
+
+  it('Given a city without bars, When it is judged, Then its evenings are there, and nobody hides how they end', async () => {
+    const marks = await fill([...many('restaurant', 6, 0), ...many('hotel', 6, 0)]);
+
+    expect(marks.map(({ evenings, km, nightsOut }) => [km, evenings, nightsOut])).toEqual([
+      [1, 5, 0],
+      [5, 5, 0],
+      [20, 5, 0],
     ]);
   });
 
@@ -103,7 +119,7 @@ describe('fillReportCard', () => {
       today,
     );
 
-    expect(marks[0]?.evenings).toBe(5);
+    expect(marks[0]).toMatchObject({ evenings: 5, nightsOut: 5 });
   });
 });
 
@@ -111,10 +127,10 @@ describe('showMarks', () => {
   it('Given the marks of a city, When they are shown, Then each is in its column', () => {
     const mark = { name: 'Laak', country: 'PH', group: 'anywhere', km: 3, eat: 10, drink: 1, alsoOut: 2, sleep: 4 };
 
-    expect(showMarks([{ ...mark, confirmed: 5, withHours: 6, evenings: 0 }])).toBe(
-      '| City | Within | Eat | Drink | Cafés, clubs, cinemas | Sleep | In both sources | With hours | Evenings |\n' +
-        '| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n' +
-        '| Laak (PH) | 3 km | 10 | 1 | 2 | 4 | 5 | 6 | 0 |\n',
+    expect(showMarks([{ ...mark, confirmed: 5, withHours: 6, evenings: 3, nightsOut: 0 }])).toBe(
+      '| City | Within | Eat | Drink | Cafés, clubs, cinemas | Sleep | In both sources | With hours | Evenings | Of which with something after dinner |\n' +
+        '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n' +
+        '| Laak (PH) | 3 km | 10 | 1 | 2 | 4 | 5 | 6 | 3 | 0 |\n',
     );
   });
 });

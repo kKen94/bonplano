@@ -1,6 +1,6 @@
 # Makes the places of the whole world, from the open map and from the open list of Overture (ADR 0028). For now somebody
 # has to start it: it is the trial that says whether the computers of GitHub are enough. The page of the run says how many
-# places there are, and how the twenty cities of data/report-card.json do with them.
+# places there are, and how the cities of data/report-card.json do with them.
 name: World
 
 on:

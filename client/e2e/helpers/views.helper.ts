@@ -1,5 +1,6 @@
 import { type Page, expect } from '@playwright/test';
-import { EVERYTHING, ONLY_PLACES, siteFiles } from '../../__tests__/fixtures/city.fixture';
+import type { CityFiles } from 'core';
+import { EVERYTHING, ONE_EVENING, ONLY_PLACES, siteFiles } from '../../__tests__/fixtures/city.fixture';
 import { pageAddress } from '../../src/helpers/language.helper';
 import type { Language } from '../../src/models/language.model';
 import { filled, textsOf } from './page.helper';
@@ -9,6 +10,9 @@ const EVENING = 'city=sampletown&date=2027-01-16&for=evening&budget=200&people=2
 const TRIP = 'city=sampletown&date=2027-01-15&for=trip&nights=2&budget=500&people=2';
 const TONIGHT = 'city=sampletown&date=2027-01-13&for=evening&budget=200&people=2&want=eat';
 const REPORT = '/report?city=sampletown';
+
+/** A small town: a table and a bed, and nothing that is open after dinner. */
+const NOTHING_AFTER_DINNER: CityFiles = { ...ONE_EVENING, events: [] };
 
 type View = (page: Page, language: Language) => Promise<void>;
 
@@ -46,9 +50,9 @@ async function closedForOthers(page: Page): Promise<void> {
   await page.route(`**${path}`, route => route.fulfill({ json: { ...(file as object), places } }));
 }
 
-/** The same city, as if nobody published its beds, nor its events. */
-async function onlyPlaces(page: Page): Promise<void> {
-  const files = siteFiles(ONLY_PLACES);
+/** The same city with only a part of what it has: as it comes, as if nobody published its beds, nor its events. */
+async function onlyPlaces(page: Page, city: CityFiles = ONLY_PLACES): Promise<void> {
+  const files = siteFiles(city);
 
   await page.route('**/cities/**', route => route.fulfill({ json: files[new URL(route.request().url()).pathname] }));
 }
@@ -112,6 +116,18 @@ export const VIEWS: Readonly<Record<string, View>> = {
     await onlyPlaces(page);
     await page.goto(pageAddress(language, `/plan?${EVENING}&n=1`));
     await expect(page.getByText(plan.bedNotIncluded)).toBeVisible();
+  },
+  'The proposals, where nothing is known after dinner': async (page, language) => {
+    const { plans } = textsOf(language);
+    await onlyPlaces(page, NOTHING_AFTER_DINNER);
+    await page.goto(pageAddress(language, `/plans?${EVENING}`));
+    await expect(page.getByRole('heading', { name: plans.noNightOut })).toBeVisible();
+  },
+  'A proposal that ends with dinner': async (page, language) => {
+    const { plan } = textsOf(language);
+    await onlyPlaces(page, NOTHING_AFTER_DINNER);
+    await page.goto(pageAddress(language, `/plan?${EVENING}&n=1`));
+    await expect(page.getByText(plan.restFree)).toBeVisible();
   },
   // Eight euros more, a room in the home of somebody else, or no bed at all: every way out is there.
   'Too little money': opened(`/plans?${EVENING.replace('200', '90')}`, async (page, { plans }) => {

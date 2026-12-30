@@ -1,12 +1,4 @@
-import {
-  type City,
-  type CityFiles,
-  DAY_PARTS,
-  type DayPart,
-  type EveningRequest,
-  type TripRequest,
-  type eveningOffer,
-} from 'core';
+import { type City, type CityFiles, DAY_PARTS, type DayPart, type EveningRequest, type TripRequest } from 'core';
 import { LAST_MINUTE, PARTS_OF_SECTION } from '@/constants/question';
 import { daysFrom } from '@/helpers/calendar.helper';
 import { asksForBed } from '@/helpers/form.helper';
@@ -45,27 +37,19 @@ function common({
 }
 
 /**
- * Turns a question about an evening into what the calculations want. They would find no evening at all if they were asked
- * for something that is not there: it is left out, and the page says what is missing.
+ * Turns a question about an evening into what the calculations want. Where the app knows no beds they look for the rest.
  *
  * @param question what somebody asks.
- * @param files the city.
- * @param offer what there is that evening.
+ * @param files the city: it says when people there have dinner.
  */
-export function toEveningRequest(
-  question: Question,
-  files: Pick<CityFiles, 'city' | 'stays'>,
-  { bars, events }: Pick<ReturnType<typeof eveningOffer>, 'bars' | 'events'>,
-): EveningRequest {
+export function toEveningRequest(question: Question, files: Pick<CityFiles, 'city' | 'stays'>): EveningRequest {
   const { times } = files.city;
   const { dinnerAt, sections, since } = question;
   const wanted = sections.includes('eat') ? (dinnerAt ?? times.dinner.usual) : times.dinner.earliest;
-  // A bar whose hours nobody knows can be proposed, and one that is closed that day cannot.
-  const isAnythingOn = events.length > 0 || bars.some(({ open }) => open?.length !== 0);
   const parts = [
     ...(asksForBed(question) && files.stays.length > 0 ? (['stay'] as const) : []),
     ...(sections.includes('eat') ? (['dinner'] as const) : []),
-    ...(sections.includes('fun') && isAnythingOn ? (['night-out'] as const) : []),
+    ...(sections.includes('fun') ? (['night-out'] as const) : []),
   ];
 
   return { ...common(question), start: Math.max(wanted, since ?? 0), parts };

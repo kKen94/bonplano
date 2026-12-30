@@ -51,6 +51,9 @@ export function Proposals({ asked }: AskedProps): ReactElement {
       {lacksBeds(question, data.files) ? (
         <Notice title={t('plans.noBed')} text={t('plans.noBedWhy', { city: data.files.city.name })} />
       ) : null}
+      {question.length === 'evening' && best.days.some(({ missing }) => missing.length > 0) ? (
+        <Notice title={t('plans.noNightOut')} text={t('plans.noNightOutWhy', { city: data.files.city.name })} />
+      ) : null}
       {plans.map((plan, index) => (
         <PlanCard
           key={planKey(plan)}

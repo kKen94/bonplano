@@ -1,4 +1,11 @@
-import { BAR_MINUTES, DINNER_MINUTES, NO_CHOICE, PASSING_BONUS, SECOND_STOP_BONUS } from '../constants.ts';
+import {
+  BAR_MINUTES,
+  DINNER_MINUTES,
+  NO_CHOICE,
+  NO_NIGHT_OUT,
+  PASSING_BONUS,
+  SECOND_STOP_BONUS,
+} from '../constants.ts';
 import type { EveningOffer } from '../models/evening-offer.model.ts';
 import type { EveningStop } from '../models/evening-plan.model.ts';
 import type { Candidate, EveningPools, NightOut, UsualCosts } from '../models/evening-pools.model.ts';
@@ -22,12 +29,15 @@ export function buildPools(offer: EveningOffer, request: EveningRequest): Evenin
   const choices = {
     stays: parts.includes('stay') ? stays(offer, request) : [{ choice: null, ...NO_CHOICE }],
     dinners: parts.includes('dinner') ? dinners(offer, request) : [{ choice: null, ...NO_CHOICE }],
-    nightsOut: parts.includes('night-out')
-      ? nightsOut(offer, request)
-      : [{ choice: { event: null, bar: null }, ...NO_CHOICE }],
+    nightsOut: parts.includes('night-out') ? nightsOut(offer, request) : NO_NIGHT_OUT,
   };
 
   return { ...choices, usual: usualCosts(choices) };
+}
+
+/** The choices for the same evening, if they had not asked for something to do besides dinner. */
+export function withoutNightOut({ usual, ...pools }: EveningPools): EveningPools {
+  return { ...pools, nightsOut: NO_NIGHT_OUT, usual: { evening: usual.evening - usual.nightOut, nightOut: 0 } };
 }
 
 function usualCosts({ dinners, nightsOut, stays }: Omit<EveningPools, 'usual'>): UsualCosts {

@@ -1,7 +1,7 @@
-import { type EveningRequest, eveningOffer } from 'core';
+import type { EveningRequest } from 'core';
 import { daysOf, lacksBeds, toEveningRequest, toTripRequest } from '@/helpers/request.helper';
 import type { Question } from '@/models/question.model';
-import { BEERS, EVERYTHING, MARKET, ONLY_PLACES, QUARTET, TRATTORIA } from '../fixtures/city.fixture';
+import { EVERYTHING, ONLY_PLACES } from '../fixtures/city.fixture';
 import { question } from '../fixtures/question.fixture';
 
 describe('the days of a question', () => {
@@ -16,12 +16,8 @@ describe('the days of a question', () => {
 });
 
 describe('an evening, for the calculations', () => {
-  const NOT_ON_SATURDAY = { text: 'Su-Fr 18:00-24:00', url: 'https://hours.example/page', date: '2026-12-20' };
-
   function evening(changes: Partial<Question> = {}, files = EVERYTHING): EveningRequest {
-    const asked = question(changes);
-
-    return toEveningRequest(asked, files, eveningOffer(files, asked.date));
+    return toEveningRequest(question(changes), files);
   }
 
   it('Given the form as it opens, When it is asked, Then it starts with dinner at the time of the city', () => {
@@ -69,19 +65,15 @@ describe('an evening, for the calculations', () => {
   });
 
   it.each([
-    ['no beds', ONLY_PLACES, ['dinner', 'night-out']],
-    ['a bar, and no events', { ...ONLY_PLACES, places: [BEERS] }, ['dinner', 'night-out']],
-    ['an event, and no bars', { ...ONLY_PLACES, places: [TRATTORIA], events: [QUARTET] }, ['dinner', 'night-out']],
-    ['nothing after dinner', { ...ONLY_PLACES, places: [TRATTORIA] }, ['dinner']],
-    ['an event of the day after', { ...ONLY_PLACES, places: [TRATTORIA], events: [MARKET] }, ['dinner']],
-    [
-      'a bar whose hours nobody knows',
-      { ...ONLY_PLACES, places: [{ ...BEERS, hours: null }] },
-      ['dinner', 'night-out'],
-    ],
-    ['a bar that is closed that day', { ...ONLY_PLACES, places: [{ ...BEERS, hours: NOT_ON_SATURDAY }] }, ['dinner']],
-  ])('Given a city with %s, When an evening is asked, Then nobody looks for what is not there', (_, files, parts) => {
-    expect(evening({}, files).parts).toEqual(parts);
+    ['every section, and a city with beds', {}, EVERYTHING, ['stay', 'dinner', 'night-out']],
+    ['every section, and a city without beds', {}, ONLY_PLACES, ['dinner', 'night-out']],
+    ['dinner alone', { sections: ['eat'] as const }, EVERYTHING, ['dinner']],
+    ['a bed alone', { sections: ['sleep'] as const }, EVERYTHING, ['stay']],
+    ['something to do alone', { sections: ['fun'] as const }, EVERYTHING, ['night-out']],
+  ])('Given %s, When an evening is asked, Then nobody looks for a bed that is not there', (...given) => {
+    const [, changes, files, parts] = given;
+
+    expect(evening(changes, files).parts).toEqual(parts);
   });
 });
 

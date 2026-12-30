@@ -103,9 +103,9 @@ describe('looking where something is not known', () => {
   it('Given a city without beds nor events, When an evening is looked for, Then it is there with all the rest', () => {
     const { plans } = found({}, ONLY_PLACES);
 
-    // It has four bars, and each evening ends in another one.
-    expect(plans).toHaveLength(4);
-    expect(plans.map(({ days, stay }) => [stay, days[0]?.missing])).toEqual(plans.map(() => [null, []]));
+    // It has four bars, and each evening ends in another one. When they are over, it ends with dinner.
+    expect(plans.map(({ stay }) => stay)).toEqual([null, null, null, null, null]);
+    expect(plans.map(({ days }) => days[0]?.missing)).toEqual([[], [], [], [], ['evening']]);
   });
 
   it('Given a city without beds, When more days are looked for, Then they are there', () => {
@@ -120,6 +120,13 @@ describe('looking where something is not known', () => {
 
     expect(idsOf({ plans })).toEqual([['trattoria']]);
     expect(plans[0]?.days[0]?.missing).toEqual(['evening']);
+  });
+
+  it('Given a town with nothing after dinner, When there is too little money, Then it is for dinner alone', () => {
+    const town = { ...ONLY_PLACES, places: [TRATTORIA] };
+
+    expect(found({ budget: 40 }, town)).toMatchObject({ done: true, plans: [], least: 60 });
+    expect(found({ budget: 60 }, town).plans).toHaveLength(1);
   });
 
   it('Given somebody who wants dinner alone, When there is nothing after it, Then nothing is missing', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildPools } from '../../src/helpers/evening-pools.helper.ts';
+import { buildPools, withoutNightOut } from '../../src/helpers/evening-pools.helper.ts';
 import { proposeEvenings } from '../../src/helpers/propose-evenings.helper.ts';
 import { unlike } from '../../src/helpers/unlike.helper.ts';
 import type { EveningPools } from '../../src/models/evening-pools.model.ts';
@@ -75,6 +75,14 @@ describe('unlike', () => {
 
   it('Given an evening that is only a bed, When the choices are prepared, Then that bed does not come back', () => {
     expect(leftAfter(1, CITY, { parts: ['stay'] })['stays']).toEqual(['other-bed 70']);
+  });
+
+  it('Given an evening with a drink and a bed, When only beds are left, Then that bed does not come back', () => {
+    const asked = request({ parts: ['stay', 'night-out'] });
+    const [first] = proposeEvenings(CITY, asked);
+    const { stays } = unlike(withoutNightOut(buildPools(CITY, asked)), first ? [first] : []);
+
+    expect(stays.map(({ choice }) => choice?.id)).toEqual(['other-bed']);
   });
 
   it('Given parts that are left out, When the choices are prepared, Then they are still nothing', () => {

@@ -63,6 +63,11 @@ describe('suggestBiggerBudget', () => {
     });
   });
 
+  it('Given a city with nothing after dinner, When a little more balances dinner and bed, Then it is suggested', () => {
+    // The bed takes 93 in a hundred with the cheap dinner. With the dear one it takes 65: it can go up to 66.
+    expect(suggest({ ...DEAR_STAY, bars: [] }, 160)).toMatchObject({ budget: 200, plan: { balanced: true } });
+  });
+
   it('Given an evening that more money does not balance, When it is looked for, Then there is no suggestion', () => {
     expect(suggest({ stays: [stay('stay', { price: 190 })] }, 300)).toBeNull();
   });
@@ -167,6 +172,10 @@ describe('suggestEarlierDinner', () => {
     expect(suggest({ bars: [], events })?.event.id).toBe('concert');
   });
 
+  it('Given an evening that ends with dinner, When an earlier one catches a concert, Then it is suggested', () => {
+    expect(suggest({ bars: [], events: [AT_NINE] })).toMatchObject({ event: { id: 'concert' }, start: at('19:30') });
+  });
+
   it('Given a concert that already fits, When an earlier dinner is looked for, Then there is no need', () => {
     expect(suggest({ events: [concert('concert', { quality: 90 })] })).toBeNull();
   });
@@ -194,6 +203,10 @@ describe('smallestBudget', () => {
     expect(least).toBe(201);
     expect(firstOf(city, request({ budget: 201 }))).not.toBeNull();
     expect(firstOf(city, request({ budget: 200 }))).toBeNull();
+  });
+
+  it('Given a city with nothing after dinner, When the least is asked for, Then it is the one of dinner and bed', () => {
+    expect(smallestBudget(offer({ bars: [] }), request({ budget: 100 }))).toBe(160);
   });
 
   it('Given a city where nothing is open, When the least is asked for, Then no budget is enough', () => {

@@ -35,9 +35,10 @@ can ask for theirs ([ADR 0023](../docs/adr/0023-a-city-when-somebody-asks-for-it
 it: it takes hours, and once a year is enough. Its licence is the ODbL, as for all that comes from the map. Without it
 the app offers only the cities that are ready.
 
-`report-card.json` has twenty cities drawn by lot, and the evening that the app has to plan in each with the places of
-the whole world alone ([ADR 0028](../docs/adr/0028-the-places-of-the-whole-world.md)). They were drawn before anything
-was measured, and they stay the same: with others the marks could not be compared.
+`report-card.json` has thirty cities drawn by lot, and the evening that the app has to plan in each with the places of
+the whole world alone ([ADR 0028](../docs/adr/0028-the-places-of-the-whole-world.md)). They were drawn before looking at
+what they have, and none is ever taken away: with others the marks could not be compared. The last ten were added to try
+a rule that had been decided after seeing the marks of the first twenty.
 
 ## Something is wrong
 
