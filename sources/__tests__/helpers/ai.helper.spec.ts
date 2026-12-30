@@ -63,6 +63,16 @@ describe('createAi', () => {
     expect(ask).toHaveBeenCalledTimes(1);
   });
 
+  it('Given words that were cut in the middle of an emoji, When the AI is asked, Then it gets a text that it can read', async () => {
+    ask.mockResolvedValueOnce(answered());
+
+    const ai = await createAi(folder, ACCOUNT);
+
+    await ai.judge('small', { ...STATE, text: 'Good 😀. My story 😀'.slice(0, -1) });
+
+    expect(ask.mock.calls[0]?.[1]?.body).toContain('"text":"Good 😀. My story \uFFFD"');
+  });
+
   it('Given some answers to choose from, When the small one is asked, Then there is how likely each is', async () => {
     const probabilities = { amount_25: 0.9, single_things: 0.1 };
 

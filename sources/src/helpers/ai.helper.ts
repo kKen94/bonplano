@@ -42,7 +42,7 @@ export async function createAi(folder: string, { account, key }: AiAccount): Pro
     questions: Readonly<Record<Name, AiQuestion & { readonly type: 'choice' }>>,
   ): Promise<Readonly<Record<Name, AiAnswers[string]>> | null> => {
     const { name, neurons } = AI_MODELS[size];
-    const question = JSON.stringify({ model: name, state, questions });
+    const question = JSON.stringify({ model: name, state, questions }, wellFormed);
     const file = join(folder, createHash('sha256').update(question).digest('hex'));
     const kept = await readKept(file);
 
@@ -78,6 +78,11 @@ export async function createAi(folder: string, { account, key }: AiAccount): Pro
       return (await ask('small', state, { choice: { type: 'choice', ...question } }))?.choice ?? null;
     },
   };
+}
+
+/** Words that were cut in the middle of an emoji end with half of it: the AI refuses the whole question for that. */
+function wellFormed(_: string, value: unknown): unknown {
+  return typeof value === 'string' ? value.toWellFormed() : value;
 }
 
 async function spentOn(day: string, folder: string): Promise<number> {
